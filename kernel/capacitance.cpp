@@ -262,7 +262,7 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
     const GeometryCommandRuntime commands{{private_geometry,0,engine.warnings,sprintf,composition_message,nullptr,nullptr},nullptr,memory,private_name_random,nullptr};
     if(network) {
         if(!__builtin_isfinite(network->length) || network->length<=0 || !__builtin_isfinite(network->width) || network->width<=0 ||
-           !__builtin_isfinite(network->thickness) || network->thickness<=0 || !reasitic::dense_solver_count_fits(network->filament_limit)){
+           !__builtin_isfinite(network->thickness) || network->thickness<=0 || !reasitic::dense_filament_count_fits(network->filament_limit)){
             static char error[256];sprintf(error,"{\"error\":\"Use positive network cells and a filament limit from 1 to %d\"}",reasitic::maximum_solver_filaments);return error;
         }
         if(!source->filaments.first || !reasitic::bounded_solver_clone(*source,network->length,length_cell,network->filament_limit))
@@ -295,8 +295,11 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
                 return "{\"error\":\"Network cross-section mesh exceeds the selected filament budget\"}";
         if(!setup_filament_groups(context,engine.metal_count,memory.arrays,engine.warnings) || context.group_count<1 ||
            !index_conductor_segments(context,engine.metal_count,memory.arrays,engine.warnings) ||
-           !set_filament_counts(context,network->width,network->thickness,engine.max_width_cells,memory.arrays,engine.warnings) || context.filament_count>network->filament_limit)
+           !set_filament_counts(context,network->width,network->thickness,engine.max_width_cells,memory.arrays,engine.warnings))
             return "{\"error\":\"Network cross-section mesh exceeds the selected filament budget\"}";
+        if(context.filament_count>network->filament_limit){
+            static char error[256];sprintf(error,"{\"error\":\"Network cross-section mesh exceeds the selected filament budget (%d filaments > %d limit); increase Filament budget or coarsen mesh cells\"}",context.filament_count,network->filament_limit);return error;
+        }
         if(!reasitic::valid_width_grading<Real>(context,network->width,engine.max_width_cells))return "{\"error\":\"MAXNW edge grading produces a nonfinite width; use at least three width cells or a larger width cell size\"}";
         network_filaments=context.filament_count;
     }

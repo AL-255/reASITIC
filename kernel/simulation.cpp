@@ -79,7 +79,7 @@ static const char* simulate_impl(int winding,double frequency,double length_cell
     if(winding<0 || !__builtin_isfinite(frequency) || frequency<=0 ||
        !__builtin_isfinite(length_cell) || length_cell<=0 || !__builtin_isfinite(width_cell) || width_cell<=0 ||
        !__builtin_isfinite(thickness_cell) || thickness_cell<=0 || !__builtin_isfinite(subdivision_trigger) || subdivision_trigger<=0 ||
-       !reasitic::dense_solver_count_fits(filament_limit)){
+       !reasitic::dense_filament_count_fits(filament_limit)){
         static char error[256];sprintf(error,"{\"error\":\"Use a positive frequency and mesh cells, and a filament limit from 1 to %d\"}",reasitic::maximum_solver_filaments);return error;
     }
     auto* source=engine.shapes;for(int i=0;source && i<winding;++i)source=source->next;
@@ -113,8 +113,9 @@ static const char* simulate_impl(int winding,double frequency,double length_cell
        !index_conductor_segments(context,engine.metal_count,memory.arrays,engine.warnings) ||
        !set_filament_counts(context,width_cell,thickness_cell,engine.max_width_cells,memory.arrays,engine.warnings))
         return "{\"error\":\"Could not prepare the original filament context\"}";
-    if(context.filament_count>filament_limit)
-        return "{\"error\":\"Cross-section mesh exceeds the selected filament limit; increase width/thickness cells or the limit\"}";
+    if(context.filament_count>filament_limit){
+        static char error[256];sprintf(error,"{\"error\":\"Cross-section mesh exceeds the selected filament limit (%d filaments > %d limit); increase width/thickness cells or the limit\"}",context.filament_count,filament_limit);return error;
+    }
     if(!reasitic::valid_width_grading<Real>(context,width_cell,engine.max_width_cells))return "{\"error\":\"MAXNW edge grading produces a nonfinite width; use at least three width cells or a larger width cell size\"}";
     const int shape_kind=*reinterpret_cast<const int*>(shape->filaments.prefix+0x50);
     ComplexMatrix matrix{};InductanceRunOptions options{{width_cell,engine.max_width_cells,engine.metals},thickness_cell,engine.metal_count,engine.vias,true};
@@ -151,7 +152,7 @@ static const char* simulate_impl(int winding,double frequency,double length_cell
 }
 
 extern "C" const char* solver_limits(){
-    static char output[256];sprintf(output,"{\"filaments\":%d,\"matrix_bytes\":%u,\"green_evaluations\":%d,\"eddy_mode\":%d,\"eddy_layers\":%d,\"port_samples\":%d}",reasitic::maximum_solver_filaments,reasitic::dense_solver_matrix_bytes,reasitic::maximum_green_evaluations,reasitic::maximum_eddy_mode,reasitic::maximum_eddy_layers,reasitic::maximum_port_samples);return output;
+    static char output[384];sprintf(output,"{\"filaments\":%d,\"default_filaments\":%d,\"contacts\":%d,\"matrix_bytes\":%u,\"contact_matrix_bytes\":%u,\"green_evaluations\":%d,\"eddy_mode\":%d,\"eddy_layers\":%d,\"port_samples\":%d}",reasitic::maximum_solver_filaments,reasitic::default_solver_filaments,reasitic::maximum_solver_contacts,reasitic::dense_filament_matrix_bytes,reasitic::dense_solver_matrix_bytes,reasitic::maximum_green_evaluations,reasitic::maximum_eddy_mode,reasitic::maximum_eddy_layers,reasitic::maximum_port_samples);return output;
 }
 extern "C" const char* simulate(int winding,double frequency,double length_cell,double width_cell,double thickness_cell,double subdivision_trigger,int filament_limit) {
     return simulate_impl(winding,frequency,length_cell,width_cell,thickness_cell,subdivision_trigger,filament_limit,nullptr);

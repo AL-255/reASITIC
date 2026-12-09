@@ -18,6 +18,13 @@
       <span class="tech-chip" id="topbar-tech-badge">CMOS · 5M</span>
     </div>
 
+    <nav class="page-switch" role="tablist" aria-label="Application pages">
+      <button type="button" class="page-switch-btn active" id="nav-workbench" role="tab" aria-selected="true">Workbench</button>
+      <button type="button" class="page-switch-btn" id="nav-config" role="tab" aria-selected="false">
+        Config <span class="config-mod-badge" id="nav-config-badge" hidden>0</span>
+      </button>
+    </nav>
+
     <div class="topbar-actions">
       <button type="button" class="btn btn-accent" id="quick-solve" title="Run active combined network solve (PI2/PIX/PI3/PI4)" disabled>
         <span class="btn-icon">▶</span> Solve
@@ -36,7 +43,7 @@
     </div>
   </header>
 
-  <div class="workbench">
+  <div class="workbench" id="page-workbench">
     <!-- LEFT CONFIGURATION RAIL -->
     <aside class="left-rail" aria-label="Configuration rail">
       <form id="controls">
@@ -144,14 +151,19 @@
         </details>
       </form>
 
-      <!-- SECTION C: SOLVER & MESH SETTINGS -->
+      <!-- SECTION C: SOLVER & MESH CONFIG SUMMARY + QUICK MESH -->
       <details class="rail-card" open>
         <summary class="rail-head">
-          <span class="rail-title"><span class="step-idx">03</span> Solver &amp; Mesh Settings</span>
-          <span class="unit-pill">FFT / Eddy</span>
+          <span class="rail-title"><span class="step-idx">03</span> Solver &amp; Mesh Config</span>
+          <button type="button" class="file-chip config-jump-btn" id="open-config-btn" title="Open full Configuration page">Open Config ⚙</button>
         </summary>
         <div class="rail-body">
-          <div class="mesh-group-label">FFT Green-Table Grid</div>
+          <div class="wb-config-summary" id="wb-config-summary">
+            <div class="wb-config-headline" id="wb-config-headline">FFT 256×256 · Manual 50/1.5/0.5 µm</div>
+            <div class="wb-config-pills" id="wb-config-pills"></div>
+          </div>
+
+          <div class="mesh-group-label">Quick FFT &amp; Mesh Overrides</div>
           <div class="rail-grid-2">
             <label>X FFT cells<input id="cap-fftx" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes"></label>
             <label>Y FFT cells<input id="cap-ffty" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes"></label>
@@ -166,68 +178,16 @@
             <button type="button" class="btn btn-xs btn-warn" id="fft-upgrade-btn">Upgrade Grid</button>
           </div>
 
-          <div class="mesh-group-label">Discretization Policy</div>
-          <div class="rail-grid-2">
-            <label class="span-2">Cell sizing
-              <select id="cell-policy">
-                <option value="manual">Manual cells</option>
-                <option value="automatic">AUTOCELL · frequency dependent</option>
-              </select>
-            </label>
-            <label>Alpha<input id="cell-alpha" type="number" value="0.03" min="0.000001" step="any"></label>
-            <label>Beta<input id="cell-beta" type="number" value="0.6" min="0.000001" step="any"></label>
-            <label>Length cell · µm<input id="cell-length" type="number" value="50" min="0.000001" step="any"></label>
-            <label>Width cell · µm<input id="cell-width" type="number" value="1.5" min="0.000001" step="any"></label>
-            <label>Thick. cell · µm<input id="cell-thickness" type="number" value="0.5" min="0.000001" step="any"></label>
-            <label>Subdiv. trigger · µm<input id="cell-trigger" type="number" value="50" min="0.000001" step="any"></label>
+          <div class="rail-grid-3 quick-mesh-grid">
+            <label>Len · µm<input id="cell-length" type="number" value="50" min="0.000001" step="any"></label>
+            <label>Wid · µm<input id="cell-width" type="number" value="1.5" min="0.000001" step="any"></label>
+            <label>Thk · µm<input id="cell-thickness" type="number" value="0.5" min="0.000001" step="any"></label>
+          </div>
+          <div class="rail-grid-2 quick-mesh-grid">
             <label>Contact len · µm<input id="cap-length" type="number" min="0.000001" step="any" value="50"></label>
             <label>Contact wid · µm<input id="cap-width" type="number" min="0.000001" step="any" value="20"></label>
-            <label>MAXNW limit<input id="max-width-cells" type="number" min="1" max="2147483647" step="1" value="500"></label>
-            <label>Filament budget
-              <select id="filament-limit">
-                <option value="128">128</option>
-                <option value="256" selected>256</option>
-                <option value="512">512</option>
-                <option value="1024">1024</option>
-              </select>
-            </label>
-            <label>Contact budget
-              <select id="contact-limit">
-                <option value="64">64</option>
-                <option value="128" selected>128</option>
-                <option value="256">256</option>
-                <option value="512">512</option>
-                <option value="1024">1024</option>
-              </select>
-            </label>
-            <label>Green budget
-              <select id="green-budget">
-                <option value="50000">50,000</option>
-                <option value="250000" selected>250,000</option>
-                <option value="1000000">1,000,000</option>
-              </select>
-            </label>
           </div>
-
-          <div class="mesh-group-label">Substrate Eddy Currents</div>
-          <div class="rail-grid-2">
-            <label class="span-2">Eddy calculation
-              <select id="eddy-mode">
-                <option value="0">Off</option>
-                <option value="1">On · native selection</option>
-                <option value="2">Segment folding</option>
-              </select>
-            </label>
-            <label>Eddy layers
-              <select id="eddy-layer-count">
-                <option value="0">0</option>
-                <option value="1" selected>1</option>
-                <option value="2">2</option>
-              </select>
-            </label>
-            <label>Layer 1<select id="eddy-layer-1"></select></label>
-            <label class="span-2">Layer 2<select id="eddy-layer-2"></select></label>
-          </div>
+          <p class="hint">Budgets, AUTOCELL, MAXNW, eddy currents &amp; display settings live on the <strong>Config</strong> page.</p>
         </div>
       </details>
     </aside>
@@ -251,15 +211,6 @@
             <button type="button" class="btn btn-xs" id="fit" title="Zoom to fit">Fit</button>
             <button type="button" class="btn btn-xs active" id="toggle-grid" title="Toggle coordinate grid">Grid</button>
             <button type="button" class="btn btn-xs active" id="toggle-ports" title="Toggle port terminal markers">Ports</button>
-            <label class="gds-budget">GDS limit
-              <select id="gds-limit" title="Maximum GDS download size">
-                <option value="32">32 MiB</option>
-                <option value="64" selected>64 MiB</option>
-                <option value="128">128 MiB</option>
-                <option value="256">256 MiB</option>
-                <option value="512">512 MiB</option>
-              </select>
-            </label>
             <button type="button" class="btn btn-xs btn-accent" id="download" disabled>Download GDSII ↓</button>
           </div>
         </div>
@@ -838,6 +789,538 @@
       </div>
     </main>
   </div>
+
+  <!-- DEDICATED FULL-WIDTH CONFIGURATION PAGE -->
+  <section class="config-page" id="page-config" hidden aria-label="Workbench Configuration">
+    <div class="config-header">
+      <div class="config-title-group">
+        <div class="config-title-row">
+          <h1>Workbench Configuration</h1>
+          <span class="config-status-pill" id="config-modified-pill">All defaults</span>
+        </div>
+        <p class="config-subtitle">Centralized control for all 64 solver, mesh, budget, FFT, eddy, technology, sweep, and 3D visualizer parameters. Changes sync live and persist locally.</p>
+      </div>
+      <div class="config-toolbar">
+        <input type="search" class="config-search" id="config-search" placeholder="Filter parameters…" aria-label="Filter configuration parameters">
+        <button type="button" class="btn btn-sm" id="config-export-btn" title="Export configuration as JSON">Export JSON ↓</button>
+        <label class="btn btn-sm config-import-label" title="Import configuration from JSON">Import JSON ↑<input type="file" id="config-import-file" accept=".json,application/json" hidden></label>
+        <button type="button" class="btn btn-sm btn-warn" id="config-reset-btn" title="Restore all parameters to factory defaults">Reset Defaults ↺</button>
+        <button type="button" class="btn btn-sm btn-accent" id="config-back-btn">← Workbench</button>
+      </div>
+    </div>
+
+    <div class="config-controls-bar">
+      <div class="config-presets">
+        <span class="config-bar-label">Presets</span>
+        <button type="button" class="chip-btn" id="config-preset-standard">ASITIC Standard</button>
+        <button type="button" class="chip-btn" id="config-preset-high-accuracy">High Accuracy (Large Coil)</button>
+        <button type="button" class="chip-btn" id="config-preset-fast-explore">Fast Exploration</button>
+        <button type="button" class="chip-btn" id="config-preset-substrate-eddy">Substrate Eddy</button>
+      </div>
+      <div class="config-section-tabs" role="tablist" aria-label="Configuration sections">
+        <button type="button" class="cfg-sec-btn active" id="cfg-filter-all" aria-selected="true">All (7)</button>
+        <button type="button" class="cfg-sec-btn" id="cfg-filter-budgets" aria-selected="false">Budgets</button>
+        <button type="button" class="cfg-sec-btn" id="cfg-filter-mesh" aria-selected="false">Mesh</button>
+        <button type="button" class="cfg-sec-btn" id="cfg-filter-fft" aria-selected="false">FFT Grid</button>
+        <button type="button" class="cfg-sec-btn" id="cfg-filter-eddy" aria-selected="false">Eddy</button>
+        <button type="button" class="cfg-sec-btn" id="cfg-filter-technology" aria-selected="false">Technology</button>
+        <button type="button" class="cfg-sec-btn" id="cfg-filter-analysis" aria-selected="false">Analysis</button>
+        <button type="button" class="cfg-sec-btn" id="cfg-filter-display" aria-selected="false">3D &amp; Display</button>
+      </div>
+    </div>
+
+    <p class="config-feedback" id="config-status-msg" hidden></p>
+
+    <div class="config-grid">
+      <!-- CARD 1: SOLVER BUDGETS & LIMITS -->
+      <article class="config-card" id="cfg-section-budgets">
+        <header class="config-card-head">
+          <div>
+            <h2>Solver Budgets &amp; Limits</h2>
+            <p>Upper bounds for cross-section filaments, electrostatic contacts, Green quadrature, GDSII output, and search iterations.</p>
+          </div>
+          <span class="vp-badge">MEMORY / CPU</span>
+        </header>
+        <div class="config-card-body config-fields-2">
+          <label class="cfg-field" data-cfg-search="filament budget filaments limit dense matrix impedance">
+            <span>Filament budget <em class="cfg-range">1–4096 · default 2048</em></span>
+            <input id="filament-limit" type="number" min="1" max="4096" step="1" value="2048" list="filament-budget-sizes">
+            <small>Max cross-section filaments in dense complex impedance matrix (64 MiB @ 2048, 256 MiB @ 4096).</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="contact budget contacts capacitance limit cap">
+            <span>Contact budget <em class="cfg-range">1–1024 · default 128</em></span>
+            <input id="contact-limit" type="number" min="1" max="1024" step="1" value="128" list="contact-budget-sizes">
+            <small>Max electrostatic contacts in the layered capacitance matrix (16 MiB @ 1024).</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="green budget evaluation quadrature eddy sommerfeld">
+            <span>Green evaluation budget <em class="cfg-range">1–10M · default 250k</em></span>
+            <input id="green-budget" type="number" min="1" max="10000000" step="1000" value="250000" list="green-budget-sizes">
+            <small>Max Sommerfeld / Green-function quadrature evaluations for substrate eddy currents.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="gds limit export size mib download">
+            <span>GDSII export limit · MiB <em class="cfg-range">1–512 · default 64</em></span>
+            <input id="gds-limit" type="number" min="1" max="512" step="1" value="64" list="gds-budget-sizes">
+            <small>Maximum generated GDSII file size budget for downloads.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="selfres budget resonance samples">
+            <span>SELFRES sample budget <em class="cfg-range">1–101</em></span>
+            <input id="cfg-selfres-budget" type="number" min="1" max="101" step="1" value="101">
+            <small>Max frequency evaluations per numerical self-resonance search.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="optimizer candidate budget sweep sweepmm limit">
+            <span>Optimizer candidate budget <em class="cfg-range">1–1000</em></span>
+            <input id="cfg-opt-limit" type="number" min="1" max="1000" step="1" value="100">
+            <small>Max coil geometries evaluated per SWEEP / SWEEPMM search.</small>
+          </label>
+        </div>
+        <datalist id="filament-budget-sizes">
+          <option value="256"></option><option value="512"></option><option value="1024"></option>
+          <option value="2048"></option><option value="4096"></option>
+        </datalist>
+        <datalist id="contact-budget-sizes">
+          <option value="64"></option><option value="128"></option><option value="256"></option>
+          <option value="512"></option><option value="1024"></option>
+        </datalist>
+        <datalist id="green-budget-sizes">
+          <option value="50000"></option><option value="250000"></option>
+          <option value="1000000"></option><option value="5000000"></option>
+        </datalist>
+        <datalist id="gds-budget-sizes">
+          <option value="32"></option><option value="64"></option><option value="128"></option>
+          <option value="256"></option><option value="512"></option>
+        </datalist>
+      </article>
+
+      <!-- CARD 2: MESH & DISCRETIZATION -->
+      <article class="config-card" id="cfg-section-mesh">
+        <header class="config-card-head">
+          <div>
+            <h2>Mesh &amp; Discretization</h2>
+            <p>Filament cross-section cells, electrostatic contact patch sizing, AUTOCELL frequency scaling, and MAXNW cap.</p>
+          </div>
+          <span class="vp-badge">LMAT / CAP</span>
+        </header>
+        <div class="config-card-body config-fields-2">
+          <label class="cfg-field span-2" data-cfg-search="cell policy manual autocell sizing">
+            <span>Cell sizing policy</span>
+            <select id="cell-policy">
+              <option value="manual">Manual cells</option>
+              <option value="automatic">AUTOCELL · frequency dependent</option>
+            </select>
+            <small>Manual uses fixed cell dimensions; AUTOCELL scales cells dynamically with skin depth at each frequency.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="autocell alpha skin depth">
+            <span>AUTOCELL alpha</span>
+            <input id="cell-alpha" type="number" value="0.03" min="0.000001" step="any">
+            <small>Skin-depth fraction for automatic width/thickness filament cells.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="autocell beta growth factor">
+            <span>AUTOCELL beta</span>
+            <input id="cell-beta" type="number" value="0.6" min="0.000001" step="any">
+            <small>Geometric growth factor for automatic length/contact cells.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="length cell manual longitudinal filament">
+            <span>Length cell · µm</span>
+            <input id="cfg-cell-length" type="number" value="50" min="0.000001" step="any">
+            <small>Max segment length before longitudinal splitting (synced with Workbench).</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="width cell lateral current crowding">
+            <span>Width cell · µm</span>
+            <input id="cfg-cell-width" type="number" value="1.5" min="0.000001" step="any">
+            <small>Lateral filament width cell size for proximity/crowding effects.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="thickness cell skin effect vertical">
+            <span>Thickness cell · µm</span>
+            <input id="cfg-cell-thickness" type="number" value="0.5" min="0.000001" step="any">
+            <small>Vertical filament thickness cell size for skin-effect modeling.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="subdivision trigger length threshold">
+            <span>Subdivision trigger · µm</span>
+            <input id="cell-trigger" type="number" value="50" min="0.000001" step="any">
+            <small>Minimum segment length threshold that triggers longitudinal subdivision.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="contact length cap patch">
+            <span>Contact length · µm</span>
+            <input id="cfg-cap-length" type="number" min="0.000001" step="any" value="50">
+            <small>Electrostatic contact patch length along trace for CAP / PI2.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="contact width cap patch">
+            <span>Contact width · µm</span>
+            <input id="cfg-cap-width" type="number" min="0.000001" step="any" value="20">
+            <small>Electrostatic contact patch width across trace for CAP / PI2.</small>
+          </label>
+          <label class="cfg-field span-2" data-cfg-search="maxnw max width cells limit">
+            <span>MAXNW limit</span>
+            <input id="max-width-cells" type="number" min="1" max="2147483647" step="1" value="500">
+            <small>Maximum width subdivisions per trace segment (native ASITIC MAXNW cap).</small>
+          </label>
+        </div>
+      </article>
+
+      <!-- CARD 3: FFT & POTENTIAL GRID -->
+      <article class="config-card" id="cfg-section-fft">
+        <header class="config-card-head">
+          <div>
+            <h2>FFT &amp; Potential Grid</h2>
+            <p>Power-of-two Green-table FFT grid resolution and CAP terminal folding mode.</p>
+          </div>
+          <span class="vp-badge">GREEN TABLE</span>
+        </header>
+        <div class="config-card-body config-fields-2">
+          <label class="cfg-field" data-cfg-search="fft x cells grid potential green table">
+            <span>X FFT cells <em class="cfg-range">power of 2</em></span>
+            <input id="cfg-cap-fftx" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes">
+            <small>Power-of-two FFT grid along X (must resolve min trace width).</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="fft y cells grid potential green table">
+            <span>Y FFT cells <em class="cfg-range">power of 2</em></span>
+            <input id="cfg-cap-ffty" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes">
+            <small>Power-of-two FFT grid along Y (128 MiB shared Green-table cap).</small>
+          </label>
+          <label class="cfg-field span-2" data-cfg-search="cap mode folded unfolded terminal matrix">
+            <span>CAP terminal matrix</span>
+            <select id="cfg-cap-mode">
+              <option value="folded">CAP folding</option>
+              <option value="unfolded">Unfolded</option>
+            </select>
+            <small>Folded reports total capacitance; unfolded exports the raw segment admittance matrix.</small>
+          </label>
+          <div class="fft-alert span-2" id="cfg-fft-alert" hidden>
+            <span id="cfg-fft-alert-text"></span>
+            <button type="button" class="btn btn-xs btn-warn" id="cfg-fft-upgrade-btn">Upgrade Grid</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 4: EDDY CURRENT & SUBSTRATE -->
+      <article class="config-card" id="cfg-section-eddy">
+        <header class="config-card-head">
+          <div>
+            <h2>Eddy Current &amp; Substrate</h2>
+            <p>Magnetically induced substrate eddy-current calculation and active lossy substrate layer indices.</p>
+          </div>
+          <span class="vp-badge">SUBSTRATE</span>
+        </header>
+        <div class="config-card-body config-fields-2">
+          <label class="cfg-field span-2" data-cfg-search="eddy mode current substrate folding">
+            <span>Eddy calculation mode</span>
+            <select id="eddy-mode">
+              <option value="0">Off</option>
+              <option value="1">On · native selection</option>
+              <option value="2">Segment folding</option>
+            </select>
+            <small>Off skips substrate eddy integrals; On uses native ASITIC selection; Segment folding accelerates symmetric coils.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="eddy layer count substrate layers">
+            <span>Active eddy layers</span>
+            <select id="eddy-layer-count">
+              <option value="0">0</option>
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+            </select>
+            <small>Number of lossy dielectric layers included (0–2).</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="eddy layer 1 substrate index">
+            <span>Eddy layer 1</span>
+            <select id="eddy-layer-1"></select>
+            <small>Primary substrate dielectric layer index.</small>
+          </label>
+          <label class="cfg-field span-2" data-cfg-search="eddy layer 2 substrate index">
+            <span>Eddy layer 2</span>
+            <select id="eddy-layer-2"></select>
+            <small>Secondary substrate dielectric layer index (used when Active eddy layers = 2).</small>
+          </label>
+        </div>
+      </article>
+
+      <!-- CARD 5: TECHNOLOGY & GEOMETRY GRID -->
+      <article class="config-card" id="cfg-section-technology">
+        <header class="config-card-head">
+          <div>
+            <h2>Technology &amp; Geometry Grid</h2>
+            <p>Active process stackup (.tek) selection and manufacturing vertex snap grid.</p>
+          </div>
+          <span class="vp-badge">PDK / SNAP</span>
+        </header>
+        <div class="config-card-body config-fields-2">
+          <label class="cfg-field span-2" data-cfg-search="process technology stackup tek cmos bicmos gf180mcu">
+            <span>Process technology</span>
+            <select id="cfg-process">
+              <optgroup label="Sample Technologies">
+                <option value="CMOS">Sample CMOS · 5 metals</option>
+                <option value="BiCMOS">Sample BiCMOS · 3 metals</option>
+              </optgroup>
+              <optgroup label="GF180MCU PDK Variants (open_pdks)">
+                <option value="gf180mcuA">GF180MCU A · 3M · 30kÅ TM (MIM)</option>
+                <option value="gf180mcuB">GF180MCU B · 4M · 11kÅ TM (MIM)</option>
+                <option value="gf180mcuC">GF180MCU C · 5M · 9kÅ TM (MIM)</option>
+                <option value="gf180mcuD">GF180MCU D · 5M · 11kÅ TM (MIM)</option>
+              </optgroup>
+              <optgroup label="GF180MCU BEOL Options (inter_specs_3)">
+                <option value="gf180mcu_1p2m_30k">GF180MCU 1P2M · 30kÅ TM</option>
+                <option value="gf180mcu_1p3m_6k">GF180MCU 1P3M · 6kÅ TM</option>
+                <option value="gf180mcu_1p3m_9k">GF180MCU 1P3M · 9kÅ TM</option>
+                <option value="gf180mcu_1p3m_11k">GF180MCU 1P3M · 11kÅ TM</option>
+                <option value="gf180mcu_1p4m_9k">GF180MCU 1P4M · 9kÅ TM (MIM)</option>
+                <option value="gf180mcu_1p4m_30k">GF180MCU 1P4M · 30kÅ TM (MIM)</option>
+                <option value="gf180mcu_1p5m_30k">GF180MCU 1P5M · 30kÅ TM (MIM)</option>
+                <option value="gf180mcu_1p6m_9k">GF180MCU 1P6M · 9kÅ TM (MIM)</option>
+                <option value="gf180mcu_1p6m_11k">GF180MCU 1P6M · 11kÅ TM (MIM)</option>
+                <option value="gf180mcu_1p6m_30k">GF180MCU 1P6M · 30kÅ TM (MIM)</option>
+              </optgroup>
+            </select>
+            <small>Switching technology reloads stackup geometry and metal/via layer assignments.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="snap grid resolution geometry manufacturing">
+            <span>Layout snap grid · µm</span>
+            <input id="cfg-snap-grid" type="number" value="0.1" min="0.000001" step="any">
+            <small>Coordinate snapping step used during geometry creation and edits.</small>
+          </label>
+          <label class="cfg-field cfg-toggle-field" data-cfg-search="snap enabled vertices grid">
+            <span class="checkbox"><input id="cfg-snap" type="checkbox" checked> Snap vertices to grid</span>
+            <small>Quantize generated polygon coordinates onto the snap grid.</small>
+          </label>
+        </div>
+      </article>
+
+      <!-- CARD 6: 3D VISUALIZER & DISPLAY PREFERENCES -->
+      <article class="config-card" id="cfg-section-display">
+        <header class="config-card-head">
+          <div>
+            <h2>3D Visualizer &amp; Display Preferences</h2>
+            <p>Color theme, 2D/3D viewport defaults, Z-exaggeration, dielectrics, and RF plot display options.</p>
+          </div>
+          <span class="vp-badge">UI / 3D</span>
+        </header>
+        <div class="config-card-body config-fields-2">
+          <label class="cfg-field" data-cfg-search="theme dark light appearance color">
+            <span>Color theme</span>
+            <select id="cfg-theme">
+              <option value="dark">Dark · Precision EDA</option>
+              <option value="light">Light · High Contrast</option>
+            </select>
+            <small>Applied immediately to panels, SVG plots, and the 3D WebGL viewer.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="viewport mode 2d 3d stackup visualizer">
+            <span>Viewport mode</span>
+            <select id="cfg-view-mode">
+              <option value="2d">2D planar GDS layout</option>
+              <option value="3d">3D layer-stack visualizer</option>
+            </select>
+            <small>Switch between 2D planar GDS preview and interactive 3D stackup.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="3d zscale exaggeration vertical thickness">
+            <span>3D Z-axis exaggeration · ×</span>
+            <input id="cfg-v3d-zscale" type="number" min="1" max="25" step="0.5" value="8">
+            <small>Vertical Z-axis stretch factor in the 3D viewer (1×–25×).</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="rf plot mode sparam inductance resistance">
+            <span>Secondary RF sweep plot</span>
+            <select id="cfg-rf-plot-mode">
+              <option value="sparam">|S11| / |S21| (dB)</option>
+              <option value="inductance">Inductance L(f) · nH</option>
+              <option value="resistance">Resistance R(f) · Ω</option>
+            </select>
+            <small>Default secondary chart curve in the Network &amp; Sweeps tab.</small>
+          </label>
+          <label class="cfg-field" data-cfg-search="matrix view kind s y z parameters">
+            <span>Matrix table parameter</span>
+            <select id="cfg-matrix-view-kind">
+              <option value="s">S-Parameters (50 Ω)</option>
+              <option value="y">Y-Parameters (Admittance)</option>
+              <option value="z">Z-Parameters (Impedance)</option>
+            </select>
+          </label>
+          <label class="cfg-field" data-cfg-search="matrix view format rect polar magdb complex">
+            <span>Matrix complex format</span>
+            <select id="cfg-matrix-view-format">
+              <option value="rect">Re + j Im</option>
+              <option value="polar">Mag ∠ Deg</option>
+              <option value="magdb">dB ∠ Deg</option>
+            </select>
+          </label>
+          <div class="cfg-toggle-grid span-2">
+            <label class="cfg-field cfg-toggle-field" data-cfg-search="3d dielectrics substrate slabs">
+              <span class="checkbox"><input id="cfg-v3d-dielectrics" type="checkbox" checked> 3D translucent dielectrics</span>
+            </label>
+            <label class="cfg-field cfg-toggle-field" data-cfg-search="3d wireframe outlines">
+              <span class="checkbox"><input id="cfg-v3d-wireframe" type="checkbox"> 3D wireframe outlines</span>
+            </label>
+            <label class="cfg-field cfg-toggle-field" data-cfg-search="3d autorotate orbit">
+              <span class="checkbox"><input id="cfg-v3d-autorotate" type="checkbox"> 3D auto-rotate camera</span>
+            </label>
+            <label class="cfg-field cfg-toggle-field" data-cfg-search="grid coordinate viewport">
+              <span class="checkbox"><input id="cfg-show-grid" type="checkbox" checked> Show coordinate grid</span>
+            </label>
+            <label class="cfg-field cfg-toggle-field" data-cfg-search="ports markers terminal p1 p2">
+              <span class="checkbox"><input id="cfg-show-ports" type="checkbox" checked> Show port markers</span>
+            </label>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 7: ANALYSIS, SWEEP & OPTIMIZER DEFAULTS (FULL-WIDTH) -->
+      <article class="config-card config-card-wide" id="cfg-section-analysis">
+        <header class="config-card-head">
+          <div>
+            <h2>Analysis, Sweep &amp; Optimizer Defaults</h2>
+            <p>Frequencies, port models, sweep ranges, export formats, SELFRES brackets, optimizer command, and 2PZIN load.</p>
+          </div>
+          <span class="vp-badge">RF SWEEP</span>
+        </header>
+        <div class="config-card-body">
+          <div class="cfg-subgroup-title">Combined Network &amp; PI2 Sweep</div>
+          <div class="config-fields-4">
+            <label class="cfg-field" data-cfg-search="network cap frequency ghz">
+              <span>Network / CAP freq · GHz</span>
+              <input id="cfg-cap-frequency" type="number" min="0.000001" step="any" value="2">
+            </label>
+            <label class="cfg-field" data-cfg-search="conductor lmat estimate frequency ghz">
+              <span>Conductor / LMAT freq · GHz</span>
+              <input id="cfg-frequency" type="number" min="0.000001" max="1000" step="any" value="2">
+            </label>
+            <label class="cfg-field" data-cfg-search="network model pi2 pi3 pix pi4">
+              <span>Network model</span>
+              <select id="cfg-network-model">
+                <option value="PI2">PI2 · folded network</option>
+                <option value="PI3">PI3 · explicit ground</option>
+                <option value="PIX">PIX · extended nodes</option>
+                <option value="PI4">PI4 · pad deembed</option>
+              </select>
+            </label>
+            <label class="cfg-field" data-cfg-search="port q definition quality differential">
+              <span>Port Q definition</span>
+              <select id="cfg-network-q-definition">
+                <option value="quality_first">Port 1 Q · single-ended</option>
+                <option value="quality_second">Port 2 Q · single-ended</option>
+                <option value="quality_differential">Differential Q</option>
+              </select>
+            </label>
+            <label class="cfg-field" data-cfg-search="network sweep start ghz">
+              <span>Network start · GHz</span>
+              <input id="cfg-network-start" type="number" min="0" step="any" value="1">
+            </label>
+            <label class="cfg-field" data-cfg-search="network sweep stop end ghz">
+              <span>Network stop · GHz</span>
+              <input id="cfg-network-end" type="number" min="0" step="any" value="40">
+            </label>
+            <label class="cfg-field" data-cfg-search="network sweep step ghz">
+              <span>Network step · GHz</span>
+              <input id="cfg-network-step" type="number" min="0" step="any" value="2">
+            </label>
+            <label class="cfg-field" data-cfg-search="network export parameter s y pi">
+              <span>2-Port export param</span>
+              <select id="cfg-network-parameter">
+                <option value="s">S · scattering, 50 Ω</option>
+                <option value="y">Y · admittance</option>
+                <option value="pi">Pi model</option>
+              </select>
+            </label>
+            <label class="cfg-field" data-cfg-search="network export format rect polar touchstone">
+              <span>2-Port export format</span>
+              <select id="cfg-network-format">
+                <option value="rect">Rectangular</option>
+                <option value="polar">Polar</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="cfg-subgroup-title">LMAT Filament Sweep</div>
+          <div class="config-fields-4">
+            <label class="cfg-field" data-cfg-search="lmat sweep start ghz">
+              <span>LMAT start · GHz</span>
+              <input id="cfg-sweep-start" type="number" min="0.000001" step="any" value="0.1">
+            </label>
+            <label class="cfg-field" data-cfg-search="lmat sweep stop ghz">
+              <span>LMAT stop · GHz</span>
+              <input id="cfg-sweep-stop" type="number" min="0.000001" step="any" value="10">
+            </label>
+            <label class="cfg-field" data-cfg-search="lmat sweep samples count">
+              <span>LMAT samples</span>
+              <input id="cfg-sweep-count" type="number" min="2" max="101" step="1" value="9">
+            </label>
+            <label class="cfg-field" data-cfg-search="lmat frequency scale log linear">
+              <span>LMAT axis scale</span>
+              <select id="cfg-frequency-scale">
+                <option value="log">Logarithmic</option>
+                <option value="linear">Linear</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="cfg-subgroup-title">Transformer (CALCTRANS) &amp; 3-Port Sweeps</div>
+          <div class="config-fields-4">
+            <label class="cfg-field" data-cfg-search="transformer ground termination ohm calctrans">
+              <span>Trans. ground term. · Ω</span>
+              <input id="cfg-trans-termination" type="number" step="any" value="0">
+            </label>
+            <label class="cfg-field" data-cfg-search="transformer sweep start ghz">
+              <span>Trans. start · GHz</span>
+              <input id="cfg-trans-start" type="number" min="0" step="any" value="0.1">
+            </label>
+            <label class="cfg-field" data-cfg-search="transformer sweep stop ghz">
+              <span>Trans. stop · GHz</span>
+              <input id="cfg-trans-end" type="number" min="0" step="any" value="1">
+            </label>
+            <label class="cfg-field" data-cfg-search="transformer sweep step ghz">
+              <span>Trans. step · GHz</span>
+              <input id="cfg-trans-step" type="number" min="0" step="any" value="0.1">
+            </label>
+            <label class="cfg-field" data-cfg-search="three port sweep start ghz">
+              <span>3-Port start · GHz</span>
+              <input id="cfg-three-start" type="number" min="0" step="any" value="0.1">
+            </label>
+            <label class="cfg-field" data-cfg-search="three port sweep stop ghz">
+              <span>3-Port stop · GHz</span>
+              <input id="cfg-three-end" type="number" min="0" step="any" value="1">
+            </label>
+            <label class="cfg-field" data-cfg-search="three port sweep step ghz">
+              <span>3-Port step · GHz</span>
+              <input id="cfg-three-step" type="number" min="0" step="any" value="0.1">
+            </label>
+          </div>
+
+          <div class="cfg-subgroup-title">SELFRES, Optimizer &amp; Loaded Input Impedance (2PZIN)</div>
+          <div class="config-fields-4">
+            <label class="cfg-field" data-cfg-search="selfres start resonance ghz">
+              <span>SELFRES start · GHz</span>
+              <input id="cfg-selfres-start" type="number" min="0.000001" step="any" value="1">
+            </label>
+            <label class="cfg-field" data-cfg-search="selfres end resonance ghz">
+              <span>SELFRES end · GHz</span>
+              <input id="cfg-selfres-end" type="number" min="0.000001" step="any" value="40">
+            </label>
+            <label class="cfg-field" data-cfg-search="selfres step tolerance ghz">
+              <span>SELFRES step · GHz</span>
+              <input id="cfg-selfres-step" type="number" min="0.000000001" step="any" value="0.01">
+            </label>
+            <label class="cfg-field" data-cfg-search="selfres mode single differential">
+              <span>SELFRES mode</span>
+              <select id="cfg-selfres-mode">
+                <option value="single">Single-ended</option>
+                <option value="differential">Differential</option>
+              </select>
+            </label>
+            <label class="cfg-field" data-cfg-search="optimizer search command sweep sweepmm">
+              <span>Optimizer command</span>
+              <select id="cfg-opt-search-kind">
+                <option value="SWEEP">SWEEP · square / polygon</option>
+                <option value="SWEEPMM">SWEEPMM · multi-metal</option>
+              </select>
+            </label>
+            <label class="cfg-field" data-cfg-search="loaded 2pzin real load resistance ohm">
+              <span>2PZIN load R · Ω</span>
+              <input id="cfg-loaded-real" type="number" step="any" value="50">
+            </label>
+            <label class="cfg-field" data-cfg-search="loaded 2pzin imag load reactance ohm">
+              <span>2PZIN load X · Ω</span>
+              <input id="cfg-loaded-imag" type="number" step="any" value="0">
+            </label>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
 
   <footer class="workbench-footer">
     <span>C++17 + WebAssembly · 100% local EM computation</span>

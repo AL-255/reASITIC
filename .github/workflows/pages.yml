@@ -52,7 +52,10 @@ jobs:
           node tests/ui-3d-viewer.mjs
       - run: python tools/build_native.py
       - name: Verify integer controls before WASM conversion
-        run: node tests/worker-integer-controls.mjs
+        run: |
+          node tests/worker-integer-controls.mjs
+          node tests/filament-budget.mjs
+          node tests/ui-config.mjs
       - run: python tools/build_portable_math.py
       - name: Verify portable numerical formulation
         run: |

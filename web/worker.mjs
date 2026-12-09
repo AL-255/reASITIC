@@ -35,7 +35,7 @@ function fftGrid(data,technology=processTechnology,target=kernel){
   return grid;
 }
 function solve(data,hz) {
-  const winding=windingIndex(data.winding,0,currentLayout),limit=filamentBudget(kernel,data.filament_limit),e=data.eddy?eddySettings(kernel,data.eddy,processTechnology):null;
+  const winding=windingIndex(data.winding,0,currentLayout),limit=filamentBudget(kernel,data.filament_limit!==undefined?data.filament_limit:data.filament_budget),e=data.eddy?eddySettings(kernel,data.eddy,processTechnology):null;
   const selection=solverCells(kernel,data,hz,'inductance'),parsed=selection.cells;
   const pointer=e?kernel._simulate_eddy(winding,hz,...parsed,limit,e.mode,e.layers.length,e.layers[0]??0,e.layers[1]??0,e.budget):kernel._simulate(winding,hz,...parsed,limit);
   return meshResult(JSON.parse(kernel.UTF8ToString(pointer)),selection);
@@ -43,7 +43,7 @@ function solve(data,hz) {
 function solveTransformer(data,hz){
       if(!processTechnology || !hasLayout)throw Error('Generate two windings before running CALCTRANS.');
       const domain=processTechnology.domain,e=eddySettings(kernel,data.eddy,processTechnology),layers=e.layers,termination=Number(data.termination_ohm??0);
-      const primary=windingIndex(data.primary,0,currentLayout,'primary winding'),secondary=windingIndex(data.secondary,1,currentLayout,'secondary winding'),ground=windingIndex(data.ground,-1,currentLayout,'ground winding',true),limit=filamentBudget(kernel,data.filament_limit);
+      const primary=windingIndex(data.primary,0,currentLayout,'primary winding'),secondary=windingIndex(data.secondary,1,currentLayout,'secondary winding'),ground=windingIndex(data.ground,-1,currentLayout,'ground winding',true),limit=filamentBudget(kernel,data.filament_limit!==undefined?data.filament_limit:data.filament_budget);
       if(!Number.isFinite(termination))throw Error('Use a finite transformer termination.');
       if(termination!==0 && ground<0)throw Error('Choose an explicit ground for a nonzero CALCTRANS termination.');
       const selection=solverCells(kernel,data,hz,'network'),parsed=selection.cells;
@@ -74,14 +74,14 @@ function solveNetwork(data,hz,context,portCommand=false){
         const cap=meshResult(JSON.parse(target.UTF8ToString(target._simulate_capacitance(winding,ground,hz,...selection.cells,domain.x,domain.y,...fftGrid(data,technology,target),contactBudget(data,target),0))),selection);
         return {...cap,...capacitorPortResponse(target,cap),capacitance_matrix:cap.matrix,dispatch};
       }
-      const limit=filamentBudget(target,data.filament_limit),selection=solverCells(target,data,hz,'network'),parsed=selection.cells;
+      const limit=filamentBudget(target,data.filament_limit!==undefined?data.filament_limit:data.filament_budget),selection=solverCells(target,data,hz,'network'),parsed=selection.cells;
       const result=JSON.parse(target.UTF8ToString(solver(winding,...pads,ground,hz,...parsed,domain.x,domain.y,...fftGrid(data,technology,target),contactBudget(data,target),limit,e.mode,layers.length,layers[0]??0,layers[1]??0,e.budget)));
       const solved=meshResult(result,selection);if(dispatch)solved.dispatch=dispatch;return solved;
 }
 async function solveThreePort(data,hz,task){
       if(!processTechnology || !hasLayout)throw Error('Generate three windings before running 3PORT.');
       const indices=data.windings??[0,1,2];if(!Array.isArray(indices)||indices.length!==3||new Set(indices).size!==3||indices.some(i=>!Number.isInteger(i)||i<0||!currentLayout.shapes[i]))throw Error('Select three distinct winding records.');
-      const domain=processTechnology.domain,e=eddySettings(kernel,data.eddy,processTechnology),layers=e.layers,ground=windingIndex(data.ground,-1,currentLayout,'ground winding',true),limit=filamentBudget(kernel,data.filament_limit);
+      const domain=processTechnology.domain,e=eddySettings(kernel,data.eddy,processTechnology),layers=e.layers,ground=windingIndex(data.ground,-1,currentLayout,'ground winding',true),limit=filamentBudget(kernel,data.filament_limit!==undefined?data.filament_limit:data.filament_budget);
       const selection=solverCells(kernel,data,hz,'network'),parsed=selection.cells;
       const args=[...indices,ground,hz,...parsed,domain.x,domain.y,...fftGrid(data),contactBudget(data),limit,e.mode,layers.length,layers[0]??0,layers[1]??0,e.budget];let result;
       if(data.backing){
