@@ -18,6 +18,7 @@ import {renderStackupSVG} from './ui-stackup.mjs';
 import {renderPiDiagramSVG,renderTransformerDiagramSVG} from './ui-pi-diagram.mjs';
 import {drawFrequencyPlot,drawMultiCurvePlot,drawSmithChart,drawOptimizerScatter} from './ui-charts.mjs';
 import {extractTwoPortMatrices,buildTouchstone2P,buildTouchstone3P,checkFFTCollapseRisk,renderMatrixTable} from './ui-export.mjs';
+import {create3DViewer} from './ui-3d-viewer.mjs';
 
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const colors=['#e6b85c','#5eb3f6','#b78ef6','#56d697','#f09362','#e879a9','#4fd1c5','#f5e17b'];
@@ -30,6 +31,7 @@ const portSamples={network:[],transformer:[],'three-port':[]};
 let activePortSweep=null,activeSelfResonance=false,selfResonanceResult=null,selfResonanceSamples=[];
 let activeOptimization=false,optimizationSamples=[];
 let hiddenLayers=new Set(),showPorts=true,showGrid=true,activeTab='network';
+let viewMode='2d',viewer3d=null,viewer3dSynced=false,zScale3D=8,autoRotate3D=false,showDielectrics3D=true,wireframe3D=false;
 let requestStartedAt=0,solveCount=0,logLines=['reASITIC RF EM Workbench initialized.'];
 
 const nowMs=()=>typeof performance!=='undefined'&&typeof performance.now==='function'?performance.now():Date.now();
@@ -62,10 +64,12 @@ function setStatusDot(state){
 }
 
 // Theme management (persisted in localStorage when available)
+function currentTheme(){return document.documentElement?.getAttribute?.('data-theme')==='light'?'light':'dark';}
 function applyTheme(theme){
   const next=theme==='light'?'light':'dark';
   document.documentElement?.setAttribute?.('data-theme',next);
   $('theme-toggle').textContent=next==='dark'?'☀':'☾';
+  viewer3d?.setOptions({theme:next});
   try{if(typeof localStorage!=='undefined')localStorage.setItem('reasitic-theme',next);}catch{}
 }
 (()=>{
@@ -305,6 +309,7 @@ worker.onmessage=({data})=>{
   if(data.error){
     if(data.action==='generate' && !data.append){
       layout=undefined;view=initialView=undefined;$('download').disabled=true;$('preview').replaceChildren();
+      viewer3dSynced=false;viewer3d?.setData(null,technology,{hiddenLayers,resetCamera:true});
       for(const id of ['footprint','segments','resistance'])$(id).textContent='—';
       clearEstimates();clearSimulation();clearCapacitance();clearNetwork();clearTransformer();clearThreePort();clearSelfResonance();
     }
@@ -453,7 +458,9 @@ worker.onmessage=({data})=>{
   recordTiming(data.edited?'Edit Layout':'Generate Layout');
   activePortSweep=null;layout=data.layout;technology=data.technology;hiddenLayers=new Set();
   $('engine').textContent='● C++ / WASM ready';
-  $('topbar-tech-badge').textContent=`${$('process').value==='custom'?'Custom':$('process').value} · ${technology.metals.length}M`;
+  const procVal=$('process').value;
+  const badgeName=procVal==='custom'?'Custom':procVal.startsWith('gf180mcu')?procVal.replace(/^gf180mcu_?/i,'GF180 ').replace(/_/g,' ').toUpperCase().trim():procVal;
+  $('topbar-tech-badge').textContent=`${badgeName} · ${technology.metals.length}M`;
   $('tech-summary').textContent=`Chip ${technology.domain.x}×${technology.domain.y} µm · ${technology.metals.length} metals · ${technology.vias.length} vias · ${technology.dielectric.length} layers`;
   render();updateStackup();updateFFTAlert();
   if(data.edited)$('layout-title').textContent='EDITED LAYOUT';
@@ -514,11 +521,48 @@ $('apply-edit').onclick=()=>{try{const o=options();$('status').textContent='Appl
 
 function generate(){if(!ready||processLoading||!technologyText)return;try{const o=options(),creator=$('native-command').value.trim()?parseCreatorCommand($('native-command').value,$('native-answers').value):creatorRecipe(Number($('kind').value),parameters(),o);$('download').disabled=true;$('loading').textContent='Generating geometry…';send({creator,options:o,technology:technologyText});}catch(e){failure(e.message);}}
 
-function updateMetals(text,t=parseTechnology(text)){
+function hasValidMetalRef(tech,raw,allowNone=false){
+  if(!raw)return true;
+  const v=raw.trim().toUpperCase();
+  if(allowNone && v==='-1')return true;
+  if(/^\d+$/.test(v)){const idx=Number(v);return idx>=0&&idx<tech.metals.length;}
+  return tech.metals.some(m=>m.name===v);
+}
+
+function hasValidViaRef(tech,raw){
+  if(!raw)return true;
+  const v=raw.trim().toUpperCase();
+  if(/^\d+$/.test(v)){const idx=Number(v);return idx>=0&&idx<tech.vias.length;}
+  return tech.vias.some(via=>via.name===v);
+}
+
+function sanitizeCreatorReferences(tech){
+  const cmd=$('native-command').value.trim();
+  if(cmd){
+    const metalMatches=[...cmd.matchAll(/(?:^|[\s:])(METAL1|METAL2|METAL|EXIT|LAYER|M1|M2)\s*=\s*([^\s:]+)/gi)];
+    const viaMatches=[...cmd.matchAll(/(?:^|[\s:])(VIA)\s*=\s*([^\s:]+)/gi)];
+    const invalidMetal=metalMatches.some(([,key,val])=>!hasValidMetalRef(tech,val,key.toUpperCase()==='EXIT'));
+    const invalidVia=viaMatches.some(([, ,val])=>!hasValidViaRef(tech,val));
+    if(invalidMetal||invalidVia){
+      $('native-command').value='';$('native-answers').value='';
+      updateCreatorFields();
+    }
+  }
+  const opt=$('opt-keywords').value;
+  if(opt){
+    const cleaned=opt.replace(/:?(METAL1|METAL2|METAL|EXIT)\s*=\s*([^:\s]+)/gi,(full,key,val)=>hasValidMetalRef(tech,val,key.toUpperCase()==='EXIT')?full:'').replace(/^:+|:+$/g,'').replace(/:{2,}/g,':');
+    if(cleaned!==opt)$('opt-keywords').value=cleaned;
+  }
+}
+
+function updateMetals(text,t=parseTechnology(text),selectionValue=''){
   for(const id of ['metal','exit']){$(id).replaceChildren();t.metals.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m.name;$(id).append(o);});}
   const none=document.createElement('option');none.value=-1;none.textContent='None';$('exit').append(none);
-  $('metal').value=Math.min(3,t.metals.length-1);$('exit').value=Math.min(2,t.metals.length-2);
+  const preferTop=String(selectionValue).startsWith('gf180mcu');
+  $('metal').value=preferTop?Math.max(0,t.metals.length-1):Math.min(3,t.metals.length-1);
+  $('exit').value=preferTop?Math.max(-1,t.metals.length-2):Math.min(2,t.metals.length-2);
   $('via-layer').replaceChildren();t.vias.forEach((v,i)=>{const option=document.createElement('option');option.value=i;option.textContent=v.name;$('via-layer').append(option);});
+  if(t.vias.length)$('via-layer').value=preferTop?t.vias.length-1:0;
   for(const id of ['eddy-layer-1','eddy-layer-2']){$(id).replaceChildren();t.dielectric.forEach((layer,i)=>{const option=document.createElement('option');option.value=i;option.textContent=`Layer ${i} · ρ ${layer.resistivity} Ω·cm`;$(id).append(option);});}
   $('eddy-layer-count').value=t.eddy_layers.length;$('eddy-layer-1').value=t.eddy_layers[0]??0;$('eddy-layer-2').value=t.eddy_layers[1]??Math.min(1,t.dielectric.length-1);
 }
@@ -526,7 +570,7 @@ function updateMetals(text,t=parseTechnology(text)){
 const loadTechnology=createTechnologyLoader({
   loading:value=>{processLoading=value;setBusy(busy);if(value)$('status').textContent='Loading technology…';},
   apply:({text,technology:tech,selection})=>{
-    updateMetals(text,tech);technology=tech;technologyText=text;$('append-layout').checked=false;
+    updateMetals(text,tech,selection.value);sanitizeCreatorReferences(tech);technology=tech;technologyText=text;$('append-layout').checked=false;
     const minimumFFT=selection.value==='custom'?1:256;
     $('cap-fftx').value=Math.max(minimumFFT,tech.domain.cells_x);$('cap-ffty').value=Math.max(minimumFFT,tech.domain.cells_y);
     if(selection.value==='custom'){
@@ -575,11 +619,70 @@ function updateScaleBar(){
 
 function setView(){if(view){$('preview').setAttribute('viewBox',view.join(' '));updateScaleBar();}}
 function zoomBy(factor){if(!view)return;const cx=view[0]+view[2]/2,cy=view[1]+view[3]/2;view=[cx-view[2]*factor/2,cy-view[3]*factor/2,view[2]*factor,view[3]*factor];setView();}
-$('fit').onclick=()=>{if(initialView){view=[...initialView];setView();}};
-$('zoom-in').onclick=()=>zoomBy(1/1.25);
-$('zoom-out').onclick=()=>zoomBy(1.25);
-$('toggle-grid').onclick=()=>{showGrid=!showGrid;$('drawing').classList?.toggle?.('no-grid',!showGrid);$('toggle-grid').classList?.toggle?.('active',showGrid);};
-$('toggle-ports').onclick=()=>{showPorts=!showPorts;$('toggle-ports').classList?.toggle?.('active',showPorts);if(layout&&technology)render(false);};
+
+function ensureViewer3D(){
+  if(!viewer3d){
+    viewer3d=create3DViewer($('viewer-3d'),{
+      colors,
+      zScale:zScale3D,
+      autoRotate:false,
+      showDielectrics:showDielectrics3D,
+      showPorts,
+      showGrid,
+      wireframe:wireframe3D,
+      theme:currentTheme(),
+    });
+  }
+  return viewer3d;
+}
+
+function setViewMode(mode){
+  viewMode=mode==='3d'?'3d':'2d';
+  const is3D=viewMode==='3d';
+  $('view-mode-2d').classList?.toggle?.('active',!is3D);
+  $('view-mode-3d').classList?.toggle?.('active',is3D);
+  $('view-mode-2d').setAttribute('aria-pressed',String(!is3D));
+  $('view-mode-3d').setAttribute('aria-pressed',String(is3D));
+  $('vp-mode-badge').textContent=is3D?'3D STACKUP':'2D LAYOUT';
+  $('preview').hidden=is3D;
+  if(is3D)$('preview').setAttribute?.('hidden','');else $('preview').removeAttribute?.('hidden');
+  $('viewer-3d').hidden=!is3D;
+  $('viewer-3d-bar').hidden=!is3D;
+  $('viewport-hud-2d').hidden=is3D;
+  $('drawing').classList?.toggle?.('is-3d',is3D);
+  if(is3D){
+    const v=ensureViewer3D();
+    v.setOptions({theme:currentTheme(),showGrid,showPorts,zScale:zScale3D,showDielectrics:showDielectrics3D,wireframe:wireframe3D,autoRotate:autoRotate3D});
+    if(layout&&technology){v.setData(layout,technology,{hiddenLayers,resetCamera:!viewer3dSynced});viewer3dSynced=true;}
+    v.resize();
+    if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>viewer3d?.resize());
+  }else{
+    viewer3d?.setOptions({autoRotate:false});
+  }
+}
+
+$('view-mode-2d').onclick=()=>setViewMode('2d');
+$('view-mode-3d').onclick=()=>setViewMode('3d');
+$('v3d-zscale').oninput=()=>{
+  const val=Number($('v3d-zscale').value);
+  if(!Number.isFinite(val))return;
+  zScale3D=val;
+  $('v3d-zscale-val').textContent=`${Number.isInteger(val)?val:val.toFixed(1)}×`;
+  viewer3d?.setOptions({zScale:zScale3D});
+};
+$('v3d-dielectrics').onclick=()=>{showDielectrics3D=!showDielectrics3D;$('v3d-dielectrics').classList?.toggle?.('active',showDielectrics3D);viewer3d?.setOptions({showDielectrics:showDielectrics3D});};
+$('v3d-wireframe').onclick=()=>{wireframe3D=!wireframe3D;$('v3d-wireframe').classList?.toggle?.('active',wireframe3D);viewer3d?.setOptions({wireframe:wireframe3D});};
+$('v3d-autorotate').onclick=()=>{autoRotate3D=!autoRotate3D;$('v3d-autorotate').classList?.toggle?.('active',autoRotate3D);viewer3d?.setOptions({autoRotate:viewMode==='3d'&&autoRotate3D});};
+$('v3d-iso').onclick=()=>viewer3d?.setPreset('iso');
+$('v3d-top').onclick=()=>viewer3d?.setPreset('top');
+$('v3d-side').onclick=()=>viewer3d?.setPreset('side');
+$('v3d-reset').onclick=()=>viewer3d?.setPreset('reset');
+
+$('fit').onclick=()=>{if(viewMode==='3d')viewer3d?.setPreset('reset');else if(initialView){view=[...initialView];setView();}};
+$('zoom-in').onclick=()=>{if(viewMode==='3d')viewer3d?.zoomBy(1/1.25);else zoomBy(1/1.25);};
+$('zoom-out').onclick=()=>{if(viewMode==='3d')viewer3d?.zoomBy(1.25);else zoomBy(1.25);};
+$('toggle-grid').onclick=()=>{showGrid=!showGrid;$('drawing').classList?.toggle?.('no-grid',!showGrid);$('toggle-grid').classList?.toggle?.('active',showGrid);viewer3d?.setOptions({showGrid});};
+$('toggle-ports').onclick=()=>{showPorts=!showPorts;$('toggle-ports').classList?.toggle?.('active',showPorts);viewer3d?.setOptions({showPorts});if(layout&&technology)render(false);};
 
 function drawPortMarkers(svg,bounds){
   if(!showPorts||!layout?.shapes?.length||!bounds)return;
@@ -622,6 +725,9 @@ function render(resetCamera=true){
   const fullPreview=renderGeometryPreview($('preview'),layout,technology,{colors});
   const layersAll=fullPreview.layers;
   if(hiddenLayers.size)renderGeometryPreview($('preview'),filteredLayout,technology,{colors});
+
+  if(viewer3d){viewer3d.setData(layout,technology,{hiddenLayers,resetCamera});viewer3dSynced=true;}
+  else if(resetCamera){viewer3dSynced=false;}
 
   const totalSegs=layout.shapes.reduce((n,s)=>n+[...segmentRecords(s.segments)].length,0);
   if(!fullPreview.bounds){
