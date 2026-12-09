@@ -357,6 +357,9 @@ void uf_union(int* parent, int a, int b) {
 struct ModalBlock {
     int size = 0;         // F_b
     int active_count = 0; // C_b
+    bool direct_single = false; // Exact 1x1 block bypasses sqrt(R) rounding
+    double direct_r = 0.0;
+    double direct_l = 0.0;
     int* active_groups = nullptr; // [C_b], strictly ascending global group indices
     double* lambda = nullptr;     // [F_b]
     double* U = nullptr;          // [C_b * F_b], row-major: U[p * F_b + k]
@@ -403,6 +406,29 @@ bool evaluate_modal_blocks(const ModalBlock* blocks, int block_count, int group_
         const int m = blk.size;
         const int cb = blk.active_count;
         if (m <= 0 || cb <= 0) continue;
+
+        if (blk.direct_single) {
+            const double R = blk.direct_r;
+            const double X = omega * blk.direct_l;
+            double re = 0.0;
+            double im = 0.0;
+            if (fabs_d(X) >= fabs_d(R)) {
+                const double r = R / X;
+                const double d = r * r * X + X;
+                re = r / d;
+                im = -1.0 / d;
+            } else {
+                const double r = X / R;
+                const double d = r * r * R + R;
+                re = 1.0 / d;
+                im = -r / d;
+            }
+            const int g = blk.active_groups[0];
+            double* cell = output_y + (static_cast<__SIZE_TYPE__>(g) * output_stride + g) * 2;
+            cell[0] += re;
+            cell[1] += im;
+            continue;
+        }
 
         const double* lam = blk.lambda;
         for (int k = 0; k < m; ++k) {
@@ -1014,6 +1040,27 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
             if (cb == 0) {
                 blocks[b].size = 0;
                 blocks[b].active_count = 0;
+                continue;
+            }
+
+            if (m == 1 && cb == 1) {
+                ScopedBuf<int> active_groups(1u);
+                if (!active_groups) {
+                    modal_ok = false;
+                    break;
+                }
+                for (int g = 0; g < C; ++g) {
+                    if (group_map[g] == 1) {
+                        active_groups[0] = g;
+                        break;
+                    }
+                }
+                blocks[b].size = 1;
+                blocks[b].active_count = 1;
+                blocks[b].direct_single = true;
+                blocks[b].direct_r = R_dc[bfils[0]];
+                blocks[b].direct_l = L_self[bfils[0]];
+                blocks[b].active_groups = active_groups.release();
                 continue;
             }
 
