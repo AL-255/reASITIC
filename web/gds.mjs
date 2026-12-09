@@ -35,14 +35,17 @@ export function gdsSize(layout,technology,{visibleOnly=false,maxBytes=GDS_BYTE_B
   }
   return {polygons:count,bytes:LIBRARY_BYTES+BOUNDARY_BYTES*count};
 }
-export function* polygons(layout,technology,options={}){
-  gdsSize(layout,technology,options); // Reject oversized grids before expanding.
+function* expandPolygons(layout,technology,options={}){
   for(const p of geometryPrimitives(layout,technology,options)){
     if(p.kind==='polygon'){yield {layer:p.layer,points:p.points};continue;}
     for(let x=0;x<p.nx;x++)for(let y=0;y<p.ny;y++)yield {layer:p.layer,points:arrayRectangle(p,x*p.pitch,y*p.pitch,x*p.pitch+p.width,y*p.pitch+p.width)};
   }
 }
-function real8(x){if(x===0)return new Uint8Array(8);let e=64,sign=x<0?128:0;x=Math.abs(x);while(x>=1){x/=16;e++;}while(x<1/16){x*=16;e--;}const bytes=new Uint8Array(8);bytes[0]=sign|e;let mantissa=BigInt(Math.round(x*2**56));for(let i=7;i>0;i--){bytes[i]=Number(mantissa&255n);mantissa>>=8n;}return bytes;}
+export function* polygons(layout,technology,options={}){
+  gdsSize(layout,technology,options); // Reject oversized grids before expanding.
+  yield* expandPolygons(layout,technology,options);
+}
+function real8(x){if(x===0)return new Uint8Array(8);let e=64,sign=x<0?128:0;x=Math.abs(x);while(x>=1){x/=16;e++;}while(x<1/16){x*=16;e--;}let mantissa=BigInt(Math.round(x*2**56));if(mantissa>=(1n<<56n)){mantissa>>=4n;e++;}const bytes=new Uint8Array(8);bytes[0]=sign|e;for(let i=7;i>0;i--){bytes[i]=Number(mantissa&255n);mantissa>>=8n;}return bytes;}
 export function writeGDS(layout,technology,options={}){
   const size=gdsSize(layout,technology,options);if(!size.polygons)throw Error('No geometry to export');
   const output=new Uint8Array(size.bytes),view=new DataView(output.buffer);let offset=0;
@@ -51,7 +54,7 @@ export function writeGDS(layout,technology,options={}){
   const ints=(values,size)=>{const b=new Uint8Array(values.length*size),d=new DataView(b.buffer);values.forEach((x,i)=>size===2?d.setInt16(i*size,x):d.setInt32(i*size,x));return b;};
   const text=x=>new TextEncoder().encode(x),stamp=ints([2000,1,1,0,0,0,2000,1,1,0,0,0],2);
   rec(0,2,ints([600],2));rec(1,2,stamp);rec(2,6,text('reASITIC'));rec(3,5,new Uint8Array([...real8(.001),...real8(1e-9)]));rec(5,2,stamp);rec(6,6,text('COIL'));
-  for(const {layer,points} of polygons(layout,technology,options)){
+  for(const {layer,points} of expandPolygons(layout,technology,options)){
     const xy=points.map(p=>p.map(x=>Math.round(x*1000)));
     if(xy.some(p=>p.some(x=>!Number.isFinite(x)||x< -2147483648||x>2147483647)))throw Error('GDS coordinates exceed signed 32-bit range');
     if(new Set(xy.map(p=>p.join(','))).size<3)throw Error('Polygon collapses on the 1 nm export grid');

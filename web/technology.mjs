@@ -13,7 +13,7 @@ export function parseTechnology(text) {
   if(!blocks.layer.length || blocks.layer.length>32 || blocks.layer.some(layer=>!Number.isFinite(layer.t) || layer.t<=0))throw Error('Technology needs 1–32 layers with positive thickness');
   if(!blocks.metal.length || blocks.metal.length>32 || blocks.via.length>32)throw Error('Technology needs 1–32 metals and at most 32 vias');
   const metals=blocks.metal.map((m,i)=>{
-    if(!(m.t>0 && m.rsh>0 && m.d>=0 && blocks.layer[m.layer] && m.d<=blocks.layer[m.layer].t))throw Error('Invalid metal '+i);
+    if(!(m.t>0 && m.rsh>0 && m.d>=0 && Number.isInteger(m.layer) && m.layer>=1 && blocks.layer[m.layer] && m.d<=blocks.layer[m.layer].t))throw Error('Invalid metal '+i);
     return {name:(m.name||`M${i+1}`).toUpperCase(),height:m.d,thickness:m.t,sheet_milliohms:m.rsh,layer:m.layer,minimum_spacing:m.smin??0,minimum_width:m.wmin??0};
   });
   const vias=blocks.via.map((v,i)=>{
@@ -22,9 +22,9 @@ export function parseTechnology(text) {
   });
   const chip=blocks.chip[0]??{};
   const domain={x:chip.chipx??512,y:chip.chipy??512,cells_x:chip.fftx??128,cells_y:chip.ffty??128};
-  if(!(domain.x>0 && domain.y>0 && Number.isInteger(domain.cells_x) && Number.isInteger(domain.cells_y) && domain.cells_x>0 && domain.cells_y>0))throw Error('Invalid chip dimensions or FFT cells');
+  if(!(domain.x>0 && domain.y>0 && Number.isInteger(domain.cells_x) && Number.isInteger(domain.cells_y) && domain.cells_x>0 && domain.cells_y>0 && domain.cells_x<=2147483647 && domain.cells_y<=2147483647 && !(domain.cells_x&(domain.cells_x-1)) && !(domain.cells_y&(domain.cells_y-1))))throw Error('Invalid chip dimensions or FFT cells');
   const dielectric=blocks.layer.map(layer=>({permittivity:layer.eps??11.7,resistivity:layer.rho}));
-  if(dielectric.some(layer=>!(layer.permittivity>0 && layer.resistivity>0)))throw Error('Layer permittivity and resistivity must be positive');
+  if(dielectric.some(layer=>!(Number.isFinite(layer.permittivity) && layer.permittivity>0 && Number.isFinite(layer.resistivity) && layer.resistivity>0)))throw Error('Layer permittivity and resistivity must be positive');
   if(eddyLayers.some(i=>i>=blocks.layer.length))throw Error('Eddy layer index is outside the substrate stack');
   return {metals,vias,domain,dielectric,eddy_layers:eddyLayers,warnings,substrate:blocks.layer.map(layer=>layer.t),source:text};
 }
@@ -44,6 +44,7 @@ export function configureKernel(kernel,technology) {
 
 }
 export function generateGeometry(kernel,kind,parameters,options={}) {
+  if(!Array.isArray(parameters)||parameters.length!==12)throw Error('Expected 12 geometry parameters.');
   let values=[...parameters],x=options.x??0,y=options.y??0;
   const parse=(value,type)=>kernel._normalize_value(value,type,options.grid??.1,options.snap===false?0:1);
   if(options.nativeInput){
@@ -55,7 +56,7 @@ export function generateGeometry(kernel,kind,parameters,options={}) {
   kernel._set_geometry_options(x,y,options.phase??1);
   if(options.nativeInput && kind===5)kernel._set_ring_gap_radians(parse(parameters[3],10));
   const p=kernel._malloc(12*8);
-  try{kernel.HEAPF64.set(values,p/8);const result=JSON.parse(kernel.UTF8ToString(kernel._generate(kind,p)));if(result.error)throw Error(result.error);result.warnings=kernel.UTF8ToString(kernel._last_warnings());return result;}
+  try{kernel.HEAPF64.set(values,p>>>3);const result=JSON.parse(kernel.UTF8ToString(kernel._generate(kind,p)));if(result.error)throw Error(result.error);result.warnings=kernel.UTF8ToString(kernel._last_warnings());return result;}
   finally{kernel._free(p);}
 }
 

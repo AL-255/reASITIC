@@ -36,7 +36,7 @@ def main():
     for key in ['fftx','ffty']:tech=re.sub(r'(?mi)^\s*'+key+r'\s*=.*$',key+' = 256',tech)
     script='CELL 50 1.5 0.5\nCCELL 50 20\nMAXNW 500\nEDDY FALSE\nSAVEMAT FALSE\nTEKIO FALSE\nSQUARE NAME=P:LEN=100:WID=90:W=3:S=2:N=2:METAL=M4:EXIT=M3:XORG=0:YORG=0:ORIENT=0:PHASE=1\n'+''.join(f'PI2 P {f}\n' for f in range(1,40,2))
     (work/'process.tek').write_text(tech);(work/'input.asit').write_text(script)
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or '/tmp/asitic-native-deps/readline-original:'+str(binary.parent/'libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu')
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(binary.parent/'libs'))
     env.pop('LD_PRELOAD',None)
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     originals=[]

@@ -19,7 +19,7 @@ def main():
     binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     source=ROOT/'tests/fixtures/metal-rules-cases.json';technology=ROOT/'web/technology/CMOS.tek';cases=json.loads(source.read_text())['cases']
     base=ROOT/'build/original-metal-rules';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None);env['LD_LIBRARY_PATH']=args.library_path or '/tmp/asitic-native-deps/readline-original:'+str(args.reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu'
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None);env['LD_LIBRARY_PATH']=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs')
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(case):
         tech=technology_with_rules(technology.read_text(),case);c=case['creator'];script='SYMSQ'+(' '+c['keywords'] if c['keywords'] else '')+'\nBSAVE raw\n';snapshots=[]

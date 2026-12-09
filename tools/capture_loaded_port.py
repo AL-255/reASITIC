@@ -27,10 +27,10 @@ end
 quit
 '''
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');args=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');parser.add_argument('--library-path');args=parser.parse_args()
  binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
  source=ROOT/'tests/fixtures/loaded-port-cases.json';technology=ROOT/'web/technology/CMOS.tek';text=technology.read_text();cases=json.loads(source.read_text())['cases'];base=ROOT/'build/original-loaded-port';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
- env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH='/tmp/asitic-native-deps/readline-original:'+str(args.reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu');env.pop('LD_PRELOAD',None)
+ env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs'));env.pop('LD_PRELOAD',None)
  def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
  def capture(item):
   case=next(c for c in json.loads((ROOT/('tests/fixtures/'+item['family']+'-cases.json')).read_text())['cases'] if c['name']==item['reference_case']);family=item['family'];tech=text

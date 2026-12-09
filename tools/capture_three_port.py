@@ -34,7 +34,7 @@ def main():
     reference=args.reference.resolve();binary=reference/'run/asitic.linux.2.2'
     if hashlib.sha256(binary.read_bytes()).hexdigest()!=ORIGINAL_SHA256:raise RuntimeError('Original executable differs')
     source=args.cases;technology=args.technology;text=technology.read_text();metal_count=len(re.findall(r'(?mi)^\s*<metal>',text));substrate_count=len(re.findall(r'(?mi)^\s*<layer>',text));cases=json.loads(source.read_text())['cases'];base=ROOT/'build/original-three-port';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None);env['LD_LIBRARY_PATH']=args.library_path or '/tmp/asitic-native-deps/readline-original:'+str(reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu'
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None);env['LD_LIBRARY_PATH']=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(reference/'run/libs')
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(case):
         script,suffix,f,_=native_script(case)

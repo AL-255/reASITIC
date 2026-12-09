@@ -9,7 +9,9 @@ void solve_portable_extended_nodes(const asitic::ComplexMatrix& cap,const asitic
     auto* states=static_cast<asitic::ComplexValue*>(memory.arrays.get(2u*(n+1)*sizeof(asitic::ComplexValue)));
     if(!states){fail();return;}
     auto* voltages=states+n+1;double values[8];
-    if(!extended_port_network(reinterpret_cast<const double*>(cap.data),reinterpret_cast<const double*>(impedance.data),n,cap.stride,impedance.stride,values,reinterpret_cast<double*>(states),reinterpret_cast<double*>(voltages))){memory.put(states);fail();return;}
+    PiShunts* shunts=active_fused_shunts_target();
+    if(!extended_port_network(reinterpret_cast<const double*>(cap.data),reinterpret_cast<const double*>(impedance.data),n,cap.stride,impedance.stride,values,reinterpret_cast<double*>(states),reinterpret_cast<double*>(voltages),shunts)){memory.put(states);fail();return;}
+    if(shunts)mark_fused_shunts_captured();
     ports={{values[0],values[1]},{values[4],values[5]},{values[2],values[3]},{values[6],values[7]}};
     if(options.dump&&options.snapshot){
         char name[128];const double ghz=options.frequency*0x1.12e0be826d695p-30;

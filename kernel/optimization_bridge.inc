@@ -29,7 +29,7 @@ static const char* plan_optimization(const char* keywords,double chip_x,double c
     if(!metal_count||!safe_grid_keywords(keywords))return "{\"error\":\"Use valid SWEEP keywords of at most 255 bytes\"}";
     if(!__builtin_isfinite(chip_x)||!__builtin_isfinite(chip_y)||chip_x<=0||chip_y<=0||!__builtin_isfinite(grid)||grid<=0||limit<1||limit>1000)return "{\"error\":\"Use positive chip/grid settings and a candidate budget from 1 to 1000\"}";
     pending=nullptr;pending_bytes=pending_count=0;creator_active=true;
-    if(setjmp(creator_jump)){creator_active=false;char* out=result;out+=sprintf(out,"{\"error\":");out=reasitic::json_string(out,warnings);sprintf(out,"}");return result;}
+    if(setjmp(creator_jump)){creator_active=false;while(pending){auto* next=pending->next;free(pending);pending=next;}char* out=result;out+=sprintf(out,"{\"error\":");out=reasitic::json_string(out,warnings);sprintf(out,"}");return result;}
     char input[256];__builtin_strcpy(input,keywords);grid_settings={};OptimizationSweepHistory history{};
     CommandRuntime parser{character_tables(),sscanf,strtok,bounded_format,message,{warn,nullptr},head,selected,1e9,1e-6,grid,snap!=0};
     ShapePromptRuntime prompt{parser,{metals,vias,heights,metal_count},via_count,chip_x,chip_y,invalid,nullptr};

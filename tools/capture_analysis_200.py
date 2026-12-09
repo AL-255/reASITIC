@@ -48,7 +48,7 @@ def main():
     if args.only:cases=[c for c in cases if c['id']==args.only];assert len(cases)==1
     technologies={name:(ROOT/'web/technology'/(name+'.tek')).read_text() for name in ['CMOS','BiCMOS']}
     base=ROOT/'build/original-analysis-200';base.mkdir(exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or '/tmp/asitic-native-deps/readline-original:'+str(binary.parent/'libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu');env.pop('LD_PRELOAD',None)
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(binary.parent/'libs'));env.pop('LD_PRELOAD',None)
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(c):
         tech=technologies[c['technology']]

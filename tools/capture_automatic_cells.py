@@ -6,14 +6,14 @@ from capture_lmat import ROOT,ORIGINAL_SHA256
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re')
-    args=parser.parse_args();binary=args.reference/'run/asitic.linux.2.2'
+    parser.add_argument('--library-path');args=parser.parse_args();binary=args.reference/'run/asitic.linux.2.2'
     assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     technology=ROOT/'web/technology/CMOS.tek'
     definitions=[dict(name='default',alpha=.03,beta=.6,frequencies_ghz=[.125,.5,1,3.25,10]),dict(name='alternate-top-metal',alpha=.04,beta=.7,thickness=.7,sheet_milliohms=47,frequencies_ghz=[.25,.75,2])]
     base=ROOT/'build/original-automatic-cells';base.mkdir(parents=True,exist_ok=True)
     work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
     env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None)
-    env['LD_LIBRARY_PATH']='/tmp/asitic-native-deps/readline-original:'+str(args.reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu'
+    env['LD_LIBRARY_PATH']=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs')
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     cases=[]
     for definition in definitions:

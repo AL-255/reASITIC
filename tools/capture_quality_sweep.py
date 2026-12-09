@@ -9,13 +9,13 @@ from capture_lmat import ROOT, ORIGINAL_SHA256, matrix as lmat_matrix
 from capture_network import matrix
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--cases',type=Path,default=ROOT/'tests/fixtures/quality-sweep-cases.json');parser.add_argument('--output',type=Path,default=ROOT/'tests/fixtures/original-quality-sweep.json');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--cases',type=Path,default=ROOT/'tests/fixtures/quality-sweep-cases.json');parser.add_argument('--output',type=Path,default=ROOT/'tests/fixtures/original-quality-sweep.json');parser.add_argument('--library-path');args=parser.parse_args()
     binary=Path.home()/'github/asitic-re/run/asitic.linux.2.2'
     assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     source=args.cases;definition=json.loads(source.read_text())
     technologies={c['technology']:(ROOT/'web/technology'/(c['technology']+'.tek')).read_text() for c in definition['cases']}
     base=ROOT/'build/original-quality-sweep';base.mkdir(exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH='/tmp/asitic-native-deps/readline-original:'+str(binary.parent/'libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu');env.pop('LD_PRELOAD',None)
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(binary.parent/'libs'));env.pop('LD_PRELOAD',None)
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(task):
         case,frequency=task;text=technologies[case['technology']]

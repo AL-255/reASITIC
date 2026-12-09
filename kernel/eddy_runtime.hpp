@@ -19,6 +19,6 @@ public:
     ~EddyScope();
 };
 bool configure_eddy(EddySession&,const EngineView&,int mode,int count,int first,int second,int budget);
-asitic::EddyRunOptions eddy_options(EddySession&,const EngineView&);
+asitic::EddyRunOptions eddy_options(EddySession&,const EngineView&,int shape_kind=-1);
 char* eddy_metadata(char*,const EddySession&);
 }

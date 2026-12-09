@@ -47,7 +47,7 @@ def main():
     base=ROOT/'build/original-lmat';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
     env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null')
     env.pop('LD_PRELOAD',None)
-    env['LD_LIBRARY_PATH']=args.library_path or '/tmp/asitic-native-deps/readline-original:'+str(reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu'
+    env['LD_LIBRARY_PATH']=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(reference/'run/libs')
     meshes=[('coarse',1e9,[1000,1000,1000,1000]),('fine',2e9,[50,3,.5,50]),('unequal',1e9,[20,1000,1000,50])]
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(item):
