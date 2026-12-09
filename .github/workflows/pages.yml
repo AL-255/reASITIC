@@ -48,6 +48,8 @@ jobs:
           node --experimental-vm-modules tests/site-package.mjs
           node --experimental-vm-modules tests/app-process-loading.mjs
           node tests/deployment.mjs
+          node tests/gf180-technology.mjs
+          node tests/ui-3d-viewer.mjs
       - run: python tools/build_native.py
       - name: Verify integer controls before WASM conversion
         run: node tests/worker-integer-controls.mjs

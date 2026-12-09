@@ -1,0 +1,140 @@
+; GlobalFoundries 180nm MCU (GF180MCU) technology file: GF180MCU C (1P5M, 9kA TM, with MIM Option B)
+; Cross-section reference: https://gf180mcu-pdk.readthedocs.io/en/latest/analog/layout/inter_specs/inter_specs_3_20.html (Section 3.20)
+; Interconnect overview:   https://gf180mcu-pdk.readthedocs.io/en/latest/analog/layout/inter_specs/inter_specs_3.html
+; Conductor/dielectric:    inter_specs_2_1.html, inter_specs_2_2.html, inter_specs_4.html
+; Via/DRC references:      elec_specs_5_1.html, elec_specs_5_2.html, drm_07_14..17.html
+;
+; Stackup notes & assumptions:
+; - Bulk P-substrate (<layer> 0): nominal 10 ohm-cm, 725 um (standard 200 mm bulk Si wafer;
+;   exact starting-wafer resistivity/thickness are not tabulated in open GF180MCU docs).
+; - BEOL SiO2 (<layer> 1): eps=4.0, total thickness 8.1325 um = STI(0.32) + Nitride liner(0.05)
+;   + ILD(0.86) + IMDs(1.15 each + 1.45 MIM top IMD) + Ox_pasvn(2.0025).
+;   The 0.05 um conformal nitride liner (eps=7) is folded into M1 elevation (1.23 um) so
+;   ASITIC eddy-current and metal heights remain referenced directly to the Si substrate.
+; - Passivation (<layer> 2): SiN 0.3 um, eps=7.0; Air (<layer> 3): 50 um, eps=1.0.
+; - Top metal TM (9kA): inter_specs_4 & elec_specs_5_1: 40 mOhm/sq.
+; - Vias: 0.26x0.26 um, space 0.26 um, R=4.5 ohm/via (elec_specs_5_2), enclosure 0.06 um (Vn.3/Vn.4).
+
+<chip>
+	chipx = 512	; chip x-dimension (microns)
+	chipy = 512	; chip y-dimension (microns)
+	fftx = 128	; x-fft size (power of 2)
+	ffty = 128	; y-fft size (power of 2)
+	TechFile = gf180mcuC.tek
+	TechPath = .
+	freq = 2	; default analysis frequency (GHz)
+	eddy = 0	; substrate eddy-current layer
+
+<layer> 0			; Bulk P-type Silicon substrate (nominal 200 mm wafer)
+	rho = 10		; ohm-cm
+	t = 725			; microns
+	eps = 11.9
+
+<layer> 1			; BEOL SiO2 (STI + ILD + IMDs + Oxide Passivation)
+	rho = 1e10		; ohm-cm
+	t = 8.1325		; microns
+	eps = 4.0
+
+<layer> 2			; SiN Passivation (Nit_pasvn)
+	rho = 1e10		; ohm-cm
+	t = 0.3			; microns
+	eps = 7.0
+
+<layer> 3			; Air above passivation
+	rho = 1e10		; ohm-cm
+	t = 50			; microns
+	eps = 1.0
+
+<metal> 0			; Metal 1
+	layer = 1		; in BEOL oxide layer
+	rsh = 90		; mOhm/sq
+	t = 0.55		; thickness (microns)
+	d = 1.23		; elevation above Si substrate (microns)
+	wmin = 0.23		; min width (microns)
+	smin = 0.23		; min spacing (microns)
+	name = m1
+	color = yellow
+
+<metal> 1			; Metal 2
+	layer = 1		; in BEOL oxide layer
+	rsh = 90		; mOhm/sq
+	t = 0.55		; thickness (microns)
+	d = 2.38		; elevation above Si substrate (microns)
+	wmin = 0.28		; min width (microns)
+	smin = 0.28		; min spacing (microns)
+	name = m2
+	color = LightSkyBlue1
+
+<metal> 2			; Metal 3
+	layer = 1		; in BEOL oxide layer
+	rsh = 90		; mOhm/sq
+	t = 0.55		; thickness (microns)
+	d = 3.53		; elevation above Si substrate (microns)
+	wmin = 0.28		; min width (microns)
+	smin = 0.28		; min spacing (microns)
+	name = m3
+	color = medium purple
+
+<metal> 3			; Metal 4
+	layer = 1		; in BEOL oxide layer
+	rsh = 90		; mOhm/sq
+	t = 0.55		; thickness (microns)
+	d = 4.68		; elevation above Si substrate (microns)
+	wmin = 0.28		; min width (microns)
+	smin = 0.28		; min spacing (microns)
+	name = m4
+	color = light green
+
+<metal> 4			; Top Metal (9kA)
+	layer = 1		; in BEOL oxide layer
+	rsh = 40		; mOhm/sq
+	t = 1.0025		; thickness (microns)
+	d = 6.13		; elevation above Si substrate (microns)
+	wmin = 0.44		; min width (microns)
+	smin = 0.46		; min spacing (microns)
+	name = tm
+	color = red
+
+<via> 0			; m1 to m2
+	top = 1
+	bottom = 0
+	r = 4.5			; ohm/via (elec_specs_5_2 typical)
+	width = 0.26		; Vn.1 (microns)
+	space = 0.26		; Vn.2a (microns)
+	overplot1 = 0.06	; Vn.3 enclosure (microns)
+	overplot2 = 0.06	; Vn.4 enclosure (microns)
+	name = via1
+	color = purple
+
+<via> 1			; m2 to m3
+	top = 2
+	bottom = 1
+	r = 4.5			; ohm/via (elec_specs_5_2 typical)
+	width = 0.26		; Vn.1 (microns)
+	space = 0.26		; Vn.2a (microns)
+	overplot1 = 0.06	; Vn.3 enclosure (microns)
+	overplot2 = 0.06	; Vn.4 enclosure (microns)
+	name = via2
+	color = cyan1
+
+<via> 2			; m3 to m4
+	top = 3
+	bottom = 2
+	r = 4.5			; ohm/via (elec_specs_5_2 typical)
+	width = 0.26		; Vn.1 (microns)
+	space = 0.26		; Vn.2a (microns)
+	overplot1 = 0.06	; Vn.3 enclosure (microns)
+	overplot2 = 0.06	; Vn.4 enclosure (microns)
+	name = via3
+	color = red
+
+<via> 3			; m4 to tm
+	top = 4
+	bottom = 3
+	r = 4.5			; ohm/via (elec_specs_5_2 typical)
+	width = 0.26		; Vn.1 (microns)
+	space = 0.26		; Vn.2a (microns)
+	overplot1 = 0.06	; Vn.3 enclosure (microns)
+	overplot2 = 0.06	; Vn.4 enclosure (microns)
+	name = via4
+	color = white

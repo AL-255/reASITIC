@@ -45,10 +45,17 @@ export function renderStackupSVG(svg, technology, {
   const thicknesses = technology.substrate || [];
   const eddySet = new Set(eddyLayers || technology.eddy_layers || []);
 
-  // Allocate visual height cleanly: substrate layers bottom, oxide+metals upper
-  const subCount = Math.max(1, layers.length - 1);
+  // Identify the highest metal-bearing dielectric layer so upper passivation/air
+  // layers render above the oxide region and substrate layers render below it.
+  const oxideIdx = metals.length
+    ? Math.min(layers.length - 1, Math.max(1, ...metals.map(m => m.layer)))
+    : layers.length - 1;
+  const upperCount = Math.max(0, layers.length - 1 - oxideIdx);
+  const subCount = Math.max(1, oxideIdx);
+  const upperBandH = 18;
   const subBandH = Math.min(34, Math.max(24, Math.floor(68 / subCount)));
-  const oxideTopY = 14;
+  const topPad = 10;
+  const oxideTopY = topPad + upperCount * upperBandH;
   const metalZoneH = Math.max(92, metals.length * 24 + 20);
   const subStartY = oxideTopY + metalZoneH;
   const totalH = subStartY + subCount * subBandH + 14;
@@ -59,20 +66,38 @@ export function renderStackupSVG(svg, technology, {
   const stackW = 194;
   const labelX = leftX + stackW + 8;
 
-  // Top oxide / dielectric region containing metals
-  const topLayerIdx = layers.length - 1;
-  const topLayer = layers[topLayerIdx];
-  const topThick = thicknesses[topLayerIdx];
+  // Upper dielectric / passivation / air layers above the metal-bearing oxide
+  for (let idx = layers.length - 1, row = 0; idx > oxideIdx; idx--, row++) {
+    const y = topPad + row * upperBandH;
+    const d = layers[idx];
+    const t = thicknesses[idx];
+    const isAir = d.permittivity <= 1.05;
+    const kindLabel = isAir ? 'Air' : (d.permittivity >= 6 && d.permittivity <= 8 ? 'SiN' : 'Passiv');
+    svg.append(el(doc, 'rect', {
+      x: leftX, y: y + 1, width: stackW, height: upperBandH - 2, rx: 2,
+      class: isAir ? 'stackup-air' : 'stackup-passiv',
+    }));
+    svg.append(el(doc, 'text', {
+      x: leftX + 6, y: y + upperBandH / 2 + 3, class: 'stackup-tag', 'font-size': 8.5,
+    }, `L${idx} ${kindLabel} · ${t} µm · εr=${d.permittivity}`));
+    svg.append(el(doc, 'text', {
+      x: labelX, y: y + upperBandH / 2 + 3, class: 'stackup-meta', 'font-size': 8.5,
+    }, isAir ? 'Ambient' : 'Passivation'));
+  }
+
+  // Metal-bearing oxide / BEOL dielectric region
+  const topLayer = layers[oxideIdx];
+  const topThick = thicknesses[oxideIdx];
   svg.append(el(doc, 'rect', {
     x: leftX, y: oxideTopY, width: stackW, height: metalZoneH, rx: 3,
     class: 'stackup-oxide',
   }));
   svg.append(el(doc, 'text', {
     x: leftX + 6, y: oxideTopY + 11, class: 'stackup-tag', 'font-size': 8.5,
-  }, `L${topLayerIdx} Oxide · εr=${topLayer.permittivity} · ${topThick} µm`));
+  }, `L${oxideIdx} Oxide · εr=${topLayer.permittivity} · ${topThick} µm`));
 
-  // Substrate layers from top (layers.length-2) down to bottom (0)
-  for (let idx = layers.length - 2, row = 0; idx >= 0; idx--, row++) {
+  // Substrate layers from top (oxideIdx - 1) down to bottom (0)
+  for (let idx = oxideIdx - 1, row = 0; idx >= 0; idx--, row++) {
     const y = subStartY + row * subBandH;
     const d = layers[idx];
     const t = thicknesses[idx];

@@ -49,8 +49,28 @@
           <div class="rail-body">
             <label class="field-full">Process Technology
               <select id="process">
-                <option value="CMOS">Sample CMOS · 5 metals</option>
-                <option value="BiCMOS">Sample BiCMOS · 3 metals</option>
+                <optgroup label="Sample Technologies">
+                  <option value="CMOS">Sample CMOS · 5 metals</option>
+                  <option value="BiCMOS">Sample BiCMOS · 3 metals</option>
+                </optgroup>
+                <optgroup label="GF180MCU PDK Variants (open_pdks)">
+                  <option value="gf180mcuA">GF180MCU A · 3M · 30kÅ TM (MIM)</option>
+                  <option value="gf180mcuB">GF180MCU B · 4M · 11kÅ TM (MIM)</option>
+                  <option value="gf180mcuC">GF180MCU C · 5M · 9kÅ TM (MIM)</option>
+                  <option value="gf180mcuD">GF180MCU D · 5M · 11kÅ TM (MIM)</option>
+                </optgroup>
+                <optgroup label="GF180MCU BEOL Options (inter_specs_3)">
+                  <option value="gf180mcu_1p2m_30k">GF180MCU 1P2M · 30kÅ TM</option>
+                  <option value="gf180mcu_1p3m_6k">GF180MCU 1P3M · 6kÅ TM</option>
+                  <option value="gf180mcu_1p3m_9k">GF180MCU 1P3M · 9kÅ TM</option>
+                  <option value="gf180mcu_1p3m_11k">GF180MCU 1P3M · 11kÅ TM</option>
+                  <option value="gf180mcu_1p4m_9k">GF180MCU 1P4M · 9kÅ TM (MIM)</option>
+                  <option value="gf180mcu_1p4m_30k">GF180MCU 1P4M · 30kÅ TM (MIM)</option>
+                  <option value="gf180mcu_1p5m_30k">GF180MCU 1P5M · 30kÅ TM (MIM)</option>
+                  <option value="gf180mcu_1p6m_9k">GF180MCU 1P6M · 9kÅ TM (MIM)</option>
+                  <option value="gf180mcu_1p6m_11k">GF180MCU 1P6M · 11kÅ TM (MIM)</option>
+                  <option value="gf180mcu_1p6m_30k">GF180MCU 1P6M · 30kÅ TM (MIM)</option>
+                </optgroup>
               </select>
             </label>
             <div class="stackup-wrap">
@@ -214,11 +234,15 @@
 
     <!-- CENTER-RIGHT WORKSPACE -->
     <main class="workspace-main">
-      <!-- 2D INTERACTIVE LAYOUT VIEWPORT -->
-      <section class="viewport-card" aria-label="2D Layout Viewport">
+      <!-- 2D / 3D INTERACTIVE LAYOUT VIEWPORT -->
+      <section class="viewport-card" aria-label="Layout Viewport">
         <div class="viewport-toolbar">
           <div class="vp-title-group">
-            <span class="vp-badge">2D LAYOUT</span>
+            <div class="vp-mode-switch" role="group" aria-label="Viewport view mode">
+              <button type="button" class="vp-mode-btn active" id="view-mode-2d" aria-pressed="true" title="2D planar GDS layout view">2D</button>
+              <button type="button" class="vp-mode-btn" id="view-mode-3d" aria-pressed="false" title="Interactive 3D layer-stack visualizer">3D</button>
+            </div>
+            <span class="vp-badge" id="vp-mode-badge">2D LAYOUT</span>
             <strong id="layout-title">SQUARE SPIRAL</strong>
           </div>
           <div class="vp-controls">
@@ -240,9 +264,31 @@
           </div>
         </div>
 
+        <div class="viewer-3d-bar" id="viewer-3d-bar" hidden>
+          <div class="v3d-group">
+            <label class="v3d-slider" title="Vertical Z-axis stack exaggeration">
+              <span>Z-Scale</span>
+              <input type="range" id="v3d-zscale" min="1" max="25" step="0.5" value="8">
+              <strong id="v3d-zscale-val">8×</strong>
+            </label>
+            <button type="button" class="btn btn-xs active" id="v3d-dielectrics" title="Toggle translucent substrate &amp; dielectric stack slabs">Dielectrics</button>
+            <button type="button" class="btn btn-xs" id="v3d-wireframe" title="Toggle wireframe outline mode">Wireframe</button>
+            <button type="button" class="btn btn-xs" id="v3d-autorotate" title="Toggle smooth continuous orbit rotation">Auto-Rotate</button>
+          </div>
+          <div class="v3d-group">
+            <span class="v3d-preset-label">View</span>
+            <button type="button" class="btn btn-xs" id="v3d-iso" title="Isometric 3D view">Iso</button>
+            <button type="button" class="btn btn-xs" id="v3d-top" title="Top-down view">Top</button>
+            <button type="button" class="btn btn-xs" id="v3d-side" title="Side stackup profile view">Side</button>
+            <button type="button" class="btn btn-xs" id="v3d-reset" title="Reset 3D camera">Reset</button>
+            <span class="v3d-hint">Drag orbit · Shift/Right-drag pan · Scroll zoom</span>
+          </div>
+        </div>
+
         <div class="drawing" id="drawing">
           <svg id="preview" role="img" aria-label="Coil layout preview"></svg>
-          <div class="viewport-hud-left">
+          <div id="viewer-3d" class="viewer-3d" hidden role="img" aria-label="3D layer-stack inductor visualizer"></div>
+          <div class="viewport-hud-left" id="viewport-hud-2d">
             <span class="scale-bar" id="scale-bar">50 µm</span>
             <span class="scale-note">Scroll to zoom · drag to pan</span>
           </div>
