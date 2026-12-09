@@ -4,8 +4,25 @@ The reference implementation is preserved in port_geometry. Production uses
 the same layer transfers, spectral weights, FFT and original constants here,
 without emulating x87 operations inside every spectral sample/butterfly.
 """
-import re
+import math, re
 from port_geometry import source
+
+
+def _chebyshev_tables_cpp():
+    n = 8
+    xs = [math.cos((2 * j + 1) * math.pi / (2 * n)) for j in range(n)]
+    ws = [
+        [math.cos(m * (2 * j + 1) * math.pi / (2 * n)) * (1.0 / n if m == 0 else 2.0 / n) for j in range(n)]
+        for m in range(n)
+    ]
+    lines = ['static constexpr double cheb8_x[8]={']
+    lines.append('    ' + ','.join(f'{v:.17g}' for v in xs))
+    lines.append('};')
+    lines.append('static constexpr double cheb8_w[8][8]={')
+    for row in ws:
+        lines.append('    {' + ','.join(f'{v:.17g}' for v in row) + '},')
+    lines.append('};')
+    return '\n'.join(lines) + '\n'
 
 
 def generate(target):
@@ -72,6 +89,19 @@ void potential_fft_twiddled(ComplexValue* a,int n,const double* tw_r,const doubl
         const int step=half*2;
         const double* tr_base=tw_r+half;
         const double* ti_base=tw_i+half;
+#if REASITIC_OPT_SIMD
+        for(int m=0;m<half;++m) {
+            reasitic::simd::f64x2 w_rr,w_ii;
+            reasitic::simd::c_prep_mul(tr_base[m],ti_base[m],w_rr,w_ii);
+            for(int i=m;i<n;i+=step) {
+                const auto va=reasitic::simd::f64x2_load(&a[i].real);
+                const auto vb=reasitic::simd::f64x2_load(&a[i+half].real);
+                const auto vt=reasitic::simd::c_mul_prepped(w_rr,w_ii,vb);
+                reasitic::simd::f64x2_store(&a[i+half].real,reasitic::simd::f64x2_sub(va,vt));
+                reasitic::simd::f64x2_store(&a[i].real,reasitic::simd::f64x2_add(va,vt));
+            }
+        }
+#else
         for(int m=0;m<half;++m) {
             const double wr=tr_base[m],wi=ti_base[m];
             for(int i=m;i<n;i+=step) {
@@ -83,6 +113,7 @@ void potential_fft_twiddled(ComplexValue* a,int n,const double* tw_r,const doubl
                 a[i]={ar+tr,ai+ti};
             }
         }
+#endif
     }
 }
 void potential_fft(ComplexValue* a,int n) {
@@ -180,19 +211,92 @@ void transform_potential_grid(ComplexValue* grid,int nx,int ny,ComplexValue* scr
         '    }\n'
         '    for(int x=0;x<=g.nx;++x) { out.xy[x*stride]={0,0};out.xy[x*stride+g.ny]={0,0}; }\n'
         '    for(int y=1;y<g.ny;++y) { out.xy[y]={0,0};out.xy[g.nx*stride+y]={0,0}; }\n'
-        '    for(int x=1;x<g.nx;++x) {\n'
-        '        const double kx=(static_cast<double>(x)*pi)/g.width;\n'
-        '        const double x2=static_cast<double>(x)*static_cast<double>(x);\n'
-        '        const int y_start=square?x:1;\n'
-        '        for(int y=y_start;y<g.ny;++y) {\n'
-        '            const double ky=(static_cast<double>(y)*pi)/g.height;\n'
-        '            const double k=::sqrt(kx*kx+ky*ky);\n'
-        '            auto z=a_xy?potential_spectral_a(sl_h,tl_h,g.layer_count-1,k,sh_xy,th_xy,g.layers):\n'
-        '                        potential_spectral_b(sl_h,tl_h,g.layer_count-1,k,sh_xy,th_xy,g.layers);\n'
-        '            const double denom=x2*(static_cast<double>(y)*static_cast<double>(y));\n'
-        '            z={z.real/denom,z.imag/denom};\n'
-        '            out.xy[x*stride+y]=z;\n'
-        '            if(square && y!=x)out.xy[y*stride+x]=z;\n'
+        '    const double pi_over_w=pi/g.width,pi_over_h=pi/g.height;\n'
+        '    bool used_spline=false;\n'
+        '#if REASITIC_OPT_POTENTIAL_SPLINE\n'
+        '    if(!reasitic::reference_numerics() && g.nx>2 && g.ny>2) {\n'
+        '        const long long nx_int=g.nx-1,ny_int=g.ny-1;\n'
+        '        const long long direct_evals=square?(nx_int*(nx_int+1))/2:nx_int*ny_int;\n'
+        '        if(direct_evals>512) {\n'
+        '            constexpr int P=64;\n'
+        '            const double k_min=::sqrt(pi_over_w*pi_over_w+pi_over_h*pi_over_h);\n'
+        '            const double kx_max=static_cast<double>(nx_int)*pi_over_w,ky_max=static_cast<double>(ny_int)*pi_over_h;\n'
+        '            const double k_max=::sqrt(kx_max*kx_max+ky_max*ky_max);\n'
+        '            const double u0=::sqrt(::sqrt(::sqrt(k_min))),u1=::sqrt(::sqrt(::sqrt(k_max)));\n'
+        '            if(__builtin_isfinite(u0) && __builtin_isfinite(u1) && u1>u0) {\n'
+        '                ComplexValue panels[P][8];\n'
+        '                const double du=(u1-u0)/static_cast<double>(P);\n'
+        '                const double half_du=0.5*du;\n'
+        '                bool ok=true;\n'
+        '                for(int p=0;p<P && ok;++p) {\n'
+        '                    const double mid=u0+(static_cast<double>(p)+0.5)*du;\n'
+        '                    ComplexValue vals[8];\n'
+        '                    for(int j=0;j<8;++j) {\n'
+        '                        const double u=mid+half_du*cheb8_x[j];\n'
+        '                        const double u2=u*u,u4=u2*u2,kj=u4*u4;\n'
+        '                        const auto z=a_xy?potential_spectral_a(sl_h,tl_h,g.layer_count-1,kj,sh_xy,th_xy,g.layers):\n'
+        '                                          potential_spectral_b(sl_h,tl_h,g.layer_count-1,kj,sh_xy,th_xy,g.layers);\n'
+        '                        vals[j]={kj*z.real,kj*z.imag};\n'
+        '                        if(!__builtin_isfinite(vals[j].real) || !__builtin_isfinite(vals[j].imag)) { ok=false;break; }\n'
+        '                    }\n'
+        '                    if(!ok)break;\n'
+        '                    for(int m=0;m<8;++m) {\n'
+        '                        double sr=0.0,si=0.0;\n'
+        '                        for(int j=0;j<8;++j) { sr+=vals[j].real*cheb8_w[m][j];si+=vals[j].imag*cheb8_w[m][j]; }\n'
+        '                        panels[p][m]={sr,si};\n'
+        '                    }\n'
+        '                }\n'
+        '                if(ok) {\n'
+        '                    const double inv_du=static_cast<double>(P)/(u1-u0);\n'
+        '                    for(int x=1;x<g.nx;++x) {\n'
+        '                        const double kx=static_cast<double>(x)*pi_over_w;\n'
+        '                        const double kx2=kx*kx;\n'
+        '                        const double x2=static_cast<double>(x)*static_cast<double>(x);\n'
+        '                        const int y_start=square?x:1;\n'
+        '                        for(int y=y_start;y<g.ny;++y) {\n'
+        '                            const double ky=static_cast<double>(y)*pi_over_h;\n'
+        '                            const double k=::sqrt(kx2+ky*ky);\n'
+        '                            const double u=::sqrt(::sqrt(::sqrt(k)));\n'
+        '                            const double pos=(u-u0)*inv_du;\n'
+        '                            int idx=static_cast<int>(pos);\n'
+        '                            if(idx<0)idx=0;else if(idx>=P)idx=P-1;\n'
+        '                            const double s=2.0*(pos-static_cast<double>(idx))-1.0;\n'
+        '                            const ComplexValue* c=panels[idx];\n'
+        '                            using namespace reasitic::simd;\n'
+        '                            const f64x2 vs=f64x2_splat(s),vs2=f64x2_splat(s+s);\n'
+        '                            f64x2 b1=f64x2_load(&c[7].real),b2=f64x2_zero();\n'
+        '                            for(int m=6;m>=1;--m) {\n'
+        '                                const f64x2 b0=f64x2_add(f64x2_sub(f64x2_mul(vs2,b1),b2),f64x2_load(&c[m].real));\n'
+        '                                b2=b1;b1=b0;\n'
+        '                            }\n'
+        '                            f64x2 val=f64x2_add(f64x2_sub(f64x2_mul(vs,b1),b2),f64x2_load(&c[0].real));\n'
+        '                            const double denom=k*x2*(static_cast<double>(y)*static_cast<double>(y));\n'
+        '                            val=f64x2_div(val,f64x2_splat(denom));\n'
+        '                            f64x2_store(&out.xy[x*stride+y].real,val);\n'
+        '                            if(square && y!=x)f64x2_store(&out.xy[y*stride+x].real,val);\n'
+        '                        }\n'
+        '                    }\n'
+        '                    used_spline=true;\n'
+        '                }\n'
+        '            }\n'
+        '        }\n'
+        '    }\n'
+        '#endif\n'
+        '    if(!used_spline) {\n'
+        '        for(int x=1;x<g.nx;++x) {\n'
+        '            const double kx=static_cast<double>(x)*pi_over_w;\n'
+        '            const double x2=static_cast<double>(x)*static_cast<double>(x);\n'
+        '            const int y_start=square?x:1;\n'
+        '            for(int y=y_start;y<g.ny;++y) {\n'
+        '                const double ky=static_cast<double>(y)*pi_over_h;\n'
+        '                const double k=::sqrt(kx*kx+ky*ky);\n'
+        '                auto z=a_xy?potential_spectral_a(sl_h,tl_h,g.layer_count-1,k,sh_xy,th_xy,g.layers):\n'
+        '                            potential_spectral_b(sl_h,tl_h,g.layer_count-1,k,sh_xy,th_xy,g.layers);\n'
+        '                const double denom=x2*(static_cast<double>(y)*static_cast<double>(y));\n'
+        '                z={z.real/denom,z.imag/denom};\n'
+        '                out.xy[x*stride+y]=z;\n'
+        '                if(square && y!=x)out.xy[y*stride+x]=z;\n'
+        '            }\n'
         '        }\n'
         '    }'
     )
@@ -206,12 +310,15 @@ void transform_potential_grid(ComplexValue* grid,int nx,int ny,ComplexValue* scr
     prefix = '''// Generated from the pinned recovered Green equations; do not edit.
 #include "portable_potential.hpp"
 #include "numerical_policy.hpp"
+#include "opt_config.hpp"
+#include "simd_math.hpp"
 extern "C" double tanh(double);
 extern "C" double sin(double);
 extern "C" double exp(double);
 extern "C" double sqrt(double);
 namespace reasitic::portable_green {
 using namespace asitic;
+static_assert(sizeof(ComplexValue)==16,"ComplexValue must be two contiguous doubles");
 inline double binary64(double x){return x;}
 inline double abs_double(double x){return x<0?-x:x;}
 inline ComplexValue divide(ComplexValue a,ComplexValue b){
@@ -223,13 +330,26 @@ inline ComplexValue divide(ComplexValue a,ComplexValue b){
     const double r=b.imag/b.real,d=r*r*b.real+b.real;
     return {(a.imag*r+a.real)/d,(a.imag-a.real*r)/d};
 }
-'''
+''' + _chebyshev_tables_cpp()
     suffix = '''
 }
 namespace reasitic {
+namespace {
+unsigned g_active_potential_metal_mask=~0u;
+}
+void set_active_potential_metal_mask(unsigned mask){g_active_potential_metal_mask=mask;}
+unsigned active_potential_metal_mask(){return g_active_potential_metal_mask;}
 void generate_portable_potential_tables(int source,int target,
     const asitic::PotentialTableGeometry& g,asitic::PotentialTableOutput out,
     asitic::SolverMemory memory,asitic::WarningSink status){
+#if REASITIC_OPT_ACTIVE_METALS
+    if(!reasitic::reference_numerics()){
+        const unsigned mask=g_active_potential_metal_mask;
+        if(source>=0 && source<32 && target>=0 && target<32){
+            if(((mask>>source)&1u)==0u || ((mask>>target)&1u)==0u)return;
+        }
+    }
+#endif
     portable_green::portable_generate_potential_tables(source,target,g,out,memory,status);
 }
 }

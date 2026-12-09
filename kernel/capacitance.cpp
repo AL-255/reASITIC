@@ -1,4 +1,5 @@
 #include "engine.hpp"
+#include "opt_config.hpp"
 #include "filament_policy.hpp"
 #include "solver_limits.hpp"
 #include "potential_grid.hpp"
@@ -33,8 +34,28 @@ extern "C" int sprintf(char*,const char*,...);
 extern "C" int vsnprintf(char*,unsigned,const char*,__builtin_va_list);
 extern "C" void abort();
 using namespace asitic;
+#if (defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_POTENTIAL)) && REASITIC_OPT_ACTIVE_METALS
+namespace reasitic { void set_active_potential_metal_mask(unsigned mask); }
+#endif
 namespace {
 char* output=nullptr;double total_capacitance=0,total_resistance=0;
+bool compact_output_enabled=false;
+struct ActiveMetalMaskScope {
+#if (defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_POTENTIAL)) && REASITIC_OPT_ACTIVE_METALS
+    explicit ActiveMetalMaskScope(unsigned mask){reasitic::set_active_potential_metal_mask(mask);}
+    ~ActiveMetalMaskScope(){reasitic::set_active_potential_metal_mask(~0u);}
+#else
+    explicit ActiveMetalMaskScope(unsigned){}
+#endif
+};
+void collect_shape_metals(const GeometryShape* shape,int metal_count,unsigned& mask) {
+    if(!shape)return;
+    for(auto* s=shape->filaments.first;s;s=reinterpret_cast<const ConductorSegment*>(s->next_address)) {
+        for(auto* seg=s;seg;seg=reinterpret_cast<const ConductorSegment*>(seg->group_next_address)) {
+            if(seg->metal>=0 && seg->metal<metal_count && seg->metal<32)mask|=(1u<<static_cast<unsigned>(seg->metal));
+        }
+    }
+}
 // The solver stores dense n-by-n complex matrices. Bound their storage,
 // independently of processor arithmetic or the native contact-selection rules.
 constexpr int max_contacts=reasitic::dense_solver_count_limit();
@@ -108,7 +129,124 @@ void* no_open(const char*,const char*,void*) { return nullptr; }
 unsigned no_read(void*,unsigned,unsigned,void*,void*) { return 0; }
 unsigned no_write(const void*,unsigned,unsigned,void*,void*) { return 0; }
 int no_close(void*,void*) { return 0; }
+#if (defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_POTENTIAL)) && REASITIC_OPT_ACTIVE_METALS
+// Mask-aware in-memory Green-table cache so active-metal-only tables never collide
+// with solves that touch different metal layers.
+constexpr unsigned max_memo_slots=16u;
+constexpr unsigned max_memo_pool_bytes=64u*1024u*1024u;
+struct PotentialMemoKey {
+    int nx,ny,metals,layers;unsigned active_mask;double frequency,chip_x,chip_y;
+    unsigned char metal[32*236],substrate[32*40];
+};
+struct PotentialMemoEntry {
+    PotentialMemoKey key;unsigned char* data;unsigned size;
+    unsigned long long last_used,table_hash;
+    bool valid,has_hash;
+};
+struct PotentialMemoPool {
+    PotentialMemoEntry entries[max_memo_slots];
+    unsigned total_bytes;
+};
+PotentialMemoPool potential_pools[2]{};bool potential_memo_enabled=false;
+unsigned potential_memo_hits=0,potential_memo_misses=0,potential_memo_writes=0;
+unsigned long long potential_memo_tick=0;
+inline unsigned long long fnv1a_bytes(const unsigned char* data,unsigned bytes,unsigned long long hash=14695981039346656037ULL){
+    for(unsigned i=0;i<bytes;++i){hash^=data[i];hash*=1099511628211ULL;}
+    return hash;
+}
+struct PotentialMemoFile {
+    PotentialMemoKey key{};PotentialMemoPool* pool=nullptr;PotentialMemoEntry* active_entry=nullptr;unsigned char* pending=nullptr;
+    unsigned position=0,capacity=0,header_bytes=0;bool writing=false,failed=false,enabled=false;
+    PotentialMemoFile(const reasitic::EngineView& engine,double frequency,double x,double y,int nx,int ny,unsigned active_mask){
+        __builtin_memset(&key,0,sizeof(key));
+        const unsigned long long pairs=static_cast<unsigned long long>(engine.metal_count)*(engine.metal_count+1)/2;
+        const unsigned long long cells=(static_cast<unsigned long long>(nx)+1)*(static_cast<unsigned long long>(ny)+1)+2ULL*nx+2ULL*ny;
+        const unsigned header=16u+static_cast<unsigned>(engine.substrate_count)*40u+static_cast<unsigned>(engine.metal_count)*236u;
+        const unsigned long long total=header+pairs*cells*16ULL;
+        enabled=potential_memo_enabled&&(nx==ny||!reasitic::reference_numerics())&&total<=max_memo_pool_bytes;if(!enabled)return;
+        capacity=static_cast<unsigned>(total);header_bytes=header;
+        key.nx=nx;key.ny=ny;key.metals=engine.metal_count;key.layers=engine.substrate_count;key.active_mask=active_mask;key.frequency=frequency;key.chip_x=x;key.chip_y=y;
+        __builtin_memcpy(key.metal,engine.metals,static_cast<unsigned>(engine.metal_count)*236u);
+        __builtin_memcpy(key.substrate,engine.substrate,static_cast<unsigned>(engine.substrate_count)*40u);
+        pool=&potential_pools[reasitic::reference_numerics()?1:0];
+    }
+    ~PotentialMemoFile(){free(pending);}
+    static void evict_entry(PotentialMemoPool& p,PotentialMemoEntry& e){
+        if(!e.valid)return;
+        free(e.data);
+        if(p.total_bytes>=e.size)p.total_bytes-=e.size;else p.total_bytes=0;
+        e={};
+    }
+    static PotentialMemoEntry* find_lru(PotentialMemoPool& p){
+        PotentialMemoEntry* oldest=nullptr;
+        for(unsigned i=0;i<max_memo_slots;++i){
+            auto& e=p.entries[i];
+            if(e.valid&&(!oldest||e.last_used<oldest->last_used))oldest=&e;
+        }
+        return oldest;
+    }
+    static void* open(const char*,const char* mode,void* user){
+        auto& file=*static_cast<PotentialMemoFile*>(user);file.position=0;
+        if(*mode=='r'){
+            file.writing=false;file.active_entry=nullptr;
+            for(unsigned i=0;i<max_memo_slots;++i){
+                auto& e=file.pool->entries[i];
+                if(e.valid&&__builtin_memcmp(&file.key,&e.key,sizeof(file.key))==0){
+                    e.last_used=++potential_memo_tick;file.active_entry=&e;++potential_memo_hits;return &file;
+                }
+            }
+            ++potential_memo_misses;return nullptr;
+        }
+        free(file.pending);file.pending=static_cast<unsigned char*>(calloc(1,file.capacity));file.writing=true;file.failed=!file.pending;return file.pending?&file:nullptr;
+    }
+    static unsigned read(void* data,unsigned size,unsigned count,void* handle,void*){
+        auto& file=*static_cast<PotentialMemoFile*>(handle);if(!size||!file.active_entry||file.position>file.active_entry->size)return 0;
+        const unsigned available=(file.active_entry->size-file.position)/size;if(count>available)count=available;
+        __builtin_memcpy(data,file.active_entry->data+file.position,size*count);file.position+=size*count;return count;
+    }
+    static unsigned write(const void* data,unsigned size,unsigned count,void* handle,void*){
+        auto& file=*static_cast<PotentialMemoFile*>(handle);if(!size||file.position>file.capacity||count>(file.capacity-file.position)/size){file.failed=true;return 0;}
+        __builtin_memcpy(file.pending+file.position,data,size*count);file.position+=size*count;return count;
+    }
+    static int close(void* handle,void*){
+        auto& file=*static_cast<PotentialMemoFile*>(handle);
+        if(file.writing&&!file.failed&&file.position==file.capacity){
+            auto& p=*file.pool;
+            PotentialMemoEntry* target=nullptr;
+            for(unsigned i=0;i<max_memo_slots;++i){
+                if(p.entries[i].valid&&__builtin_memcmp(&file.key,&p.entries[i].key,sizeof(file.key))==0){target=&p.entries[i];evict_entry(p,*target);break;}
+            }
+            while(p.total_bytes+file.capacity>max_memo_pool_bytes){
+                auto* victim=find_lru(p);if(!victim)break;evict_entry(p,*victim);
+            }
+            if(!target){
+                for(unsigned i=0;i<max_memo_slots;++i)if(!p.entries[i].valid){target=&p.entries[i];break;}
+                if(!target){target=find_lru(p);if(target)evict_entry(p,*target);}
+            }
+            if(target){
+                target->data=file.pending;file.pending=nullptr;target->size=file.capacity;target->key=file.key;
+                target->last_used=++potential_memo_tick;
+                unsigned long long h=14695981039346656037ULL;
+                const unsigned pair_bytes=16u*(static_cast<unsigned>(file.key.nx+1)*static_cast<unsigned>(file.key.ny+1)+2u*static_cast<unsigned>(file.key.nx)+2u*static_cast<unsigned>(file.key.ny));
+                int pair_idx=0;
+                for(int i=0;i<file.key.metals;++i)for(int j=i;j<file.key.metals;++j,++pair_idx){
+                    if(file.key.active_mask!=~0u && i<32 && j<32 && (((file.key.active_mask>>i)&1u)==0u || ((file.key.active_mask>>j)&1u)==0u))continue;
+                    h=fnv1a_bytes(target->data+file.header_bytes+static_cast<unsigned>(pair_idx)*pair_bytes,pair_bytes,h);
+                }
+                target->table_hash=h;
+                target->valid=true;target->has_hash=true;
+                p.total_bytes+=file.capacity;file.active_entry=target;++potential_memo_writes;
+            }
+        }
+        return 0;
+    }
+    bool has_cached_hash()const{return active_entry&&active_entry->has_hash;}
+    unsigned long long cached_hash()const{return active_entry->table_hash;}
+    PotentialCacheFiles files(){return {open,read,write,close,sprintf,this};}
+};
+#else
 #include "potential_memo.inc"
+#endif
 // Run the native count selection before native contact creation. Budget
 // rejection does not change counts, geometry, FFT resolution or cell sizes.
 bool admissible(const GeometryShape& shape,const PotentialContactOptions& options,int limit,int& count,int& groups,SolverMemory memory,WarningSink warnings) {
@@ -129,12 +267,16 @@ bool admissible(const GeometryShape& shape,const PotentialContactOptions& option
     }
     return conductors>0;
 }
-unsigned long long table_hash(const PotentialCache& cache,int nx,int ny,int count) {
+unsigned long long table_hash(const PotentialCache& cache,int nx,int ny,int metals,unsigned active_mask=~0u) {
     unsigned long long hash=14695981039346656037ULL;
-    for(int pair=0;pair<count;++pair)for(int bank=0;bank<3;++bank) {
-        const auto* data=reinterpret_cast<const unsigned char*>(bank==0?cache.xy[pair]:bank==1?cache.x[pair]:cache.y[pair]);
-        const unsigned bytes=16u*(bank==0?(nx+1)*(ny+1):bank==1?2*nx:2*ny);
-        for(unsigned i=0;i<bytes;++i){hash^=data[i];hash*=1099511628211ULL;}
+    int pair=0;
+    for(int i=0;i<metals;++i)for(int j=i;j<metals;++j,++pair) {
+        if(active_mask!=~0u && i<32 && j<32 && (((active_mask>>i)&1u)==0u || ((active_mask>>j)&1u)==0u))continue;
+        for(int bank=0;bank<3;++bank) {
+            const auto* data=reinterpret_cast<const unsigned char*>(bank==0?cache.xy[pair]:bank==1?cache.x[pair]:cache.y[pair]);
+            const unsigned bytes=16u*(bank==0?(nx+1)*(ny+1):bank==1?2*nx:2*ny);
+            for(unsigned b=0;b<bytes;++b){hash^=data[b];hash*=1099511628211ULL;}
+        }
     }
     return hash;
 }
@@ -313,9 +455,12 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
     auto* depths=static_cast<double*>(memory.arrays.get((engine.substrate_count+1)*8u));for(int i=0;i<engine.substrate_count;++i)depths[i]=engine.substrate[i].height;depths[engine.substrate_count]=0;
     // Validate native contact indices before any Green-table indexing. Keep all
     // native meshing operations and the source's explicit incoming mesh words.
+    unsigned active_metal_mask=0u;
     if(!prepare_potential_contacts(source->filaments,reference->filaments,state.groups,contacts,memory,{},engine.warnings))return "{\"error\":\"Original contact builder rejected the geometry\"}";
-    for(auto* g=state.groups;g;g=g->next)for(auto* c=g->first;c;c=reinterpret_cast<PotentialContact*>(c->next_address))
+    for(auto* g=state.groups;g;g=g->next)for(auto* c=g->first;c;c=reinterpret_cast<PotentialContact*>(c->next_address)){
         if(c->x0<0 || c->x1>nx || c->y0<0 || c->y1>ny || c->x0>=c->x1 || c->y0>=c->y1)return "{\"error\":\"A contact collapses on the FFT grid or crosses its boundary; use a finer FFT grid or move/widen the conductor\"}";
+        if(c->metal>=0 && c->metal<engine.metal_count && c->metal<32)active_metal_mask|=(1u<<static_cast<unsigned>(c->metal));
+    }
     release_potential_contacts(state.groups,memory);
     if(padbed){
         if(!admissible(*pads_preview,contacts,contact_limit,pad_contacts,pad_groups,memory,engine.warnings) ||
@@ -323,11 +468,38 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
         int reference_groups=0;if(!same_name(*pads_preview,*reference))for(auto* s=reference->filaments.first;s;s=next(s))if(reasitic::reference_numerics() || s->metal<engine.metal_count)++reference_groups;
         if(pad_groups-reference_groups<2)return "{\"error\":\"Original PI4 pad subtraction requires at least two folded pad groups\"}";
         if(!prepare_potential_contacts(pads_preview->filaments,reference->filaments,state.groups,contacts,memory,{},engine.warnings))return "{\"error\":\"Original pads-only contact builder rejected the geometry\"}";
-        for(auto* g=state.groups;g;g=g->next)for(auto* c=g->first;c;c=reinterpret_cast<PotentialContact*>(c->next_address))if(c->x0<0 || c->x1>nx || c->y0<0 || c->y1>ny || c->x0>=c->x1 || c->y0>=c->y1)return "{\"error\":\"A pads-only contact collapses on the FFT grid or crosses its boundary\"}";
+        for(auto* g=state.groups;g;g=g->next)for(auto* c=g->first;c;c=reinterpret_cast<PotentialContact*>(c->next_address)){
+            if(c->x0<0 || c->x1>nx || c->y0<0 || c->y1>ny || c->x0>=c->x1 || c->y0>=c->y1)return "{\"error\":\"A pads-only contact collapses on the FFT grid or crosses its boundary\"}";
+            if(c->metal>=0 && c->metal<engine.metal_count && c->metal<32)active_metal_mask|=(1u<<static_cast<unsigned>(c->metal));
+        }
         release_potential_contacts(state.groups,memory);
     }
+    collect_shape_metals(source,engine.metal_count,active_metal_mask);
+    collect_shape_metals(reference,engine.metal_count,active_metal_mask);
+    collect_shape_metals(original_source,engine.metal_count,active_metal_mask);
+    collect_shape_metals(original_reference,engine.metal_count,active_metal_mask);
+    collect_shape_metals(original_secondary,engine.metal_count,active_metal_mask);
+    collect_shape_metals(original_third,engine.metal_count,active_metal_mask);
+    collect_shape_metals(pad1,engine.metal_count,active_metal_mask);
+    collect_shape_metals(pad2,engine.metal_count,active_metal_mask);
+    collect_shape_metals(pads_preview,engine.metal_count,active_metal_mask);
+    if(reasitic::reference_numerics() || engine.metal_count>32 || active_metal_mask==0u)active_metal_mask=~0u;
+#if !((defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_POTENTIAL)) && REASITIC_OPT_ACTIVE_METALS)
+    active_metal_mask=~0u;
+#endif
+    (void)pairs;
+#if REASITIC_OPT_COMPACT_JSON
+    const bool compact=compact_output_enabled && !reasitic::reference_numerics();
+#else
+    const bool compact=false;
+#endif
     if(!allocate_potential_cache(state.cache,nx,ny,engine.metal_count,memory,engine.warnings))return "{\"error\":\"Could not allocate original Green tables\"}";
+#if (defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_POTENTIAL)) && REASITIC_OPT_ACTIVE_METALS
+    PotentialMemoFile memo(engine,frequency,chip_x,chip_y,nx,ny,active_metal_mask);state.cache.enabled=memo.enabled;
+#else
     PotentialMemoFile memo(engine,frequency,chip_x,chip_y,nx,ny);state.cache.enabled=memo.enabled;
+#endif
+    ActiveMetalMaskScope active_metal_scope(active_metal_mask);
     Snapshots snapshots{memory};const PotentialCacheRuntime runtime{memo.enabled?memo.files():PotentialCacheFiles{no_open,no_read,no_write,no_close,sprintf,nullptr},"","",engine.warnings,engine.warnings};
     PotentialCapacitanceOptions options{contacts,{engine.substrate,engine.substrate_count,engine.metals,engine.metal_count},depths,runtime,true,true,Snapshots::record,&snapshots,{}};
     if(network) {
@@ -374,7 +546,7 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
             if(!ok || !finite_matrix(intermediate.capacitance) || !finite_matrix(intermediate.inductance))return "{\"error\":\"Original three-port solver did not produce finite matrices\"}";
             for(int i=0;i<9;++i)if(!__builtin_isfinite(z[i].real) || !__builtin_isfinite(z[i].imag))return "{\"error\":\"Original three-port node equations produced nonfinite impedance\"}";
             ThreePortAdmittance admittance{};ThreePortScattering scattering{};convert_three_port_admittance(state3.impedance,admittance,memory,{engine.warnings});convert_three_port_scattering(state3.impedance,scattering,memory,{engine.warnings});
-            const unsigned capacity=64u*(intermediate.capacitance.elements+intermediate.inductance.elements+intermediate.system_before.elements+intermediate.system_after.elements)+65536u;
+            const unsigned capacity=(compact?0u:64u*(intermediate.capacitance.elements+intermediate.inductance.elements+intermediate.system_before.elements+intermediate.system_after.elements))+65536u;
             output=static_cast<char*>(calloc(1,capacity));if(!output)return "{\"error\":\"Unable to allocate three-port output\"}";char* out=output;
             out+=sprintf(out,"{\"names\":[");out=reasitic::json_string(out,reinterpret_cast<const char*>(original_source));out+=sprintf(out,",");out=reasitic::json_string(out,reinterpret_cast<const char*>(original_secondary));out+=sprintf(out,",");out=reasitic::json_string(out,reinterpret_cast<const char*>(original_third));out+=sprintf(out,"],\"ground\":");out=reasitic::json_string(out,reinterpret_cast<const char*>(original_reference));
             if(engine.max_width_cells!=500)out+=sprintf(out,",\"max_width_cells\":%d",engine.max_width_cells);
@@ -383,11 +555,11 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
             out=cells_json(out,z,3);out+=sprintf(out,",\"admittance_matrix\":");out=cells_json(out,reinterpret_cast<const ComplexValue*>(&admittance),3);out+=sprintf(out,",\"scattering_matrix\":");out=cells_json(out,reinterpret_cast<const ComplexValue*>(&scattering),3);
             out+=sprintf(out,",\"model\":{");const char* model_names[]={"inductance_h","resistance_ohm","mutual_inductance_h","cross_resistance_ohm","coupling"};const double* values[]={state3.model.inductance,state3.model.resistance,state3.model.mutual,state3.model.cross_resistance,state3.model.coupling};
             for(int i=0;i<5;++i){out+=sprintf(out,"%s\"%s\":[",i?",":"",model_names[i]);for(int j=0;j<3;++j){if(j)out+=sprintf(out,",");out=number_json(out,values[i][j]);}out+=sprintf(out,"]");}out+=sprintf(out,"},\"eddy\":");out=reasitic::eddy_metadata(out,*network->eddy);
-            out+=sprintf(out,",\"capacitance_matrix\":");out=matrix_json(out,intermediate.capacitance);out+=sprintf(out,",\"inductance_impedance_matrix\":");out=matrix_json(out,intermediate.inductance);out+=sprintf(out,",\"system_before\":");out=matrix_json(out,intermediate.system_before);out+=sprintf(out,",\"system_matrix\":");out=matrix_json(out,intermediate.system_after);
+            if(!compact){out+=sprintf(out,",\"capacitance_matrix\":");out=matrix_json(out,intermediate.capacitance);out+=sprintf(out,",\"inductance_impedance_matrix\":");out=matrix_json(out,intermediate.inductance);out+=sprintf(out,",\"system_before\":");out=matrix_json(out,intermediate.system_before);out+=sprintf(out,",\"system_matrix\":");out=matrix_json(out,intermediate.system_after);}
             if(network->history_cells)out+=sprintf(out,",\"backing\":{\"captured\":true,\"cells\":%d,\"prefix_matches\":true}",network->history_cells);
             out+=sprintf(out,",\"records\":");out=three_records_json(out,state3.impedance,frequency,memory,engine.warnings,false);out+=sprintf(out,",\"polar_records\":");out=three_records_json(out,state3.impedance,frequency,memory,engine.warnings,true);
             out+=sprintf(out,",\"headers\":");out=three_headers_json(out,false);out+=sprintf(out,",\"polar_headers\":");out=three_headers_json(out,true);
-            sprintf(out,",\"green_table_hash\":\"%016llx\"}",memo.has_cached_hash()?memo.cached_hash():table_hash(state3.capacitance.cache,nx,ny,pairs));return output;
+            sprintf(out,",\"green_table_hash\":\"%016llx\"}",memo.has_cached_hash()?memo.cached_hash():table_hash(state3.capacitance.cache,nx,ny,engine.metal_count,active_metal_mask));return output;
         }else if(transformer) {
             if(boundary<1 || boundary>=expected_groups)return "{\"error\":\"Transformer ports require metal conductor groups in both windings\"}";
             auto transformer_inductance=inductance;transformer_inductance.snapshot=NetworkSnapshots::record;transformer_inductance.snapshot_user=&intermediate;
@@ -428,7 +600,7 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
             if(!reasitic::pi_branch_impedances(series,shunts,branch_impedances,combined.pi.quality_differential))return "{\"error\":\"Pi branch impedance evaluation failed\"}";
         }
 #endif
-        const unsigned capacity=64u*(intermediate.capacitance.elements+intermediate.inductance.elements+intermediate.node_capacitance.elements+intermediate.currents.rows*intermediate.currents.columns+intermediate.voltages.rows*intermediate.voltages.columns+intermediate.pads.elements+intermediate.with_pads.elements)+16384u;
+        const unsigned capacity=(compact?0u:64u*(intermediate.capacitance.elements+intermediate.inductance.elements+intermediate.node_capacitance.elements+intermediate.currents.rows*intermediate.currents.columns+intermediate.voltages.rows*intermediate.voltages.columns+intermediate.pads.elements+intermediate.with_pads.elements))+16384u;
         output=static_cast<char*>(calloc(1,capacity));if(!output)return "{\"error\":\"Unable to allocate network output\"}";char* out=output;
         out+=sprintf(out,"{\"name\":");out=reasitic::json_string(out,reinterpret_cast<const char*>(original_source));out+=sprintf(out,",\"ground\":");out=reasitic::json_string(out,reinterpret_cast<const char*>(original_reference));
         if(network->pi3)out+=sprintf(out,",\"model\":\"PI3\"");
@@ -461,14 +633,18 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
             out=complex_json(out,two_port_impedance(y,i==2,i+1));
         }
         out+=sprintf(out,"],\"eddy\":");out=reasitic::eddy_metadata(out,*network->eddy);
-        out+=sprintf(out,",\"capacitance_matrix\":");out=matrix_json(out,intermediate.capacitance);out+=sprintf(out,network->extended?",\"inductance_impedance_matrix\":":",\"inductance_admittance_matrix\":");out=matrix_json(out,intermediate.inductance);
-        if(network->extended){out+=sprintf(out,",\"model\":\"PIX\",\"currents\":");out=matrix_json(out,intermediate.currents);out+=sprintf(out,",\"voltages\":");out=matrix_json(out,intermediate.voltages);}else {out+=sprintf(out,",\"node_capacitance_matrix\":");out=matrix_json(out,intermediate.node_capacitance);}
-        if(padbed){out+=sprintf(out,",\"pad_capacitance_matrix\":");out=matrix_json(out,intermediate.pads);out+=sprintf(out,",\"with_pad_admittance_matrix\":");out=matrix_json(out,intermediate.with_pads);}
+        if(!compact){
+            out+=sprintf(out,",\"capacitance_matrix\":");out=matrix_json(out,intermediate.capacitance);out+=sprintf(out,network->extended?",\"inductance_impedance_matrix\":":",\"inductance_admittance_matrix\":");out=matrix_json(out,intermediate.inductance);
+            if(network->extended){out+=sprintf(out,",\"model\":\"PIX\",\"currents\":");out=matrix_json(out,intermediate.currents);out+=sprintf(out,",\"voltages\":");out=matrix_json(out,intermediate.voltages);}else {out+=sprintf(out,",\"node_capacitance_matrix\":");out=matrix_json(out,intermediate.node_capacitance);}
+            if(padbed){out+=sprintf(out,",\"pad_capacitance_matrix\":");out=matrix_json(out,intermediate.pads);out+=sprintf(out,",\"with_pad_admittance_matrix\":");out=matrix_json(out,intermediate.with_pads);}
+        }else if(network->extended){
+            out+=sprintf(out,",\"model\":\"PIX\"");
+        }
         double bank[9]{};
         if(transformer){const auto& m=coupled.model;bank[0]=m.first_inductance;bank[1]=m.second_inductance;bank[2]=m.coupling;bank[3]=m.ground_resistance;bank[4]=m.first_resistance;bank[5]=m.second_resistance;bank[8]=m.mutual;}
         else __builtin_memcpy(bank,&combined.pi.inductance,sizeof(bank));
         out+=sprintf(out,",\"two_port\":");out=reasitic::two_port_json(out,y,bank,transformer,frequency);
-        sprintf(out,",\"green_table_hash\":\"%016llx\"}",memo.has_cached_hash()?memo.cached_hash():table_hash(transformer?coupled.capacitance.cache:combined.capacitance.cache,nx,ny,pairs));return output;
+        sprintf(out,",\"green_table_hash\":\"%016llx\"}",memo.has_cached_hash()?memo.cached_hash():table_hash(transformer?coupled.capacitance.cache:combined.capacitance.cache,nx,ny,engine.metal_count,active_metal_mask));return output;
     }
     ComplexMatrix matrix{};total_capacitance=total_resistance=__builtin_nan("");
     const bool ok=unfolded?solve_unfolded_capacitance(source->filaments,reference->filaments,matrix,frequency,state,options,memory):solve_capacitance(source->filaments,reference->filaments,matrix,frequency,state,options,memory);
@@ -478,7 +654,7 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
     out+=sprintf(out,"{\"name\":");out=reasitic::json_string(out,reinterpret_cast<const char*>(source));out+=sprintf(out,",\"ground\":");out=reasitic::json_string(out,reinterpret_cast<const char*>(reference));
     out+=sprintf(out,",\"frequency_hz\":%.17g,\"contacts\":%d,\"groups\":%d,\"unfolded\":%s,\"mesh\":{\"length\":%.17g,\"width\":%.17g,\"chip_x\":%.17g,\"chip_y\":%.17g,\"fft_x\":%d,\"fft_y\":%d},\"capacitance_f\":",frequency,snapshots.contacts,groups,unfolded?"true":"false",length_cell,width_cell,chip_x,chip_y,nx,ny);
     out+=__builtin_isfinite(total_capacitance)?sprintf(out,"%.17g",total_capacitance):sprintf(out,"null");out+=sprintf(out,",\"resistance\":");out+=__builtin_isfinite(total_resistance)?sprintf(out,"%.17g",total_resistance):sprintf(out,"null");
-    out+=sprintf(out,",\"green_table_hash\":\"%016llx\",\"matrix\":",memo.has_cached_hash()?memo.cached_hash():table_hash(state.cache,nx,ny,pairs));out=matrix_json(out,matrix);out+=sprintf(out,",\"potential_matrix\":");out=matrix_json(out,snapshots.potential);sprintf(out,"}");return output;
+    out+=sprintf(out,",\"green_table_hash\":\"%016llx\",\"matrix\":",memo.has_cached_hash()?memo.cached_hash():table_hash(state.cache,nx,ny,engine.metal_count,active_metal_mask));out=matrix_json(out,matrix);out+=sprintf(out,",\"potential_matrix\":");out=matrix_json(out,snapshots.potential);sprintf(out,"}");return output;
 }
 
 extern "C" int max_contact_count(){return max_contacts;}
@@ -565,6 +741,13 @@ extern "C" void set_potential_memo(int enabled){
         }
         potential_memo_hits=potential_memo_misses=potential_memo_writes=0;potential_memo_tick=0;
     }
+}
+extern "C" void set_compact_output(int enabled){
+#if REASITIC_OPT_COMPACT_JSON
+    compact_output_enabled=enabled!=0;
+#else
+    (void)enabled;compact_output_enabled=false;
+#endif
 }
 extern "C" const char* potential_memo_stats(){
     static char data[256];const unsigned bytes=potential_pools[0].total_bytes+potential_pools[1].total_bytes;

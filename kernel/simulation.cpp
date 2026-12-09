@@ -1,3 +1,4 @@
+#include "opt_config.hpp"
 #include "engine.hpp"
 #include "filament_policy.hpp"
 #include "solver_limits.hpp"
@@ -151,6 +152,21 @@ static const char* simulate_impl(int winding,double frequency,double length_cell
     sprintf(out,"]}");return simulation_result;
 }
 
+extern "C" const char* optimization_flags(){
+    static char output[384];
+    sprintf(output,
+            "{\"simd\":%s,\"sparse_blocks\":%s,\"modal_cache\":%s,"
+            "\"potential_spline\":%s,\"active_metals\":%s,"
+            "\"sparse_solver\":%s,\"compact_json\":%s}",
+            REASITIC_OPT_SIMD?"true":"false",
+            REASITIC_OPT_SPARSE_BLOCKS?"true":"false",
+            REASITIC_OPT_MODAL_CACHE?"true":"false",
+            REASITIC_OPT_POTENTIAL_SPLINE?"true":"false",
+            REASITIC_OPT_ACTIVE_METALS?"true":"false",
+            REASITIC_OPT_SPARSE_SOLVER?"true":"false",
+            REASITIC_OPT_COMPACT_JSON?"true":"false");
+    return output;
+}
 extern "C" const char* solver_limits(){
     static char output[384];sprintf(output,"{\"filaments\":%d,\"default_filaments\":%d,\"contacts\":%d,\"matrix_bytes\":%u,\"contact_matrix_bytes\":%u,\"green_evaluations\":%d,\"eddy_mode\":%d,\"eddy_layers\":%d,\"port_samples\":%d}",reasitic::maximum_solver_filaments,reasitic::default_solver_filaments,reasitic::maximum_solver_contacts,reasitic::dense_filament_matrix_bytes,reasitic::dense_solver_matrix_bytes,reasitic::maximum_green_evaluations,reasitic::maximum_eddy_mode,reasitic::maximum_eddy_layers,reasitic::maximum_port_samples);return output;
 }

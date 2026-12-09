@@ -1,4 +1,5 @@
 #include "pi_shunts.hpp"
+#include "opt_config.hpp"
 #include <new>
 #pragma pack(push,8)
 extern "C" {
@@ -138,6 +139,18 @@ inline QComplex qc_div(QComplex a,QComplex b){
 }
 inline Q qc_norm1(QComplex a){return f128_add(q_abs(a.r),q_abs(a.i));}
 inline QComplex qc_scale(QComplex a,int shift,bool& ok){return {q_scale(a.r,shift,ok),q_scale(a.i,shift,ok)};}
+inline Q q_half(Q x){
+    if(q_is_zero(x))return x;
+    const int e=static_cast<int>((x.v[1]>>48)&0x7fff);
+    if(e>1&&e<0x7fff){
+        x.v[1]=(x.v[1]&0x8000ffffffffffffULL)|(static_cast<unsigned long long>(e-1)<<48);
+        return x;
+    }
+    return f128_mul(x,q_from(0.5));
+}
+inline QComplex qc_half(QComplex a){return {q_half(a.r),q_half(a.i)};}
+inline bool qc_is_zero(QComplex a){return q_is_zero(a.r)&&q_is_zero(a.i);}
+inline QComplex qc_div_real(QComplex a,Q denom){return {f128_div(a.r,denom),f128_div(a.i,denom)};}
 inline bool qc_finite(QComplex a){return q_is_finite(a.r)&&q_is_finite(a.i);}
 inline bool q_cancelled(Q value,Q ref_mag){
     if(q_is_zero(ref_mag))return false;
@@ -172,16 +185,43 @@ bool q_solve(QComplex* a,QComplex* rhs,QComplex* solution,int m,int columns){
         }
         const QComplex diag=a[k*m+k];
         for(int i=k+1;i<m;++i){
+#if REASITIC_OPT_SPARSE_SOLVER
+            if(qc_is_zero(a[i*m+k]))continue;
+#endif
             const QComplex factor=qc_div(a[i*m+k],diag);
             if(!qc_finite(factor))return false;
-            for(int j=k+1;j<m;++j)a[i*m+j]=qc_sub(a[i*m+j],qc_mul(factor,a[k*m+j]));
-            for(int c=0;c<columns;++c)rhs[c*m+i]=qc_sub(rhs[c*m+i],qc_mul(factor,rhs[c*m+k]));
+            for(int j=k+1;j<m;++j){
+#if REASITIC_OPT_SPARSE_SOLVER
+                const QComplex akj=a[k*m+j];
+                if(qc_is_zero(akj))continue;
+                a[i*m+j]=qc_sub(a[i*m+j],qc_mul(factor,akj));
+#else
+                a[i*m+j]=qc_sub(a[i*m+j],qc_mul(factor,a[k*m+j]));
+#endif
+            }
+            for(int c=0;c<columns;++c){
+#if REASITIC_OPT_SPARSE_SOLVER
+                const QComplex rck=rhs[c*m+k];
+                if(qc_is_zero(rck))continue;
+                rhs[c*m+i]=qc_sub(rhs[c*m+i],qc_mul(factor,rck));
+#else
+                rhs[c*m+i]=qc_sub(rhs[c*m+i],qc_mul(factor,rhs[c*m+k]));
+#endif
+            }
         }
     }
     for(int c=0;c<columns;++c){
         for(int i=m-1;i>=0;--i){
             QComplex value=rhs[c*m+i];
-            for(int j=i+1;j<m;++j)value=qc_sub(value,qc_mul(a[i*m+j],solution[c*m+j]));
+            for(int j=i+1;j<m;++j){
+#if REASITIC_OPT_SPARSE_SOLVER
+                const QComplex sj=solution[c*m+j];
+                if(qc_is_zero(sj))continue;
+                value=qc_sub(value,qc_mul(a[i*m+j],sj));
+#else
+                value=qc_sub(value,qc_mul(a[i*m+j],solution[c*m+j]));
+#endif
+            }
             solution[c*m+i]=qc_div(value,a[i*m+i]);
             if(!qc_finite(solution[c*m+i]))return false;
         }
@@ -212,6 +252,10 @@ bool folded_port_network_f128(const double* cap,const double* ind,int n,int cap_
         for(int j=0;j<n;++j)nodal[i*width+j]=qc_scale(capacitive[i*n+j],-exponent,scale_ok);
     }
     for(int i=0;i<n;++i)for(int j=0;j<n;++j){
+#if REASITIC_OPT_SPARSE_SOLVER
+        const double* p=ind+2*(i+j*ind_stride);
+        if(p[0]==0.0&&p[1]==0.0)continue;
+#endif
         const QComplex value=qc_scale(qc_from(ind+2*(i+j*ind_stride)),-exponent,scale_ok);
         nodal[i*width+j]=qc_add(nodal[i*width+j],value);
         nodal[i*width+j+1]=qc_sub(nodal[i*width+j+1],value);
@@ -299,8 +343,13 @@ bool extended_port_network_f128(const double* cap,const double* impedance,int n,
                                 double* currents,double* voltages,reasitic::PiShunts* shunts){
     SoftRoundGuard guard;
     const int columns=shunts?3:2;
+#if REASITIC_OPT_SPARSE_SOLVER
+    QBuffer a(n*n),rhs(columns*n),solution(columns*n),hc(n*n),zhc_row(n),states(2*(n+1));
+    if(!a.data||!rhs.data||!solution.data||!hc.data||!zhc_row.data||!states.data)return false;
+#else
     QBuffer a(n*n),rhs(columns*n),solution(columns*n),hc(n*n),zhc(n*n),states(2*(n+1));
     if(!a.data||!rhs.data||!solution.data||!hc.data||!zhc.data||!states.data)return false;
+#endif
     Q largest=q_zero();
     for(int j=0;j<n;++j)for(int i=0;i<2*n;++i){
         const Q v=q_abs(q_from(impedance[2*j*ind_stride+i]));
@@ -310,6 +359,48 @@ bool extended_port_network_f128(const double* cap,const double* impedance,int n,
     const QComplex scale={largest,q_zero()},half={q_from(.5),q_zero()},one={q_from(1.),q_zero()};
     const auto C=[&](int i,int j){return qc_from(cap+2*(i+j*cap_stride));};
     const auto Z=[&](int i,int j){return qc_from(impedance+2*(i+j*ind_stride));};
+#if REASITIC_OPT_SPARSE_SOLVER
+    // H is lower-triangular with 1 below diagonal and 1/2 on diagonal (prefix-sum operator);
+    // B is the sparse 2-nonzero-per-column adjacent-vertex midpoint average.
+    for(int j=0;j<n;++j){
+        QComplex prefix=qc_zero();
+        for(int i=0;i<n;++i){
+            const QComplex cell=C(i,j);
+            hc[i*n+j]=qc_add(prefix,qc_half(cell));
+            prefix=qc_add(prefix,cell);
+        }
+    }
+    for(int i=0;i<n;++i){
+        for(int j=0;j<n;++j)zhc_row[j]=qc_zero();
+        QComplex row_sum=qc_zero();
+        for(int k=0;k<n;++k){
+            const double* zp=impedance+2*(i+k*ind_stride);
+            if(zp[0]==0.0&&zp[1]==0.0)continue;
+            const QComplex zik=qc_from(zp);
+            row_sum=qc_add(row_sum,qc_div_real(zik,largest));
+            const QComplex* hck=hc.data+k*n;
+            for(int j=0;j<n;++j){
+                const QComplex h=hck[j];
+                if(qc_is_zero(h))continue;
+                zhc_row[j]=qc_add(zhc_row[j],qc_mul(zik,h));
+            }
+        }
+        if(shunts){
+            QComplex cm_rhs=qc_zero();
+            for(int j=0;j<n;++j)cm_rhs=qc_sub(cm_rhs,zhc_row[j]);
+            rhs[2*n+i]=cm_rhs;
+        }
+        for(int j=1;j<n;++j){
+            QComplex cell=qc_half(qc_add(zhc_row[j-1],zhc_row[j]));
+            if(i==j)cell=qc_add(cell,one);
+            if(i+1==j)cell=qc_sub(cell,one);
+            a[i*n+j-1]=cell;
+        }
+        a[i*n+n-1]=qc_neg(row_sum);
+        rhs[i]=qc_neg(qc_half(zhc_row[0]));if(i==0)rhs[i]=qc_sub(rhs[i],one);
+        rhs[n+i]=qc_neg(qc_half(zhc_row[n-1]));if(i==n-1)rhs[n+i]=qc_add(rhs[n+i],one);
+    }
+#else
     for(int j=0;j<n;++j){
         QComplex prefix=qc_zero();
         for(int i=0;i<n;++i){const QComplex cell=C(i,j);hc[i*n+j]=qc_add(prefix,qc_mul(half,cell));prefix=qc_add(prefix,cell);}
@@ -334,17 +425,23 @@ bool extended_port_network_f128(const double* cap,const double* impedance,int n,
         rhs[n+i]=qc_neg(qc_mul(half,zhc[i*n+n-1]));if(i==n-1)rhs[n+i]=qc_add(rhs[n+i],one);
         if(shunts)rhs[2*n+i]=cm_rhs;
     }
+#endif
+    (void)half;(void)Z;
     if(!q_solve(a.data,rhs.data,solution.data,n,columns))return false;
     QComplex port[4];
     for(int drive=0;drive<2;++drive){
         const auto V=[&](int vertex){return vertex==0?(drive==0?one:qc_zero()):vertex==n?(drive==1?one:qc_zero()):solution[drive*n+vertex-1];};
-        const QComplex near=qc_div(solution[drive*n+n-1],scale);
+        const QComplex near=qc_div_real(solution[drive*n+n-1],largest);
         QComplex current=near;
         Q cur_r=q_abs(near.r),cur_i=q_abs(near.i);
         if(drive==0){states[0]=current;states[n+1]=one;}
         for(int i=0;i<n;++i){
             for(int j=0;j<n;++j){
+#if REASITIC_OPT_SPARSE_SOLVER
+                const QComplex term=qc_mul(C(i,j),qc_half(qc_add(V(j),V(j+1))));
+#else
                 const QComplex term=qc_mul(C(i,j),qc_mul(half,qc_add(V(j),V(j+1))));
+#endif
                 qc_track(term,cur_r,cur_i);
                 current=qc_sub(current,term);
             }
@@ -359,10 +456,14 @@ bool extended_port_network_f128(const double* cap,const double* impedance,int n,
     reasitic::PiShunts shunt_out{};
     if(shunts){
         const auto delta=[&](int vertex){return vertex>0&&vertex<n?solution[2*n+vertex-1]:qc_zero();};
-        const QComplex near=qc_div(solution[2*n+n-1],scale);
+        const QComplex near=qc_div_real(solution[2*n+n-1],largest);
         QComplex far=qc_neg(near);Q far_r=q_abs(far.r),far_i=q_abs(far.i);
         for(int j=0;j<n;++j){
+#if REASITIC_OPT_SPARSE_SOLVER
+            const QComplex midpoint=qc_add(one,qc_half(qc_add(delta(j),delta(j+1))));
+#else
             const QComplex midpoint=qc_add(one,qc_mul(half,qc_add(delta(j),delta(j+1))));
+#endif
             for(int i=0;i<n;++i){
                 const QComplex term=qc_mul(C(i,j),midpoint);
                 qc_track(term,far_r,far_i);
@@ -671,6 +772,45 @@ bool extended_common_mode_shunts(const double* cap,const double* impedance,int n
     if(n<1||n>1024||!finite(cap,n,cap_stride)||!finite(impedance,n,ind_stride))return false;
     if(n>4){
         SoftRoundGuard guard;
+#if REASITIC_OPT_SPARSE_SOLVER
+        QBuffer a(n*n),rhs(n),solution(n),hc(n*n),zhc_row(n);
+        if(a.data&&rhs.data&&solution.data&&hc.data&&zhc_row.data){
+            Q largest=q_zero();
+            for(int j=0;j<n;++j)for(int i=0;i<2*n;++i){const Q v=q_abs(q_from(impedance[2*j*ind_stride+i]));if(f128_lt(largest,v))largest=v;}
+            if(!q_is_zero(largest)){
+                const QComplex one={q_from(1.),q_zero()};
+                const auto C=[&](int i,int j){return qc_from(cap+2*(i+j*cap_stride));};
+                for(int j=0;j<n;++j){QComplex prefix=qc_zero();for(int i=0;i<n;++i){const QComplex cell=C(i,j);hc[i*n+j]=qc_add(prefix,qc_half(cell));prefix=qc_add(prefix,cell);}}
+                for(int i=0;i<n;++i){
+                    for(int j=0;j<n;++j)zhc_row[j]=qc_zero();
+                    QComplex row_sum=qc_zero(),cm_rhs=qc_zero();
+                    for(int k=0;k<n;++k){
+                        const double* zp=impedance+2*(i+k*ind_stride);
+                        if(zp[0]==0.0&&zp[1]==0.0)continue;
+                        const QComplex zik=qc_from(zp);
+                        row_sum=qc_add(row_sum,qc_div_real(zik,largest));
+                        const QComplex* hck=hc.data+k*n;
+                        for(int j=0;j<n;++j){const QComplex h=hck[j];if(qc_is_zero(h))continue;zhc_row[j]=qc_add(zhc_row[j],qc_mul(zik,h));}
+                    }
+                    for(int j=0;j<n;++j)cm_rhs=qc_sub(cm_rhs,zhc_row[j]);
+                    for(int j=1;j<n;++j){QComplex cell=qc_half(qc_add(zhc_row[j-1],zhc_row[j]));if(i==j)cell=qc_add(cell,one);if(i+1==j)cell=qc_sub(cell,one);a[i*n+j-1]=cell;}
+                    a[i*n+n-1]=qc_neg(row_sum);rhs[i]=cm_rhs;
+                }
+                if(q_solve(a.data,rhs.data,solution.data,n,1)){
+                    const auto delta=[&](int vertex){return vertex>0&&vertex<n?solution[vertex-1]:qc_zero();};
+                    const QComplex near=qc_div_real(solution[n-1],largest);QComplex far=qc_neg(near);Q far_r=q_abs(far.r),far_i=q_abs(far.i);
+                    for(int j=0;j<n;++j){
+                        const QComplex midpoint=qc_add(one,qc_half(qc_add(delta(j),delta(j+1))));
+                        for(int i=0;i<n;++i){const QComplex term=qc_mul(C(i,j),midpoint);qc_track(term,far_r,far_i);far=qc_add(far,term);}
+                    }
+                    if(!qc_cancelled_parts(far,far_r,far_i)){
+                        const PiShunts r{q_to_double(far.r),q_to_double(far.i),q_to_double(near.r),q_to_double(near.i)};
+                        if(__builtin_isfinite(r.first_real)&&__builtin_isfinite(r.first_imag)&&__builtin_isfinite(r.second_real)&&__builtin_isfinite(r.second_imag)){out=r;return true;}
+                    }
+                }
+            }
+        }
+#else
         QBuffer a(n*n),rhs(n),solution(n),hc(n*n),zhc(n*n);
         if(a.data&&rhs.data&&solution.data&&hc.data&&zhc.data){
             Q largest=q_zero();
@@ -703,6 +843,7 @@ bool extended_common_mode_shunts(const double* cap,const double* impedance,int n
                 }
             }
         }
+#endif
     }
     Context c;
     if(n==1){

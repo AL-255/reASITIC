@@ -1,6 +1,7 @@
 import {networkMetricsCSV,twoPortScatteringCSV} from './network.mjs';
 import {transformerMetricsCSV} from './transformer.mjs';
 import {threePortMatrixCSV,threePortMetricsCSV} from './three-port.mjs';
+import {runAdaptiveSweep,shouldUseAdaptiveSweep,ADAPTIVE_SWEEP_DEFAULTS} from './adaptive-sweep.mjs';
 
 export function portSampleSummary(result){
   const {capacitance_matrix,inductance_admittance_matrix,inductance_impedance_matrix,node_capacitance_matrix,potential_matrix,currents,voltages,pad_capacitance_matrix,with_pad_admittance_matrix,system_before,system_matrix,...summary}=result;
@@ -35,3 +36,16 @@ function csv(samples,exportSample){
 export const portSweepScatteringCSV=samples=>csv(samples,modelOf(samples?.[0]??{})==='3PORT'?sample=>threePortMatrixCSV(sample,'s'):twoPortScatteringCSV);
 export const portSweepMetricsCSV=samples=>csv(samples,modelOf(samples?.[0]??{})==='3PORT'?threePortMetricsCSV:samples?.[0]?.transformer?transformerMetricsCSV:networkMetricsCSV);
 export function threePortSweepMatrixCSV(samples,parameter='z'){if(samples?.[0]&&modelOf(samples[0])!=='3PORT')throw Error('Select three-port samples for matrix export.');return csv(samples,sample=>threePortMatrixCSV(sample,parameter));}
+export {shouldUseAdaptiveSweep,ADAPTIVE_SWEEP_DEFAULTS};
+export async function runAdaptivePortSweep(options){
+  const {frequencies,evaluate,evaluateBatch,...rest}=options;
+  const batch=typeof evaluateBatch==='function'?evaluateBatch:async indices=>{
+    const results=[];
+    for(const index of indices){
+      if(rest.isCancelled?.())return results;
+      results.push(await evaluate(index,frequencies[index]));
+    }
+    return results;
+  };
+  return runAdaptiveSweep({...rest,frequencies,evaluateBatch:batch});
+}
