@@ -336,10 +336,8 @@ using namespace asitic;
 #if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_LAPACK)
     if(!reasitic::reference_numerics() && reasitic::portable_invert_general(value.rows,reinterpret_cast<double*>(value.data)))return true;
 #endif'''
-        old_work='    auto* work=complex_vector(n,memory,warnings);\n    auto* pivots=static_cast<int*>(memory.arrays.get(static_cast<unsigned>(n)*4u));\n    if(!pivots)warnings.emit("Error: NULL pointer in MV_Vector(int) constructor.\\n       Most likely out of memory... ");\n    const ComplexMatrixView dense{value.data,n};\n    int info=lapack::factor_symmetric_upper_workspace(n,dense,pivots,work,n);'
-        new_work='    const int work_size=(reasitic::reference_numerics() || n<=64)?n:n*64;\n    auto* work=complex_vector(work_size,memory,warnings);\n    auto* pivots=static_cast<int*>(memory.arrays.get(static_cast<unsigned>(n)*4u));\n    if(!pivots)warnings.emit("Error: NULL pointer in MV_Vector(int) constructor.\\n       Most likely out of memory... ");\n    const ComplexMatrixView dense{value.data,n};\n    int info=lapack::factor_symmetric_upper_workspace(n,dense,pivots,work,work_size);'
-        assert s.count(sym_sig)==1 and s.count(gen_sig)==1 and s.count(old_work)==1
-        s=s.replace(sym_sig,sym_sig+sym_fast,1).replace(gen_sig,gen_sig+gen_fast,1).replace(old_work,new_work,1)
+        assert s.count(sym_sig)==1 and s.count(gen_sig)==1
+        s=s.replace(sym_sig,sym_sig+sym_fast,1).replace(gen_sig,gen_sig+gen_fast,1)
         return '#include "numerical_policy.hpp"\n#include "portable_lapack.hpp"\n'+s
     if name=='green':
         s=(ROOT/'vendor/asitic/src/green.cpp').read_text()
