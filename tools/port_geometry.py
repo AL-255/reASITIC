@@ -329,25 +329,12 @@ using namespace asitic;
         sym_sig='bool invert_matrix_allocated(ComplexMatrix& value,bool mirror,SolverMemory memory,WarningSink warnings) {'
         sym_fast='''
 #if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_LAPACK)
-    if(!reasitic::reference_numerics()) {
-        if(!reasitic::portable_invert_symmetric(value.rows,reinterpret_cast<double*>(value.data),mirror)) {
-            warnings.emit("Error:  Matrix factorization produced a singular matrix.");
-            return false;
-        }
-        return true;
-    }
+    if(!reasitic::reference_numerics() && reasitic::portable_invert_symmetric(value.rows,reinterpret_cast<double*>(value.data),mirror))return true;
 #endif'''
         gen_sig='bool invert_general_allocated(ComplexMatrix& value,SolverMemory memory,lapack::GeneralInverseRuntime runtime) {'
         gen_fast='''
 #if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_LAPACK)
-    if(!reasitic::reference_numerics()) {
-        if(!reasitic::portable_invert_general(value.rows,reinterpret_cast<double*>(value.data))) {
-            if(runtime.cleanup)runtime.cleanup(runtime.user);
-            runtime.warnings.emit("Error:  Error in matrix factorization.");
-            return false;
-        }
-        return true;
-    }
+    if(!reasitic::reference_numerics() && reasitic::portable_invert_general(value.rows,reinterpret_cast<double*>(value.data)))return true;
 #endif'''
         old_work='    auto* work=complex_vector(n,memory,warnings);\n    auto* pivots=static_cast<int*>(memory.arrays.get(static_cast<unsigned>(n)*4u));\n    if(!pivots)warnings.emit("Error: NULL pointer in MV_Vector(int) constructor.\\n       Most likely out of memory... ");\n    const ComplexMatrixView dense{value.data,n};\n    int info=lapack::factor_symmetric_upper_workspace(n,dense,pivots,work,n);'
         new_work='    const int work_size=(reasitic::reference_numerics() || n<=64)?n:n*64;\n    auto* work=complex_vector(work_size,memory,warnings);\n    auto* pivots=static_cast<int*>(memory.arrays.get(static_cast<unsigned>(n)*4u));\n    if(!pivots)warnings.emit("Error: NULL pointer in MV_Vector(int) constructor.\\n       Most likely out of memory... ");\n    const ComplexMatrixView dense{value.data,n};\n    int info=lapack::factor_symmetric_upper_workspace(n,dense,pivots,work,work_size);'

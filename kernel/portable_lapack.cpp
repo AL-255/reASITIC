@@ -476,10 +476,14 @@ bool portable_invert_symmetric(int n,double* matrix,bool mirror){
     if(n==0)return true;
     if(n<0||!matrix)return false;
     const int nb=n>64?64:1;
+    const __SIZE_TYPE__ count=static_cast<__SIZE_TYPE__>(n)*static_cast<__SIZE_TYPE__>(n);
     auto* ipiv=static_cast<int*>(malloc(static_cast<__SIZE_TYPE__>(n)*sizeof(int)));
     auto* work=static_cast<C*>(malloc(static_cast<__SIZE_TYPE__>(n)*static_cast<__SIZE_TYPE__>(nb)*sizeof(C)));
-    if(!ipiv||!work){free(work);free(ipiv);return false;}
-    const Mat a{reinterpret_cast<C*>(matrix),n};
+    auto* copy=static_cast<C*>(malloc(count*sizeof(C)));
+    if(!ipiv||!work||!copy){free(copy);free(work);free(ipiv);return false;}
+    const auto* src=reinterpret_cast<const C*>(matrix);
+    for(__SIZE_TYPE__ i=0;i<count;++i)copy[i]=src[i];
+    const Mat a{copy,n};
     int info=0;
     for(int k=n;k>0;){
         int kb=k,partial;
@@ -494,7 +498,8 @@ bool portable_invert_symmetric(int n,double* matrix,bool mirror){
         for(int j=0;j<n&&ok;++j)for(int i=0;i<=j;++i)if(!c_finite(a.at(i,j))){ok=false;break;}
         if(ok&&mirror)for(int j=0;j<n;++j)for(int i=0;i<j;++i)a.at(j,i)=a.at(i,j);
     }
-    free(work);free(ipiv);
+    if(ok){auto* dst=reinterpret_cast<C*>(matrix);for(__SIZE_TYPE__ i=0;i<count;++i)dst[i]=copy[i];}
+    free(copy);free(work);free(ipiv);
     return ok;
 }
 
@@ -502,10 +507,14 @@ bool portable_invert_general(int n,double* matrix){
     if(n==0)return true;
     if(n<0||!matrix)return false;
     const int nb=n>64?64:1;
+    const __SIZE_TYPE__ count=static_cast<__SIZE_TYPE__>(n)*static_cast<__SIZE_TYPE__>(n);
     auto* ipiv=static_cast<int*>(malloc(static_cast<__SIZE_TYPE__>(n)*sizeof(int)));
     auto* work=static_cast<C*>(malloc(static_cast<__SIZE_TYPE__>(n)*static_cast<__SIZE_TYPE__>(nb)*sizeof(C)));
-    if(!ipiv||!work){free(work);free(ipiv);return false;}
-    const Mat a{reinterpret_cast<C*>(matrix),n};
+    auto* copy=static_cast<C*>(malloc(count*sizeof(C)));
+    if(!ipiv||!work||!copy){free(copy);free(work);free(ipiv);return false;}
+    const auto* src=reinterpret_cast<const C*>(matrix);
+    for(__SIZE_TYPE__ i=0;i<count;++i)copy[i]=src[i];
+    const Mat a{copy,n};
     bool ok=false;
     if(zgetrf(n,a,ipiv)==0&&ztrtri_upper(n,a)==0){
         const C one{1.0,0.0},minus{-1.0,0.0};
@@ -528,7 +537,8 @@ bool portable_invert_general(int n,double* matrix){
         ok=true;
         for(int j=0;j<n&&ok;++j)for(int i=0;i<n;++i)if(!c_finite(a.at(i,j))){ok=false;break;}
     }
-    free(work);free(ipiv);
+    if(ok){auto* dst=reinterpret_cast<C*>(matrix);for(__SIZE_TYPE__ i=0;i<count;++i)dst[i]=copy[i];}
+    free(copy);free(work);free(ipiv);
     return ok;
 }
 }
