@@ -19,6 +19,18 @@ import {renderPiDiagramSVG,renderTransformerDiagramSVG} from './ui-pi-diagram.mj
 import {drawFrequencyPlot,drawMultiCurvePlot,drawSmithChart,drawOptimizerScatter} from './ui-charts.mjs';
 import {extractTwoPortMatrices,buildTouchstone2P,buildTouchstone3P,checkFFTCollapseRisk,renderMatrixTable} from './ui-export.mjs';
 import {create3DViewer} from './ui-3d-viewer.mjs';
+import {
+  CONFIG_PRESETS,
+  normalizeConfig,
+  saveConfig,
+  loadConfig,
+  resetConfig,
+  exportConfigJSON,
+  importConfigJSON,
+  formatConfigSummary,
+  readConfigFromDOM,
+  applyConfigToDOM,
+} from './ui-config.mjs';
 
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const colors=['#e6b85c','#5eb3f6','#b78ef6','#56d697','#f09362','#e879a9','#4fd1c5','#f5e17b'];
@@ -30,9 +42,10 @@ let samples=[],selectedSimulation=null,sampleRequest=null,sampleKey='',capacitan
 const portSamples={network:[],transformer:[],'three-port':[]};
 let activePortSweep=null,activeSelfResonance=false,selfResonanceResult=null,selfResonanceSamples=[];
 let activeOptimization=false,optimizationSamples=[];
-let hiddenLayers=new Set(),showPorts=true,showGrid=true,activeTab='network';
+let hiddenLayers=new Set(),showPorts=true,showGrid=true,activeTab='network',activePage='workbench',activeConfigSection='all';
 let viewMode='2d',viewer3d=null,viewer3dSynced=false,zScale3D=8,autoRotate3D=false,showDielectrics3D=true,wireframe3D=false;
 let requestStartedAt=0,solveCount=0,logLines=['reASITIC RF EM Workbench initialized.'];
+let configSyncing=false,configSavedOnce=false;
 
 const nowMs=()=>typeof performance!=='undefined'&&typeof performance.now==='function'?performance.now():Date.now();
 const fmtVal=(x,scale=1,unit='',digits=7)=>x===null||x===undefined||!Number.isFinite(x)?'Undefined':(x*scale).toPrecision(digits)+(unit?' '+unit:'');
@@ -65,21 +78,23 @@ function setStatusDot(state){
 
 // Theme management (persisted in localStorage when available)
 function currentTheme(){return document.documentElement?.getAttribute?.('data-theme')==='light'?'light':'dark';}
-function applyTheme(theme){
+function applyTheme(theme,persist=true){
   const next=theme==='light'?'light':'dark';
   document.documentElement?.setAttribute?.('data-theme',next);
   $('theme-toggle').textContent=next==='dark'?'☀':'☾';
+  $('cfg-theme').value=next;
   viewer3d?.setOptions({theme:next});
-  try{if(typeof localStorage!=='undefined')localStorage.setItem('reasitic-theme',next);}catch{}
+  if(persist){try{if(typeof localStorage!=='undefined')localStorage.setItem('reasitic-theme',next);}catch{}}
 }
 (()=>{
   let saved='dark';
   try{if(typeof localStorage!=='undefined')saved=localStorage.getItem('reasitic-theme')||'dark';}catch{}
-  applyTheme(saved);
+  applyTheme(saved,false);
 })();
 $('theme-toggle').onclick=()=>{
   const cur=document.documentElement?.getAttribute?.('data-theme')||'dark';
-  applyTheme(cur==='dark'?'light':'dark');
+  applyTheme(cur==='dark'?'light':'dark',true);
+  persistActiveConfig();
 };
 
 // Dock Tabs
@@ -110,9 +125,9 @@ function setBusy(value,stoppable=false){
   busy=value;const locked=value||processLoading;
   setStatusDot(locked?'busy':'idle');
   for(const element of $('controls').elements)element.disabled=!ready||locked||Boolean(element.closest('label')?.hidden)||Boolean(element.closest('.fields') && $('native-command').value.trim())||Boolean(element.id==='append-layout' && !layout);
-  for(const id of ['process','technology-file'])$(id).disabled=!ready||busy;
+  for(const id of ['process','technology-file','cfg-process'])$(id).disabled=!ready||busy;
   $('generate').disabled=!ready||locked||!technologyText;
-  for(const id of ['opt-search','opt-search-kind','opt-keywords','opt-limit'])$(id).disabled=!ready||locked;
+  for(const id of ['opt-search','opt-search-kind','opt-keywords','opt-limit','cfg-opt-search-kind','cfg-opt-limit'])$(id).disabled=!ready||locked;
   $('opt-choice').disabled=locked||!optimizationSamples.length;$('opt-stop').disabled=!locked||!activeOptimization;$('opt-csv').disabled=locked||!optimizationSamples.length;
   const selected=optimizationSamples.find(s=>s.index===Number($('opt-choice').value));
   $('opt-apply').disabled=locked||!selected||!selected.geometry_valid;
@@ -120,7 +135,7 @@ function setBusy(value,stoppable=false){
 
   for(const id of simulationControls)$(id).disabled=!ready||!layout?.shapes.length||locked;
   const automatic=$('cell-policy').value==='automatic';
-  for(const id of ['cell-length','cell-width','cell-thickness','cell-trigger','cap-length','cap-width'])$(id).disabled=!ready||!layout?.shapes.length||locked||automatic;
+  for(const id of ['cell-length','cell-width','cell-thickness','cell-trigger','cap-length','cap-width','cfg-cell-length','cfg-cell-width','cfg-cell-thickness','cfg-cap-length','cfg-cap-width'])$(id).disabled=!ready||!layout?.shapes.length||locked||automatic;
   for(const id of ['cell-alpha','cell-beta'])$(id).disabled=!ready||!layout?.shapes.length||locked||!automatic;
   $('apply-edit').disabled=!ready||!layout?.shapes.length||locked;
   $('coupling').disabled=!ready||(layout?.shapes.length??0)<2||locked;
@@ -189,19 +204,26 @@ function updateStackup(){
 
 function updateFFTAlert(){
   const risk=checkFFTCollapseRisk(layout,technology,Number($('cap-fftx').value),Number($('cap-ffty').value));
-  const box=$('fft-alert'),txt=$('fft-alert-text'),btn=$('fft-upgrade-btn');
-  if(!risk){box.hidden=true;return;}
-  box.hidden=false;
-  txt.textContent=risk.message;
-  box.classList?.toggle?.('ok',risk.level==='ok');
-  btn.hidden=risk.level==='ok';
-  btn.textContent=`Set ${risk.recommendedX}×${risk.recommendedY}`;
-  btn.onclick=()=>{
-    $('cap-fftx').value=risk.recommendedX;
-    $('cap-ffty').value=risk.recommendedY;
-    updateFFTAlert();
-    appendLog(`Upgraded FFT grid to ${risk.recommendedX}×${risk.recommendedY}`);
-  };
+  const pairs=[
+    [$('fft-alert'),$('fft-alert-text'),$('fft-upgrade-btn')],
+    [$('cfg-fft-alert'),$('cfg-fft-alert-text'),$('cfg-fft-upgrade-btn')],
+  ];
+  for(const [box,txt,btn] of pairs){
+    if(!risk){box.hidden=true;continue;}
+    box.hidden=false;
+    txt.textContent=risk.message;
+    box.classList?.toggle?.('ok',risk.level==='ok');
+    btn.hidden=risk.level==='ok';
+    btn.textContent=`Set ${risk.recommendedX}×${risk.recommendedY}`;
+    btn.onclick=()=>{
+      $('cap-fftx').value=risk.recommendedX;
+      $('cap-ffty').value=risk.recommendedY;
+      syncConfigMirrorsFromCanonical();
+      updateFFTAlert();
+      persistActiveConfig();
+      appendLog(`Upgraded FFT grid to ${risk.recommendedX}×${risk.recommendedY}`);
+    };
+  }
 }
 
 function renderNetworkMatricesAndPlots(){
@@ -574,11 +596,16 @@ const loadTechnology=createTechnologyLoader({
     const minimumFFT=selection.value==='custom'?1:256;
     $('cap-fftx').value=Math.max(minimumFFT,tech.domain.cells_x);$('cap-ffty').value=Math.max(minimumFFT,tech.domain.cells_y);
     if(selection.value==='custom'){
-      importedText=text;let option=$('process').querySelector('[value="custom"]');
-      if(!option){option=document.createElement('option');option.value='custom';$('process').append(option);}
-      if(selection.name)option.textContent=selection.name;
+      importedText=text;
+      for(const pid of ['process','cfg-process']){
+        let option=$(pid).querySelector('[value="custom"]');
+        if(!option){option=document.createElement('option');option.value='custom';$(pid).append(option);}
+        if(selection.name)option.textContent=selection.name;
+      }
     }
     $('process').value=appliedProcess=selection.value;
+    $('cfg-process').value=selection.value;
+    syncConfigMirrorsFromCanonical();refreshConfigUI();
     updateStackup();generate();
   },
   error:reason=>{if(appliedProcess!==null)$('process').value=appliedProcess;failure(reason.message);}
@@ -592,8 +619,8 @@ function loadProcess(){const value=$('process').value;return loadTechnology(asyn
 
 $('process').onchange=loadProcess;
 $('technology-file').onchange=event=>{const file=event.target.files[0];if(file)return loadTechnology(()=>file.text(),{value:'custom',name:file.name});};
-for(const id of ['metal','exit','eddy-mode','eddy-layer-count','eddy-layer-1','eddy-layer-2'])$(id).onchange=updateStackup;
-for(const id of ['cap-fftx','cap-ffty'])$(id).oninput=updateFFTAlert;
+for(const id of ['metal','exit','eddy-mode','eddy-layer-count','eddy-layer-1','eddy-layer-2'])$(id).onchange=()=>{updateStackup();refreshConfigUI();persistActiveConfig();};
+for(const id of ['cap-fftx','cap-ffty'])$(id).oninput=()=>{syncConfigMirrorsFromCanonical();updateFFTAlert();refreshConfigUI();persistActiveConfig();};
 
 function updateCreatorFields(){
   const kind=Number($('kind').value),fields={0:['length','height','width','spacing','turns','metal','exit'],1:['radius','sides','width','spacing','turns','metal'],2:['length','width','metal'],3:['length','inner','width','spacing','turns','metal','exit'],4:['radius','sides','inner','width','spacing','turns','metal','exit'],5:['radius','sides','width','spacing','metal'],6:['length','height','width','spacing','turns','secondary','secondary-name','metal','exit'],7:['length','height','width','spacing','turns','secondary-name','metal','exit'],8:['length','height','width','spacing','turns','metal','exit'],9:['via-nx','via-ny','via-layer'],10:['length','height','metal','exit'],11:['length','width','secondary-width','spacing','turns','metal','exit']};
@@ -661,18 +688,20 @@ function setViewMode(mode){
   }
 }
 
-$('view-mode-2d').onclick=()=>setViewMode('2d');
-$('view-mode-3d').onclick=()=>setViewMode('3d');
+$('view-mode-2d').onclick=()=>{setViewMode('2d');syncConfigMirrorsFromCanonical();refreshConfigUI();persistActiveConfig();};
+$('view-mode-3d').onclick=()=>{setViewMode('3d');syncConfigMirrorsFromCanonical();refreshConfigUI();persistActiveConfig();};
 $('v3d-zscale').oninput=()=>{
   const val=Number($('v3d-zscale').value);
   if(!Number.isFinite(val))return;
   zScale3D=val;
   $('v3d-zscale-val').textContent=`${Number.isInteger(val)?val:val.toFixed(1)}×`;
+  $('cfg-v3d-zscale').value=String(val);
   viewer3d?.setOptions({zScale:zScale3D});
+  refreshConfigUI();persistActiveConfig();
 };
-$('v3d-dielectrics').onclick=()=>{showDielectrics3D=!showDielectrics3D;$('v3d-dielectrics').classList?.toggle?.('active',showDielectrics3D);viewer3d?.setOptions({showDielectrics:showDielectrics3D});};
-$('v3d-wireframe').onclick=()=>{wireframe3D=!wireframe3D;$('v3d-wireframe').classList?.toggle?.('active',wireframe3D);viewer3d?.setOptions({wireframe:wireframe3D});};
-$('v3d-autorotate').onclick=()=>{autoRotate3D=!autoRotate3D;$('v3d-autorotate').classList?.toggle?.('active',autoRotate3D);viewer3d?.setOptions({autoRotate:viewMode==='3d'&&autoRotate3D});};
+$('v3d-dielectrics').onclick=()=>{showDielectrics3D=!showDielectrics3D;$('v3d-dielectrics').classList?.toggle?.('active',showDielectrics3D);$('cfg-v3d-dielectrics').checked=showDielectrics3D;viewer3d?.setOptions({showDielectrics:showDielectrics3D});refreshConfigUI();persistActiveConfig();};
+$('v3d-wireframe').onclick=()=>{wireframe3D=!wireframe3D;$('v3d-wireframe').classList?.toggle?.('active',wireframe3D);$('cfg-v3d-wireframe').checked=wireframe3D;viewer3d?.setOptions({wireframe:wireframe3D});refreshConfigUI();persistActiveConfig();};
+$('v3d-autorotate').onclick=()=>{autoRotate3D=!autoRotate3D;$('v3d-autorotate').classList?.toggle?.('active',autoRotate3D);$('cfg-v3d-autorotate').checked=autoRotate3D;viewer3d?.setOptions({autoRotate:viewMode==='3d'&&autoRotate3D});refreshConfigUI();persistActiveConfig();};
 $('v3d-iso').onclick=()=>viewer3d?.setPreset('iso');
 $('v3d-top').onclick=()=>viewer3d?.setPreset('top');
 $('v3d-side').onclick=()=>viewer3d?.setPreset('side');
@@ -681,8 +710,8 @@ $('v3d-reset').onclick=()=>viewer3d?.setPreset('reset');
 $('fit').onclick=()=>{if(viewMode==='3d')viewer3d?.setPreset('reset');else if(initialView){view=[...initialView];setView();}};
 $('zoom-in').onclick=()=>{if(viewMode==='3d')viewer3d?.zoomBy(1/1.25);else zoomBy(1/1.25);};
 $('zoom-out').onclick=()=>{if(viewMode==='3d')viewer3d?.zoomBy(1.25);else zoomBy(1.25);};
-$('toggle-grid').onclick=()=>{showGrid=!showGrid;$('drawing').classList?.toggle?.('no-grid',!showGrid);$('toggle-grid').classList?.toggle?.('active',showGrid);viewer3d?.setOptions({showGrid});};
-$('toggle-ports').onclick=()=>{showPorts=!showPorts;$('toggle-ports').classList?.toggle?.('active',showPorts);viewer3d?.setOptions({showPorts});if(layout&&technology)render(false);};
+$('toggle-grid').onclick=()=>{showGrid=!showGrid;$('drawing').classList?.toggle?.('no-grid',!showGrid);$('toggle-grid').classList?.toggle?.('active',showGrid);$('cfg-show-grid').checked=showGrid;viewer3d?.setOptions({showGrid});refreshConfigUI();persistActiveConfig();};
+$('toggle-ports').onclick=()=>{showPorts=!showPorts;$('toggle-ports').classList?.toggle?.('active',showPorts);$('cfg-show-ports').checked=showPorts;viewer3d?.setOptions({showPorts});if(layout&&technology)render(false);refreshConfigUI();persistActiveConfig();};
 
 function drawPortMarkers(svg,bounds){
   if(!showPorts||!layout?.shapes?.length||!bounds)return;
@@ -845,7 +874,7 @@ $('selfres-search').onclick=()=>{try{const req=portRequest('network');clearSelfR
 $('selfres-csv').onclick=()=>{try{download(resonanceHistoryCSV(selfResonanceSamples,selfResonanceResult),'reASITIC-SELFRES-history.csv','text/csv');}catch(e){failure(e.message);}};
 
 function automaticCells(){return $('cell-policy').value==='automatic'?{automatic_cells:{alpha:Number($('cell-alpha').value),beta:Number($('cell-beta').value)}}:{};}
-$('cell-policy').onchange=()=>setBusy(busy);
+$('cell-policy').onchange=()=>{setBusy(busy);refreshConfigUI();persistActiveConfig();};
 
 function simulationRequest(){
   const o=options();
@@ -955,6 +984,7 @@ $('quick-json').onclick=()=>{
       workbench:'reASITIC',
       exported_at:new Date().toISOString(),
       process:$('process').value,
+      config:collectCurrentConfig(),
       technology:technology?{domain:technology.domain,metals:technology.metals,vias:technology.vias,dielectric:technology.dielectric,substrate:technology.substrate}:null,
       layout:layout??null,
       network:networkResult??null,
@@ -995,6 +1025,337 @@ $('loaded-csv').onclick=()=>{try{download(loadedPortCSV(loadedPortResult),'reASI
 
 $('diag-clear-log').onclick=()=>{logLines=[];$('diag-log').textContent='';};
 $('diag-copy-log').onclick=()=>{try{if(typeof navigator!=='undefined'&&navigator.clipboard)navigator.clipboard.writeText(logLines.join('\n'));}catch{}};
+
+// =========================================================================
+// DEDICATED CONFIG PAGE, TWO-WAY SYNC, PERSISTENCE & SUMMARY CARD
+// =========================================================================
+const CONFIG_MIRROR_PAIRS=[
+  ['cell-length','cfg-cell-length'],['cell-width','cfg-cell-width'],['cell-thickness','cfg-cell-thickness'],
+  ['cap-length','cfg-cap-length'],['cap-width','cfg-cap-width'],
+  ['cap-fftx','cfg-cap-fftx'],['cap-ffty','cfg-cap-ffty'],['cap-mode','cfg-cap-mode'],
+  ['selfres-budget','cfg-selfres-budget'],['opt-limit','cfg-opt-limit'],
+  ['process','cfg-process'],['snap-grid','cfg-snap-grid'],['snap','cfg-snap'],
+  ['cap-frequency','cfg-cap-frequency'],['frequency','cfg-frequency'],
+  ['network-model','cfg-network-model'],['network-q-definition','cfg-network-q-definition'],
+  ['network-start','cfg-network-start'],['network-end','cfg-network-end'],['network-step','cfg-network-step'],
+  ['network-parameter','cfg-network-parameter'],['network-format','cfg-network-format'],
+  ['sweep-start','cfg-sweep-start'],['sweep-stop','cfg-sweep-stop'],['sweep-count','cfg-sweep-count'],['frequency-scale','cfg-frequency-scale'],
+  ['trans-termination','cfg-trans-termination'],['trans-start','cfg-trans-start'],['trans-end','cfg-trans-end'],['trans-step','cfg-trans-step'],
+  ['three-start','cfg-three-start'],['three-end','cfg-three-end'],['three-step','cfg-three-step'],
+  ['selfres-start','cfg-selfres-start'],['selfres-end','cfg-selfres-end'],['selfres-step','cfg-selfres-step'],['selfres-mode','cfg-selfres-mode'],
+  ['opt-search-kind','cfg-opt-search-kind'],
+  ['loaded-real','cfg-loaded-real'],['loaded-imag','cfg-loaded-imag'],
+  ['v3d-zscale','cfg-v3d-zscale'],['rf-plot-mode','cfg-rf-plot-mode'],
+  ['matrix-view-kind','cfg-matrix-view-kind'],['matrix-view-format','cfg-matrix-view-format'],
+];
+
+const CONFIG_DIRECT_IDS=[
+  'filament-limit','contact-limit','green-budget','gds-limit',
+  'cell-alpha','cell-beta','cell-trigger','max-width-cells',
+];
+
+const CONFIG_SECTION_IDS=['budgets','mesh','fft','eddy','technology','display','analysis'];
+const PILL_SECTION_MAP={
+  filamentLimit:'budgets',contactLimit:'budgets',greenBudget:'budgets',gdsLimit:'budgets',
+  cellPolicy:'mesh',maxWidthCells:'mesh',eddyMode:'eddy',
+};
+
+function collectCurrentConfig(){
+  return readConfigFromDOM($,{
+    theme:currentTheme(),
+    viewMode,
+    v3dDielectrics:showDielectrics3D,
+    v3dWireframe:wireframe3D,
+    v3dAutoRotate:autoRotate3D,
+    showGrid,
+    showPorts,
+  });
+}
+
+function syncConfigMirrorsFromCanonical(){
+  if(configSyncing)return;
+  configSyncing=true;
+  try{
+    for(const [canonId,mirrorId] of CONFIG_MIRROR_PAIRS){
+      const src=$(canonId),dst=$(mirrorId);
+      if(canonId==='snap')dst.checked=Boolean(src.checked);
+      else dst.value=src.value;
+    }
+    $('cfg-theme').value=currentTheme();
+    $('cfg-view-mode').value=viewMode;
+    $('cfg-v3d-dielectrics').checked=showDielectrics3D;
+    $('cfg-v3d-wireframe').checked=wireframe3D;
+    $('cfg-v3d-autorotate').checked=autoRotate3D;
+    $('cfg-show-grid').checked=showGrid;
+    $('cfg-show-ports').checked=showPorts;
+  }finally{configSyncing=false;}
+}
+
+function showConfigFeedback(message,tone='ok'){
+  const el=$('config-status-msg');
+  if(!message){el.hidden=true;el.textContent='';return;}
+  el.hidden=false;
+  el.textContent=message;
+  el.classList?.toggle?.('is-warn',tone==='warn');
+  el.classList?.toggle?.('is-error',tone==='error');
+}
+
+function refreshConfigUI(){
+  const current=collectCurrentConfig();
+  const summary=formatConfigSummary(current);
+  $('wb-config-headline').textContent=summary.headline;
+  const pillsWrap=$('wb-config-pills');
+  pillsWrap.replaceChildren();
+  for(const pill of summary.pills){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className=pill.modified?'wb-cfg-pill is-modified':'wb-cfg-pill';
+    btn.title=`Open ${pill.label} on Config page`;
+    const lbl=document.createElement('span');lbl.textContent=pill.label;
+    const val=document.createElement('strong');val.textContent=pill.value;
+    btn.append(lbl,val);
+    btn.onclick=()=>selectPage('config',PILL_SECTION_MAP[pill.key]||'all');
+    pillsWrap.append(btn);
+  }
+  const badge=$('nav-config-badge');
+  badge.hidden=summary.modifiedCount===0;
+  badge.textContent=String(summary.modifiedCount);
+  const modPill=$('config-modified-pill');
+  modPill.textContent=summary.modifiedCount===0?'All defaults':`${summary.modifiedCount} modified`;
+  modPill.classList?.toggle?.('is-modified',summary.modifiedCount>0);
+}
+
+function persistActiveConfig(){
+  if(configSyncing)return;
+  configSavedOnce=true;
+  saveConfig(collectCurrentConfig());
+}
+
+function applyFullConfig(nextConfig,{reloadProcess=false,persist=true}={}){
+  const prevProcess=$('process').value;
+  configSyncing=true;
+  try{
+    const applied=applyConfigToDOM(nextConfig,$,{skipKeys:reloadProcess?[]:['process']});
+    if(reloadProcess)$('process').value=applied.process;
+    applyTheme(applied.theme,persist);
+    zScale3D=applied.v3dZScale;
+    $('v3d-zscale').value=String(zScale3D);
+    $('v3d-zscale-val').textContent=`${Number.isInteger(zScale3D)?zScale3D:zScale3D.toFixed(1)}×`;
+    showDielectrics3D=applied.v3dDielectrics;
+    wireframe3D=applied.v3dWireframe;
+    autoRotate3D=applied.v3dAutoRotate;
+    showGrid=applied.showGrid;
+    showPorts=applied.showPorts;
+    $('v3d-dielectrics').classList?.toggle?.('active',showDielectrics3D);
+    $('v3d-wireframe').classList?.toggle?.('active',wireframe3D);
+    $('v3d-autorotate').classList?.toggle?.('active',autoRotate3D);
+    $('toggle-grid').classList?.toggle?.('active',showGrid);
+    $('drawing').classList?.toggle?.('no-grid',!showGrid);
+    $('toggle-ports').classList?.toggle?.('active',showPorts);
+    setViewMode(applied.viewMode);
+  }finally{configSyncing=false;}
+  syncConfigMirrorsFromCanonical();
+  updateFFTAlert();
+  updateStackup();
+  renderPlot();
+  renderNetworkQuality();
+  renderNetworkMatricesAndPlots();
+  if(layout&&technology)render(false);
+  setBusy(busy);
+  refreshConfigUI();
+  if(persist)persistActiveConfig();
+  if(reloadProcess&&$('process').value!==prevProcess)loadProcess();
+}
+
+function selectConfigSection(sectionId='all'){
+  activeConfigSection=sectionId;
+  for(const id of ['all',...CONFIG_SECTION_IDS]){
+    const btn=$('cfg-filter-'+id),on=id===sectionId;
+    btn.classList?.toggle?.('active',on);
+    btn.setAttribute('aria-selected',String(on));
+  }
+  applyConfigFilter();
+}
+
+function applyConfigFilter(){
+  const query=($('config-search').value||'').trim().toLowerCase();
+  for(const id of CONFIG_SECTION_IDS){
+    const card=$('cfg-section-'+id);
+    const inSection=activeConfigSection==='all'||activeConfigSection===id;
+    if(!inSection){card.hidden=true;continue;}
+    if(!query){
+      card.hidden=false;
+      if(typeof card.querySelectorAll==='function'){
+        for(const field of card.querySelectorAll('.cfg-field'))field.hidden=false;
+      }
+      continue;
+    }
+    let matched=false;
+    if(typeof card.querySelectorAll==='function'){
+      for(const field of card.querySelectorAll('.cfg-field')){
+        const hay=`${field.dataset?.cfgSearch||''} ${field.textContent||''}`.toLowerCase();
+        const hit=hay.includes(query);
+        field.hidden=!hit;
+        if(hit)matched=true;
+      }
+    }else{
+      matched=true;
+    }
+    card.hidden=!matched;
+  }
+}
+
+function selectPage(page,focusSection=null){
+  activePage=page==='config'?'config':'workbench';
+  const isConfig=activePage==='config';
+  $('page-workbench').hidden=isConfig;
+  $('page-config').hidden=!isConfig;
+  $('nav-workbench').classList?.toggle?.('active',!isConfig);
+  $('nav-config').classList?.toggle?.('active',isConfig);
+  $('nav-workbench').setAttribute('aria-selected',String(!isConfig));
+  $('nav-config').setAttribute('aria-selected',String(isConfig));
+  if(isConfig){
+    syncConfigMirrorsFromCanonical();
+    updateFFTAlert();
+    refreshConfigUI();
+    if(focusSection)selectConfigSection(focusSection);
+  }else if(viewMode==='3d'){
+    viewer3d?.resize();
+  }
+}
+
+$('nav-workbench').onclick=()=>selectPage('workbench');
+$('nav-config').onclick=()=>selectPage('config');
+$('config-back-btn').onclick=()=>selectPage('workbench');
+$('open-config-btn').onclick=e=>{e?.preventDefault?.();e?.stopPropagation?.();selectPage('config');};
+
+for(const id of ['all',...CONFIG_SECTION_IDS]){
+  $('cfg-filter-'+id).onclick=()=>selectConfigSection(id);
+}
+$('config-search').oninput=applyConfigFilter;
+
+// Wire bidirectional sync for mirrored controls
+function handleCanonicalChange(canonId){
+  if(configSyncing)return;
+  syncConfigMirrorsFromCanonical();
+  if(canonId==='cap-fftx'||canonId==='cap-ffty')updateFFTAlert();
+  if(canonId==='network-model')setBusy(busy);
+  if(canonId==='network-q-definition')renderNetworkQuality();
+  if(canonId==='rf-plot-mode'||canonId==='matrix-view-kind'||canonId==='matrix-view-format')renderNetworkMatricesAndPlots();
+  if(canonId==='frequency-scale')renderPlot();
+  if(canonId==='loaded-real'||canonId==='loaded-imag')clearLoadedPort();
+  refreshConfigUI();
+  persistActiveConfig();
+}
+
+for(const [canonId,mirrorId] of CONFIG_MIRROR_PAIRS){
+  const src=$(canonId),dst=$(mirrorId);
+  const isCheckbox=canonId==='snap';
+  const pushToCanonical=()=>{
+    if(configSyncing)return;
+    configSyncing=true;
+    try{
+      if(isCheckbox)src.checked=Boolean(dst.checked);
+      else src.value=dst.value;
+    }finally{configSyncing=false;}
+    if(canonId==='process'){
+      loadProcess();
+      refreshConfigUI();
+      persistActiveConfig();
+      return;
+    }
+    if(canonId==='v3d-zscale'){
+      const val=Number(src.value);
+      if(Number.isFinite(val)){
+        zScale3D=Math.max(1,Math.min(25,val));
+        $('v3d-zscale-val').textContent=`${Number.isInteger(zScale3D)?zScale3D:zScale3D.toFixed(1)}×`;
+        viewer3d?.setOptions({zScale:zScale3D});
+      }
+    }
+    handleCanonicalChange(canonId);
+  };
+  dst.onchange=pushToCanonical;
+  if(!isCheckbox&&dst.tagName!=='SELECT')dst.oninput=pushToCanonical;
+
+  // Chain cleanly onto canonical Workbench inputs without clobbering existing handlers
+  if(canonId!=='process'&&canonId!=='v3d-zscale'){
+    const prevChange=src.onchange,prevInput=src.oninput;
+    src.onchange=e=>{prevChange?.(e);handleCanonicalChange(canonId);};
+    if(!isCheckbox&&src.tagName!=='SELECT'){
+      src.oninput=e=>{prevInput?.(e);handleCanonicalChange(canonId);};
+    }
+  }
+}
+
+for(const id of CONFIG_DIRECT_IDS){
+  const el=$(id);
+  const onDirect=()=>{refreshConfigUI();persistActiveConfig();};
+  el.onchange=onDirect;
+  el.oninput=onDirect;
+}
+
+// Display state controls on Config Page
+$('cfg-theme').onchange=()=>{applyTheme($('cfg-theme').value,true);refreshConfigUI();persistActiveConfig();};
+$('cfg-view-mode').onchange=()=>{setViewMode($('cfg-view-mode').value);refreshConfigUI();persistActiveConfig();};
+$('cfg-v3d-dielectrics').onchange=()=>{showDielectrics3D=Boolean($('cfg-v3d-dielectrics').checked);$('v3d-dielectrics').classList?.toggle?.('active',showDielectrics3D);viewer3d?.setOptions({showDielectrics:showDielectrics3D});refreshConfigUI();persistActiveConfig();};
+$('cfg-v3d-wireframe').onchange=()=>{wireframe3D=Boolean($('cfg-v3d-wireframe').checked);$('v3d-wireframe').classList?.toggle?.('active',wireframe3D);viewer3d?.setOptions({wireframe:wireframe3D});refreshConfigUI();persistActiveConfig();};
+$('cfg-v3d-autorotate').onchange=()=>{autoRotate3D=Boolean($('cfg-v3d-autorotate').checked);$('v3d-autorotate').classList?.toggle?.('active',autoRotate3D);viewer3d?.setOptions({autoRotate:viewMode==='3d'&&autoRotate3D});refreshConfigUI();persistActiveConfig();};
+$('cfg-show-grid').onchange=()=>{showGrid=Boolean($('cfg-show-grid').checked);$('drawing').classList?.toggle?.('no-grid',!showGrid);$('toggle-grid').classList?.toggle?.('active',showGrid);viewer3d?.setOptions({showGrid});refreshConfigUI();persistActiveConfig();};
+$('cfg-show-ports').onchange=()=>{showPorts=Boolean($('cfg-show-ports').checked);$('toggle-ports').classList?.toggle?.('active',showPorts);viewer3d?.setOptions({showPorts});if(layout&&technology)render(false);refreshConfigUI();persistActiveConfig();};
+
+// Presets, Reset, Export & Import JSON
+for(const preset of CONFIG_PRESETS){
+  $('config-preset-'+preset.id).onclick=()=>{
+    const merged=normalizeConfig({...collectCurrentConfig(),...preset.values}).config;
+    applyFullConfig(merged,{reloadProcess:false,persist:true});
+    showConfigFeedback(`Applied preset "${preset.label}".`,'ok');
+    appendLog(`Applied config preset: ${preset.label}`);
+  };
+}
+
+$('config-reset-btn').onclick=()=>{
+  const fresh=resetConfig();
+  applyFullConfig(fresh,{reloadProcess:true,persist:false});
+  showConfigFeedback('All 64 parameters restored to factory defaults.','ok');
+  appendLog('Configuration reset to defaults.');
+};
+
+$('config-export-btn').onclick=()=>{
+  try{
+    const json=exportConfigJSON(collectCurrentConfig(),{workbench:'reASITIC'});
+    download(json,'reASITIC-config.json','application/json');
+    showConfigFeedback('Exported configuration to reASITIC-config.json.','ok');
+  }catch(e){showConfigFeedback(e.message,'error');}
+};
+
+$('config-import-file').onchange=async event=>{
+  const file=event.target.files?.[0];
+  if(!file)return;
+  try{
+    const imported=importConfigJSON(await file.text());
+    applyFullConfig(imported.config,{reloadProcess:true,persist:true});
+    const warnSuffix=imported.warnings.length?` (${imported.warnings.length} warning${imported.warnings.length===1?'':'s'}: ${imported.warnings[0]})`:'';
+    showConfigFeedback(`Imported ${imported.appliedKeys.length} parameters from ${file.name}.${warnSuffix}`,imported.warnings.length?'warn':'ok');
+    appendLog(`Imported configuration from ${file.name} (${imported.appliedKeys.length} keys).`);
+  }catch(e){
+    showConfigFeedback(e.message,'error');
+  }finally{
+    event.target.value='';
+  }
+};
+
+// Restore persisted config if present (fresh browser / tests remain untouched defaults)
+(()=>{
+  const stored=loadConfig();
+  if(stored.found){
+    applyFullConfig(stored.config,{reloadProcess:false,persist:false});
+    $('process').value=stored.config.process;
+    $('cfg-process').value=stored.config.process;
+  }else{
+    syncConfigMirrorsFromCanonical();
+    refreshConfigUI();
+  }
+})();
 
 // Initial empty renders & startup technology load
 renderPlot();renderNetworkQuality();renderNetworkMatricesAndPlots();renderTransformerDiagramSVG($('trans-diagram-svg'),null);renderOptimizerViews();setBusy(false);loadProcess();

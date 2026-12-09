@@ -2,7 +2,7 @@ const cachedLimits=new WeakMap();
 export function solverLimits(kernel){
   if(!cachedLimits.has(kernel)){
     const limits=JSON.parse(kernel.UTF8ToString(kernel._solver_limits()));
-    if(!['filaments','matrix_bytes','green_evaluations','eddy_mode','eddy_layers','port_samples'].every(key=>Number.isInteger(limits[key])&&limits[key]>0&&limits[key]<=2147483647))throw Error('Part of the workbench is out of date. Reload to update it.');
+    if(!['filaments','default_filaments','contacts','matrix_bytes','contact_matrix_bytes','green_evaluations','eddy_mode','eddy_layers','port_samples'].every(key=>Number.isInteger(limits[key])&&limits[key]>0&&limits[key]<=2147483647))throw Error('Part of the workbench is out of date. Reload to update it.');
     cachedLimits.set(kernel,Object.freeze(limits));
   }
   return cachedLimits.get(kernel);
@@ -15,7 +15,7 @@ export function windingIndex(value,fallback,layout,label='winding',reference=fal
   if(!layout?.shapes.length)throw Error('Generate a layout and select a valid winding.');
   return integer(value??fallback,reference?-1:0,layout.shapes.length-1,label);
 }
-export function filamentBudget(kernel,value){return integer(value??256,1,solverLimits(kernel).filaments,'filament limit');}
+export function filamentBudget(kernel,value){const limits=solverLimits(kernel);return integer(value??limits.default_filaments,1,limits.filaments,'filament limit');}
 export function portSampleBudget(kernel,value){return integer(value??101,1,solverLimits(kernel).port_samples,'port sample limit');}
 export function eddySettings(kernel,options,technology){
   const e=options===false?{}:options??{};

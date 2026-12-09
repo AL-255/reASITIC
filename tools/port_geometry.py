@@ -261,8 +261,17 @@ using namespace asitic;
         # and skip the discarded lower triangle (row > col). Output is bit-identical.
         new_loop='''    int total_filaments=0;
     for(int i=0;i<ctx.segment_count;++i)total_filaments+=ctx.width_counts[i]*ctx.thickness_counts[i];
-    static Filament cached[1024];
-    const bool use_cache=total_filaments<=1024;
+    static Filament static_cache[1024];
+    struct FilamentCacheGuard {
+        Filament* heap=nullptr;
+        ~FilamentCacheGuard(){free(heap);}
+    } cache_guard;
+    Filament* cached=static_cache;
+    if(total_filaments>1024) {
+        cache_guard.heap=static_cast<Filament*>(calloc(static_cast<__SIZE_TYPE__>(total_filaments),sizeof(Filament)));
+        cached=cache_guard.heap;
+    }
+    const bool use_cache=cached!=nullptr;
     if(use_cache) {
         int idx=0;
         for(int i=0;i<ctx.segment_count;++i) {
@@ -323,7 +332,7 @@ using namespace asitic;
         row_base+=ni;
     }
 '''
-        return s.replace(old_loop,new_loop,1)
+        return 'extern "C" { void* calloc(__SIZE_TYPE__,__SIZE_TYPE__); void free(void*); }\n'+s.replace(old_loop,new_loop,1)
     if name=='solver':
         s=(ROOT/'vendor/asitic/src/solver.cpp').read_text()
         sym_sig='bool invert_matrix_allocated(ComplexMatrix& value,bool mirror,SolverMemory memory,WarningSink warnings) {'
