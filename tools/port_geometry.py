@@ -345,9 +345,54 @@ using namespace asitic;
 #if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_LAPACK)
     if(!reasitic::reference_numerics() && reasitic::portable_invert_general(value.rows,reinterpret_cast<double*>(value.data)))return true;
 #endif'''
-        assert s.count(sym_sig)==1 and s.count(gen_sig)==1
-        s=s.replace(sym_sig,sym_sig+sym_fast,1).replace(gen_sig,gen_sig+gen_fast,1)
-        return '#include "numerical_policy.hpp"\n#include "portable_lapack.hpp"\n'+s
+        core_old='''    auto full=matrix(ctx.filament_count,memory,warnings);
+    timer_stop(setup,reporting);timer_start(fill,reporting);
+    if(!fill_filament_impedance(full.view(),ctx,options.filaments,warnings)) {
+        memory.put(full.data);release_context(ctx,memory);return false;
+    }
+    timer_stop(fill,reporting);timer_start(invert,reporting);
+    snapshot(options,"Zbig.out",full);progress_dot(reporting);
+    warnings.emit("Inverting matrix...");
+    // The original driver ignores the inverse wrapper's return value.
+    invert_matrix_allocated(full,false,memory,warnings);
+    progress_dot(reporting);timer_stop(invert,reporting);timer_start(reduce,reporting);
+    assign_zero(output,ctx.group_count,memory,warnings);
+    reduce_filament_impedance(full.view(),output.view(),ctx);
+    timer_stop(reduce,reporting);snapshot(options,"Ysmall.out",output);progress_dot(reporting);'''
+        core_new='''    ComplexMatrix full{};
+    bool fast_solved=false;
+#if (defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_MODAL)) && (REASITIC_OPT_MODAL_CACHE || REASITIC_OPT_SPARSE_BLOCKS)
+    if(!reasitic::reference_numerics()) {
+        timer_stop(setup,reporting);timer_start(fill,reporting);
+        assign_zero(output,ctx.group_count,memory,warnings);
+        if(output.data && reasitic::try_solve_inductance_fast(ctx,options.filaments,options.metal_count,frequency,reinterpret_cast<double*>(output.data),output.stride,warnings)) {
+            fast_solved=true;
+            timer_stop(fill,reporting);
+        } else {
+            timer_stop(fill,reporting);timer_start(setup,reporting);
+        }
+    }
+#endif
+    if(!fast_solved) {
+        full=matrix(ctx.filament_count,memory,warnings);
+        timer_stop(setup,reporting);timer_start(fill,reporting);
+        if(!fill_filament_impedance(full.view(),ctx,options.filaments,warnings)) {
+            memory.put(full.data);release_context(ctx,memory);return false;
+        }
+        timer_stop(fill,reporting);timer_start(invert,reporting);
+        snapshot(options,"Zbig.out",full);progress_dot(reporting);
+        warnings.emit("Inverting matrix...");
+        // The original driver ignores the inverse wrapper's return value.
+        invert_matrix_allocated(full,false,memory,warnings);
+        progress_dot(reporting);timer_stop(invert,reporting);timer_start(reduce,reporting);
+        assign_zero(output,ctx.group_count,memory,warnings);
+        reduce_filament_impedance(full.view(),output.view(),ctx);
+        timer_stop(reduce,reporting);
+    }
+    snapshot(options,"Ysmall.out",output);progress_dot(reporting);'''
+        assert s.count(sym_sig)==1 and s.count(gen_sig)==1 and s.count(core_old)==1
+        s=s.replace(sym_sig,sym_sig+sym_fast,1).replace(gen_sig,gen_sig+gen_fast,1).replace(core_old,core_new,1)
+        return '#include "opt_config.hpp"\n#include "numerical_policy.hpp"\n#include "portable_lapack.hpp"\n#include "modal_inductance.hpp"\n'+s
     if name=='green':
         s=(ROOT/'vendor/asitic/src/green.cpp').read_text()
         osc_sig='long double green_oscillating_kernel(double k,double frequency,const GreenLayers& layers,\n                                     double height,double separation) {'

@@ -1,6 +1,7 @@
 """Compile recovered geometry and mathematical layout fixes with x87 arithmetic."""
 import argparse,subprocess
 from pathlib import Path
+from build import OPT_SPECS,add_opt_args,resolve_opts
 from port_geometry import ROOT,SOURCES,source
 from port_potential import generate as generate_portable_potential
 
@@ -8,31 +9,42 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--portable-potential',action='store_true',help='Also compile binary64 portable_potential.cpp into the native harness for non-reference mode')
 parser.add_argument('--portable-lapack',action='store_true',help='Also compile binary64 portable_lapack.cpp into the native harness for non-reference mode')
 parser.add_argument('--portable-green',action='store_true',help='Also compile binary64 portable_green.cpp into the native harness for non-reference mode')
-parser.add_argument('--portable-all',action='store_true',help='Enable all zero-dependency binary64 portable fast paths (potential, lapack, green)')
+parser.add_argument('--portable-modal',action='store_true',help='Also compile binary64 modal_inductance.cpp into the native harness for non-reference mode')
+parser.add_argument('--portable-all',action='store_true',help='Enable all zero-dependency binary64 portable fast paths (potential, lapack, green, modal)')
 parser.add_argument('--output',type=Path,default=ROOT/'build/native-geometry')
+add_opt_args(parser)
 args=parser.parse_args()
+opts=resolve_opts(args)
 
 use_potential=args.portable_potential or args.portable_all
 use_lapack=args.portable_lapack or args.portable_all
 use_green=args.portable_green or args.portable_all
+use_modal=args.portable_modal or args.portable_all
+use_any_portable=use_potential or use_lapack or use_green or use_modal
 
 (ROOT/'build').mkdir(exist_ok=True)
 ADAPTED=['estimate','metal_area','argument_value','input_normalization','native_creators','potential_solver','eddy','later_analysis','three_port_analysis','port_records','port_sweep','extended_driver','extended_analysis','frequency_geometry','geometry_parser','geometry_dispatch','composite_geometry','self_resonance','capacitor_ports','optimization_plan','potential','potential_tables','impedance','solver','green']
 for name in ADAPTED:
     out=ROOT/'build'/(name+'.cpp');content=source(name)
     if not out.exists() or out.read_text()!=content:out.write_text(content)
-extra_flags=[]
+extra_flags=[f'-DREASITIC_OPT_{name}={opts[name]}' for name,_,is_cpp in OPT_SPECS if is_cpp]
 extra_sources=[]
+if use_any_portable and opts['SIMD']:
+    extra_flags.append('-msse2')
 if use_potential:
     portable_potential=generate_portable_potential(ROOT/'build')
     extra_flags.append('-DREASITIC_PORTABLE_POTENTIAL')
     extra_sources.append(str(portable_potential))
 if use_lapack:
     extra_flags.append('-DREASITIC_PORTABLE_LAPACK')
+if use_lapack or use_modal:
     extra_sources.append(str(ROOT/'kernel/portable_lapack.cpp'))
 if use_green:
     extra_flags.append('-DREASITIC_PORTABLE_GREEN')
     extra_sources.append(str(ROOT/'kernel/portable_green.cpp'))
+if use_modal:
+    extra_flags.append('-DREASITIC_PORTABLE_MODAL')
+    extra_sources.append(str(ROOT/'kernel/modal_inductance.cpp'))
 subprocess.run(['g++','-std=c++17','-O2','-m32','-mfpmath=387','-fno-fast-math','-ffp-contract=off','-fexcess-precision=standard','-fno-pie','-fno-pic','-fno-exceptions','-fno-rtti','-fno-stack-protector','-fno-builtin','-nostdlib','-no-pie',
                *extra_flags,
                '-I'+str(ROOT/'vendor/asitic/include'),'-I'+str(ROOT/'vendor/asitic/src'),'-I'+str(ROOT/'kernel'),

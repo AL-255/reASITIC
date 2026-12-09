@@ -56,6 +56,8 @@ jobs:
           node tests/worker-integer-controls.mjs
           node tests/filament-budget.mjs
           node tests/ui-config.mjs
+          node tests/adaptive-sweep.mjs
+          node tests/worker-pool.mjs
       - run: python tools/build_portable_math.py
       - name: Verify portable numerical formulation
         run: |

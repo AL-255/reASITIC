@@ -1,10 +1,13 @@
 #include "portable_lapack.hpp"
+#include "opt_config.hpp"
+#include "simd_math.hpp"
 extern "C" {
 void* malloc(__SIZE_TYPE__);
 void free(void*);
 }
 namespace {
 struct C { double r,i; };
+static_assert(sizeof(C)==16,"Complex pair must be two contiguous doubles");
 inline double fabs_d(double x){return x<0.0?-x:x;}
 inline double abs1(C z){return fabs_d(z.r)+fabs_d(z.i);}
 inline bool is_zero(C z){return z.r==0.0&&z.i==0.0;}
@@ -44,13 +47,22 @@ inline void zswap(int n,C* x,int incx,C* y,int incy){
     for(int i=0;i<n;++i)cswap(x[i*incx],y[i*incy]);
 }
 inline void zscal(int n,C alpha,C* x,int inc){
+#if REASITIC_OPT_SIMD
+    if(inc==1&&n>0){reasitic::simd::zscal_contig(n,alpha.r,alpha.i,&x[0].r);return;}
+#endif
     for(int i=0;i<n;++i)x[i*inc]=cmul(alpha,x[i*inc]);
 }
 inline void zaxpy(int n,C alpha,const C* x,int incx,C* y,int incy){
     if(n<=0||is_zero(alpha))return;
+#if REASITIC_OPT_SIMD
+    if(incx==1&&incy==1){reasitic::simd::zaxpy_contig(n,alpha.r,alpha.i,&x[0].r,&y[0].r);return;}
+#endif
     for(int i=0;i<n;++i)y[i*incy]=cadd(y[i*incy],cmul(alpha,x[i*incx]));
 }
 inline C zdotu(int n,const C* x,int incx,const C* y,int incy){
+#if REASITIC_OPT_SIMD
+    if(incx==1&&incy==1&&n>0){double sr=0.0,si=0.0;reasitic::simd::zdotu_contig(n,&x[0].r,&y[0].r,sr,si);return {sr,si};}
+#endif
     double sr=0.0,si=0.0;
     for(int i=0;i<n;++i){const C p=cmul(x[i*incx],y[i*incy]);sr+=p.r;si+=p.i;}
     return {sr,si};
@@ -61,11 +73,15 @@ inline void zsyr_upper(int n,C alpha,const C* x,Mat a){
         const C xj=x[j];if(is_zero(xj))continue;
         const C t=cmul(alpha,xj);
         C* col=&a.at(0,j);
+#if REASITIC_OPT_SIMD
+        reasitic::simd::zaxpy_contig(j+1,t.r,t.i,&x[0].r,&col[0].r);
+#else
         for(int i=0;i<=j;++i){
             const C xi=x[i];
             col[i].r+=xi.r*t.r-xi.i*t.i;
             col[i].i+=xi.r*t.i+xi.i*t.r;
         }
+#endif
     }
 }
 inline void zsymv_upper(int n,C alpha,Mat a,const C* x,C* y){
@@ -75,6 +91,20 @@ inline void zsymv_upper(int n,C alpha,Mat a,const C* x,C* y){
         const C t1=cmul(alpha,x[j]);
         double t2r=0.0,t2i=0.0;
         const C* col=&a.at(0,j);
+#if REASITIC_OPT_SIMD
+        {
+            using namespace reasitic::simd;
+            f64x2 t1_rr,t1_ii;c_prep_mul(t1.r,t1.i,t1_rr,t1_ii);
+            f64x2 acc=f64x2_zero();
+            for(int i=0;i<j;++i){
+                const f64x2 aij=f64x2_load(&col[i].r);
+                const f64x2 yi=f64x2_load(&y[i].r);
+                f64x2_store(&y[i].r,c_fma(yi,t1_rr,t1_ii,aij));
+                acc=f64x2_add(acc,c_mul(aij,f64x2_load(&x[i].r)));
+            }
+            t2r=f64x2_lo(acc);t2i=f64x2_hi(acc);
+        }
+#else
         for(int i=0;i<j;++i){
             const C aij=col[i];
             y[i].r+=t1.r*aij.r-t1.i*aij.i;
@@ -83,6 +113,7 @@ inline void zsymv_upper(int n,C alpha,Mat a,const C* x,C* y){
             t2r+=aij.r*xi.r-aij.i*xi.i;
             t2i+=aij.r*xi.i+aij.i*xi.r;
         }
+#endif
         const C d=cmul(t1,col[j]);
         const C q=cmul(alpha,{t2r,t2i});
         y[j].r+=d.r+q.r;
@@ -91,6 +122,23 @@ inline void zsymv_upper(int n,C alpha,Mat a,const C* x,C* y){
 }
 inline void zgemv_n(int m,int n,C alpha,Mat a,const C* x,int incx,C* y){
     if(m<=0||n<=0||is_zero(alpha))return;
+#if REASITIC_OPT_SIMD
+    C ts[4];const double* cols[4];int cnt=0;
+    for(int j=0;j<n;++j){
+        const C xj=x[j*incx];if(is_zero(xj))continue;
+        ts[cnt]=cmul(alpha,xj);cols[cnt]=&a.at(0,j).r;++cnt;
+        if(cnt==4){
+            reasitic::simd::zaxpy4_contig(m,ts[0].r,ts[0].i,cols[0],ts[1].r,ts[1].i,cols[1],ts[2].r,ts[2].i,cols[2],ts[3].r,ts[3].i,cols[3],&y[0].r);
+            cnt=0;
+        }
+    }
+    if(cnt>=2){
+        reasitic::simd::zaxpy2_contig(m,ts[0].r,ts[0].i,cols[0],ts[1].r,ts[1].i,cols[1],&y[0].r);
+        if(cnt==3)reasitic::simd::zaxpy_contig(m,ts[2].r,ts[2].i,cols[2],&y[0].r);
+    }else if(cnt==1){
+        reasitic::simd::zaxpy_contig(m,ts[0].r,ts[0].i,cols[0],&y[0].r);
+    }
+#else
     for(int j=0;j<n;++j){
         const C xj=x[j*incx];if(is_zero(xj))continue;
         const C t=cmul(alpha,xj);
@@ -100,9 +148,30 @@ inline void zgemv_n(int m,int n,C alpha,Mat a,const C* x,int incx,C* y){
             y[i].i+=t.r*col[i].i+t.i*col[i].r;
         }
     }
+#endif
 }
 inline void zgemm_nn(int m,int n,int k,C alpha,Mat a,Mat b,Mat out){
     if(m<=0||n<=0||k<=0||is_zero(alpha))return;
+#if REASITIC_OPT_SIMD
+    for(int j=0;j<n;++j){
+        double* cj=&out.at(0,j).r;
+        C ts[4];const double* cols[4];int cnt=0;
+        for(int l=0;l<k;++l){
+            const C blj=b.at(l,j);if(is_zero(blj))continue;
+            ts[cnt]=cmul(alpha,blj);cols[cnt]=&a.at(0,l).r;++cnt;
+            if(cnt==4){
+                reasitic::simd::zaxpy4_contig(m,ts[0].r,ts[0].i,cols[0],ts[1].r,ts[1].i,cols[1],ts[2].r,ts[2].i,cols[2],ts[3].r,ts[3].i,cols[3],cj);
+                cnt=0;
+            }
+        }
+        if(cnt>=2){
+            reasitic::simd::zaxpy2_contig(m,ts[0].r,ts[0].i,cols[0],ts[1].r,ts[1].i,cols[1],cj);
+            if(cnt==3)reasitic::simd::zaxpy_contig(m,ts[2].r,ts[2].i,cols[2],cj);
+        }else if(cnt==1){
+            reasitic::simd::zaxpy_contig(m,ts[0].r,ts[0].i,cols[0],cj);
+        }
+    }
+#else
     for(int j=0;j<n;++j){
         C* cj=&out.at(0,j);
         for(int l=0;l<k;++l){
@@ -115,9 +184,30 @@ inline void zgemm_nn(int m,int n,int k,C alpha,Mat a,Mat b,Mat out){
             }
         }
     }
+#endif
 }
 inline void zgemm_nt(int m,int n,int k,C alpha,Mat a,Mat b,Mat out){
     if(m<=0||n<=0||k<=0||is_zero(alpha))return;
+#if REASITIC_OPT_SIMD
+    for(int j=0;j<n;++j){
+        double* cj=&out.at(0,j).r;
+        C ts[4];const double* cols[4];int cnt=0;
+        for(int l=0;l<k;++l){
+            const C bjl=b.at(j,l);if(is_zero(bjl))continue;
+            ts[cnt]=cmul(alpha,bjl);cols[cnt]=&a.at(0,l).r;++cnt;
+            if(cnt==4){
+                reasitic::simd::zaxpy4_contig(m,ts[0].r,ts[0].i,cols[0],ts[1].r,ts[1].i,cols[1],ts[2].r,ts[2].i,cols[2],ts[3].r,ts[3].i,cols[3],cj);
+                cnt=0;
+            }
+        }
+        if(cnt>=2){
+            reasitic::simd::zaxpy2_contig(m,ts[0].r,ts[0].i,cols[0],ts[1].r,ts[1].i,cols[1],cj);
+            if(cnt==3)reasitic::simd::zaxpy_contig(m,ts[2].r,ts[2].i,cols[2],cj);
+        }else if(cnt==1){
+            reasitic::simd::zaxpy_contig(m,ts[0].r,ts[0].i,cols[0],cj);
+        }
+    }
+#else
     for(int j=0;j<n;++j){
         C* cj=&out.at(0,j);
         for(int l=0;l<k;++l){
@@ -130,6 +220,7 @@ inline void zgemm_nt(int m,int n,int k,C alpha,Mat a,Mat b,Mat out){
             }
         }
     }
+#endif
 }
 
 // Unblocked Bunch-Kaufman ZSYTF2 (upper)
@@ -181,10 +272,14 @@ int zsytf2_upper(int n,Mat a,int* ipiv){
                     else for(int j=k-2;j>=0;--j){
                         const C wkm1=cmul(d,csub(cmul(d11,a.at(j,k-1)),a.at(j,k)));
                         const C wk=cmul(d,csub(cmul(d22,a.at(j,k)),a.at(j,k-1)));
+#if REASITIC_OPT_SIMD
+                        reasitic::simd::zaxpy2_contig(j+1,-wk.r,-wk.i,&a.at(0,k).r,-wkm1.r,-wkm1.i,&a.at(0,k-1).r,&a.at(0,j).r);
+#else
                         for(int i=j;i>=0;--i){
                             const C aik=a.at(i,k),aik1=a.at(i,k-1);
                             a.at(i,j)=csub(a.at(i,j),cadd(cmul(aik,wk),cmul(aik1,wkm1)));
                         }
+#endif
                         a.at(j,k)=wk;
                         a.at(j,k-1)=wkm1;
                     }
@@ -342,10 +437,14 @@ inline void zgeru(int m,int n,C alpha,const C* x,const C* y,int incy,Mat a){
         const C yj=y[j*incy];if(is_zero(yj))continue;
         const C t=cmul(alpha,yj);
         C* col=&a.at(0,j);
+#if REASITIC_OPT_SIMD
+        reasitic::simd::zaxpy_contig(m,t.r,t.i,&x[0].r,&col[0].r);
+#else
         for(int i=0;i<m;++i){
             col[i].r+=x[i].r*t.r-x[i].i*t.i;
             col[i].i+=x[i].r*t.i+x[i].i*t.r;
         }
+#endif
     }
 }
 inline void ztrsm_left_lower_unit(int m,int n,Mat a,Mat b){
@@ -354,24 +453,53 @@ inline void ztrsm_left_lower_unit(int m,int n,Mat a,Mat b){
         for(int k=0;k<m;++k){
             const C bkj=bj[k];if(is_zero(bkj))continue;
             const C* ak=&a.at(0,k);
+#if REASITIC_OPT_SIMD
+            if(k+1<m)reasitic::simd::zaxpy_contig(m-k-1,-bkj.r,-bkj.i,&ak[k+1].r,&bj[k+1].r);
+#else
             for(int i=k+1;i<m;++i){
                 bj[i].r-=bkj.r*ak[i].r-bkj.i*ak[i].i;
                 bj[i].i-=bkj.r*ak[i].i+bkj.i*ak[i].r;
             }
+#endif
         }
     }
 }
 inline void ztrsm_right(int m,int n,C alpha,Mat a,bool upper,bool unit,Mat b){
-    for(int j=0;j<n;++j){
-        if(alpha.r!=1.0||alpha.i!=0.0){
+    if(alpha.r!=1.0||alpha.i!=0.0){
+        for(int j=0;j<n;++j){
             C* bj=&b.at(0,j);
+#if REASITIC_OPT_SIMD
+            reasitic::simd::zscal_contig(m,alpha.r,alpha.i,&bj[0].r);
+#else
             for(int i=0;i<m;++i)bj[i]=cmul(alpha,bj[i]);
+#endif
         }
     }
     for(int jj=0;jj<n;++jj){
         const int j=upper?jj:n-1-jj;
         const int start=upper?0:j+1,end=upper?j:n;
         C* bj=&b.at(0,j);
+#if REASITIC_OPT_SIMD
+        C ts[4];const double* cols[4];int cnt=0;
+        for(int k=start;k<end;++k){
+            const C akj=a.at(k,j);if(is_zero(akj))continue;
+            ts[cnt]={-akj.r,-akj.i};cols[cnt]=&b.at(0,k).r;++cnt;
+            if(cnt==4){
+                reasitic::simd::zaxpy4_contig(m,ts[0].r,ts[0].i,cols[0],ts[1].r,ts[1].i,cols[1],ts[2].r,ts[2].i,cols[2],ts[3].r,ts[3].i,cols[3],&bj[0].r);
+                cnt=0;
+            }
+        }
+        if(cnt>=2){
+            reasitic::simd::zaxpy2_contig(m,ts[0].r,ts[0].i,cols[0],ts[1].r,ts[1].i,cols[1],&bj[0].r);
+            if(cnt==3)reasitic::simd::zaxpy_contig(m,ts[2].r,ts[2].i,cols[2],&bj[0].r);
+        }else if(cnt==1){
+            reasitic::simd::zaxpy_contig(m,ts[0].r,ts[0].i,cols[0],&bj[0].r);
+        }
+        if(!unit){
+            const C inv=cinv(a.at(j,j));
+            reasitic::simd::zscal_contig(m,inv.r,inv.i,&bj[0].r);
+        }
+#else
         for(int k=start;k<end;++k){
             const C akj=a.at(k,j);if(is_zero(akj))continue;
             const C* bk=&b.at(0,k);
@@ -384,6 +512,7 @@ inline void ztrsm_right(int m,int n,C alpha,Mat a,bool upper,bool unit,Mat b){
             const C inv=cinv(a.at(j,j));
             for(int i=0;i<m;++i)bj[i]=cmul(inv,bj[i]);
         }
+#endif
     }
 }
 inline void ztrmm_left_upper(int m,int n,Mat a,Mat b){
@@ -392,10 +521,14 @@ inline void ztrmm_left_upper(int m,int n,Mat a,Mat b){
         for(int k=0;k<m;++k){
             const C bkj=bj[k];if(is_zero(bkj))continue;
             const C* ak=&a.at(0,k);
+#if REASITIC_OPT_SIMD
+            if(k>0)reasitic::simd::zaxpy_contig(k,bkj.r,bkj.i,&ak[0].r,&bj[0].r);
+#else
             for(int i=0;i<k;++i){
                 bj[i].r+=bkj.r*ak[i].r-bkj.i*ak[i].i;
                 bj[i].i+=bkj.r*ak[i].i+bkj.i*ak[i].r;
             }
+#endif
             bj[k]=cmul(bkj,ak[k]);
         }
     }
@@ -446,10 +579,14 @@ int ztrti2_upper(int n,Mat a){
         for(int k=0;k<j;++k){
             const C ajk=aj[k];if(is_zero(ajk))continue;
             const C* ak=&a.at(0,k);
+#if REASITIC_OPT_SIMD
+            if(k>0)reasitic::simd::zaxpy_contig(k,ajk.r,ajk.i,&ak[0].r,&aj[0].r);
+#else
             for(int i=0;i<k;++i){
                 aj[i].r+=ajk.r*ak[i].r-ajk.i*ak[i].i;
                 aj[i].i+=ajk.r*ak[i].i+ajk.i*ak[i].r;
             }
+#endif
             aj[k]=cmul(ajk,ak[k]);
         }
         zscal(j,cneg(v),aj,1);

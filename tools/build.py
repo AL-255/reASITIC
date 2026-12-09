@@ -13,10 +13,59 @@ KERNEL_SOURCES=[
     'coupling.cpp','capacitance.cpp','two_port_records.cpp','port_schedule.cpp',
     'self_resonance.cpp','automatic_cells.cpp','three_history.cpp',
     'transcendentals.cpp','portable_gmd.cpp','portable_gmd_big.cpp',
-    'portable_lapack.cpp','portable_green.cpp',
+    'portable_lapack.cpp','portable_green.cpp','modal_inductance.cpp',
     'pi_shunts.cpp','numerical_policy.cpp','math_probe.cpp',
     'runtime_math.cpp','eddy_runtime.cpp','command_input.cpp',
 ]
+
+OPT_SPECS=[
+    ('SIMD','simd',True),
+    ('SPARSE_BLOCKS','sparse-blocks',True),
+    ('MODAL_CACHE','modal-cache',True),
+    ('POTENTIAL_SPLINE','potential-spline',True),
+    ('ACTIVE_METALS','active-metals',True),
+    ('SPARSE_SOLVER','sparse-solver',True),
+    ('COMPACT_JSON','compact-json',True),
+    ('ADAPTIVE_SWEEP','adaptive-sweep',False),
+    ('PARALLEL_SWEEP','parallel-sweep',False),
+    ('PRECOMPILE','precompile',False),
+]
+
+def _env_opt(name):
+    raw=os.environ.get('REASITIC_OPT_'+name)
+    if raw is None or raw.strip()=='':return 1
+    value=raw.strip().lower()
+    if value in ('0','false','off','no'):return 0
+    if value in ('1','true','on','yes'):return 1
+    raise ValueError(f'Invalid REASITIC_OPT_{name}={raw!r}; expected 0 or 1')
+
+def add_opt_args(parser):
+    parser.add_argument('--no-opts',action='store_true',help='Disable all REASITIC_OPT_* compile-time optimizations')
+    for name,slug,_ in OPT_SPECS:
+        dest='opt_'+name.lower()
+        parser.add_argument('--opt-'+slug,dest=dest,action='store_const',const=1,default=None,help=f'Enable REASITIC_OPT_{name}')
+        parser.add_argument('--no-opt-'+slug,dest=dest,action='store_const',const=0,help=f'Disable REASITIC_OPT_{name}')
+
+def resolve_opts(args):
+    opts={name:(0 if args.no_opts else _env_opt(name)) for name,_,_ in OPT_SPECS}
+    for name,_,_ in OPT_SPECS:
+        override=getattr(args,'opt_'+name.lower())
+        if override is not None:opts[name]=override
+    return opts
+
+def render_build_options_mjs(opts):
+    lines=[
+        '// Compile-time optimization options (generated into dist/build-options.mjs by tools/build.py).',
+        '// Checked-in default has all optimizations enabled.',
+    ]
+    for name,_,_ in OPT_SPECS:
+        lines.append(f'export const OPT_{name} = {"true" if opts[name] else "false"};')
+    lines.append('')
+    lines.append('export const BUILD_OPTIONS = Object.freeze({')
+    for name,_,_ in OPT_SPECS:
+        lines.append(f'  OPT_{name},')
+    lines.append('});')
+    return '\n'.join(lines)+'\n'
 
 def _headers_mtime(directories):
     latest=0.0
@@ -28,7 +77,12 @@ def _headers_mtime(directories):
     return latest
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--emxx',default=os.environ.get('EMXX',shutil.which('em++') or str(Path.home()/'emsdk/upstream/emscripten/em++')));parser.add_argument('--jobs',type=int,default=min(8,os.cpu_count() or 4));args=parser.parse_args()
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--emxx',default=os.environ.get('EMXX',shutil.which('em++') or str(Path.home()/'emsdk/upstream/emscripten/em++')))
+    parser.add_argument('--jobs',type=int,default=min(8,os.cpu_count() or 4))
+    add_opt_args(parser)
+    args=parser.parse_args()
+    opts=resolve_opts(args)
     manifests={}
     for vendor in ['asitic','softfloat']:
         manifest=json.loads((ROOT/'vendor'/vendor/'provenance.json').read_text())
@@ -41,13 +95,20 @@ def main():
     port=generate(clang=clang);portable_potential=generate_portable_potential(port);dist=ROOT/'dist'
     if dist.exists():shutil.rmtree(dist)
     shutil.copytree(ROOT/'web',dist)
+    (dist/'build-options.mjs').write_text(render_build_options_mjs(opts))
     inc=['-I'+str(port),'-I'+str(ROOT/'kernel'),'-I'+str(ROOT/'vendor/softfloat/include'),'-I'+str(ROOT/'vendor/softfloat/8086'),'-I'+str(ROOT/'vendor/libbf')]
     c_flags=['-O3','-flto','-fno-fast-math','-ffp-contract=off','-DSOFTFLOAT_FAST_INT64','-DINLINE_LEVEL=5','-DSOFTFLOAT_ROUND_ODD']
-    cxx_flags=['-std=c++17',*c_flags,'-fno-exceptions','-fno-rtti','-include',str(ROOT/'kernel/soft_real.hpp'),'-fpack-struct=4']
+    opt_defines=[f'-DREASITIC_OPT_{name}={opts[name]}' for name,_,is_cpp in OPT_SPECS if is_cpp]
+    simd_flags=['-msimd128'] if opts['SIMD'] else []
+    cxx_flags=['-std=c++17',*c_flags,*simd_flags,*opt_defines,'-fno-exceptions','-fno-rtti','-include',str(ROOT/'kernel/soft_real.hpp'),'-fpack-struct=4']
     version=subprocess.check_output([args.emxx,'--version'],text=True)
-    fingerprint=hashlib.sha256((version+repr(c_flags)+repr(cxx_flags)+(ROOT/'kernel/platform.h').read_text()+json.dumps(manifests['softfloat'],sort_keys=True)).encode()).hexdigest()
-    objdir=ROOT/'build/obj'/fingerprint[:16];objdir.mkdir(parents=True,exist_ok=True)
-    cxx_objdir=ROOT/'build/obj-cxx'/fingerprint[:16];cxx_objdir.mkdir(parents=True,exist_ok=True)
+    platform_text=(ROOT/'kernel/platform.h').read_text()
+    opt_config_path=ROOT/'kernel/opt_config.hpp'
+    opt_config_text=opt_config_path.read_text() if opt_config_path.exists() else ''
+    c_fingerprint=hashlib.sha256((version+repr(c_flags)+platform_text+json.dumps(manifests['softfloat'],sort_keys=True)).encode()).hexdigest()
+    cxx_fingerprint=hashlib.sha256((version+repr(c_flags)+repr(cxx_flags)+platform_text+opt_config_text+json.dumps(manifests['softfloat'],sort_keys=True)).encode()).hexdigest()
+    objdir=ROOT/'build/obj'/c_fingerprint[:16];objdir.mkdir(parents=True,exist_ok=True)
+    cxx_objdir=ROOT/'build/obj-cxx'/cxx_fingerprint[:16];cxx_objdir.mkdir(parents=True,exist_ok=True)
     header_mtime=_headers_mtime([ROOT/'kernel',port/'asitic',ROOT/'vendor/softfloat',ROOT/'vendor/libbf'])
 
     jobs=[]
@@ -72,9 +133,9 @@ def main():
 
     objects+=build_libm(args.emxx,dist)
     objects+=build_libbf(args.emxx,dist)
-    cmd=[args.emxx,'-O3','-flto','-fno-fast-math','-ffp-contract=off','-fno-exceptions','-fno-rtti',*objects,
+    cmd=[args.emxx,'-O3','-flto',*simd_flags,'-fno-fast-math','-ffp-contract=off','-fno-exceptions','-fno-rtti',*objects,
          '-sMODULARIZE=1','-sEXPORT_ES6=1','-sENVIRONMENT=web,worker,node','-sINITIAL_MEMORY=67108864','-sSTACK_SIZE=1048576','-sALLOW_MEMORY_GROWTH=1','-sFILESYSTEM=0',
-         '-sEXPORTED_FUNCTIONS=["_loaded_port_impedance","_malloc","_free","_generate","_create_geometry","_set_layer_name","_set_geometry_options","_set_ring_gap_radians","_normalize_value","_reset_technology","_set_substrate","_set_substrate_material","_finalize_technology","_set_metal","_set_metal_rules","_set_via","_last_warnings","_analyze","_coupling","_optimization_plan","_optimization_multimetal_plan","_optimization_create","_optimization_accept","_set_potential_memo","_potential_memo_stats","_simulate","_solver_limits","_simulate_capacitance","_max_contact_count","_potential_grid_fits","_probe_math","_probe_potential_contact","_probe_gmd","_probe_error_power","_set_reference_numerics","_probe_retained_math","_probe_runtime_trig","_probe_green","_simulate_eddy","_simulate_pi3","_simulate_network","_simulate_extended_network","_simulate_pad_network","_simulate_transformer","_simulate_three_port","_probe_three_port","_probe_three_port_conversion","_probe_two_port_output","_port_frequency_schedule","_automatic_cell_limits","_set_max_width_cells","_edit_geometry","_self_resonance_plan","_shape_kind","_port_analysis_plan","_capacitor_port_matrix","_capacitor_port_response"]',
+         '-sEXPORTED_FUNCTIONS=["_loaded_port_impedance","_malloc","_free","_generate","_create_geometry","_set_layer_name","_set_geometry_options","_set_ring_gap_radians","_normalize_value","_reset_technology","_set_substrate","_set_substrate_material","_finalize_technology","_set_metal","_set_metal_rules","_set_via","_last_warnings","_analyze","_coupling","_optimization_plan","_optimization_multimetal_plan","_optimization_create","_optimization_accept","_set_potential_memo","_potential_memo_stats","_set_compact_output","_optimization_flags","_simulate","_solver_limits","_simulate_capacitance","_max_contact_count","_potential_grid_fits","_probe_math","_probe_potential_contact","_probe_gmd","_probe_error_power","_set_reference_numerics","_probe_retained_math","_probe_runtime_trig","_probe_green","_simulate_eddy","_simulate_pi3","_simulate_network","_simulate_extended_network","_simulate_pad_network","_simulate_transformer","_simulate_three_port","_probe_three_port","_probe_three_port_conversion","_probe_two_port_output","_port_frequency_schedule","_automatic_cell_limits","_set_max_width_cells","_edit_geometry","_self_resonance_plan","_shape_kind","_port_analysis_plan","_capacitor_port_matrix","_capacitor_port_response"]',
          '-sEXPORTED_RUNTIME_METHODS=["UTF8ToString","HEAPF64"]','-o',str(dist/'asitic.js')]
     subprocess.run(cmd,check=True)
     site=package(dist)
