@@ -37,13 +37,13 @@ for(const match of html.matchAll(/<(\w+)\b([^>]*\bid="([^"]+)"[^>]*)>/g)){
 }
 nodes.get('controls').elements=[...nodes.values()].filter(n=>html.slice(html.indexOf('<form'),html.indexOf('</form>')).includes(`id="${n.id}"`));
 const $=id=>document.getElementById(id),deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
-const fetches=[],sent=[],responses=[],ready=deferred();let thread,adapter;
+const fetches=[],sent=[],responses=[],sweepStates=[],ready=deferred();let thread,adapter;
 class Worker {
   constructor(url,options){
     assert.equal(options.type,'module');adapter=this;
     const bootstrap=`import {parentPort} from 'node:worker_threads';globalThis.self=globalThis;globalThis.postMessage=m=>parentPort.postMessage(m);await import(${JSON.stringify(url.href)});parentPort.on('message',data=>self.onmessage({data}));`;
     thread=new Thread(new URL('data:text/javascript,'+encodeURIComponent(bootstrap)));
-    thread.on('message',data=>{if(data.ready){ready.resolve(data);return;}try{this.onmessage({data});responses.push(data);}catch(error){responses.push({harnessError:error});}});
+    thread.on('message',data=>{if(data.ready){ready.resolve(data);return;}try{this.onmessage({data});sweepStates.push($('network-sweep-state').textContent);responses.push(data);}catch(error){sweepStates.push('');responses.push({harnessError:error});}});
     thread.on('error',error=>ready.reject(error));
   }
   postMessage(data){sent.push(structuredClone(data));thread.postMessage(data);}
@@ -95,7 +95,7 @@ try{
   $('edit-commands').value='UNSELECT';$('apply-edit').onclick();await response(++applied);assert.equal($('cap-fftx').value,'64','Editing geometry reset the selected FFT grid');assert.equal($('cap-ffty').value,'64');
   for(const [id,value]of Object.entries({'cell-length':1000,'cell-width':1000,'cell-thickness':1000,'cap-length':1000,'cap-width':1000,'cap-fftx':64,'cap-ffty':64,'eddy-mode':0,'eddy-layer-count':0,'network-start':5,'network-end':10,'network-step':2.5}))$(id).value=value;
   $('network-quality-sweep').onclick();let qualitySamples=0,qualityProgress=0;
-  while(true){result=await response(++applied);if(result.port_sweep_progress){qualityProgress++;assert.equal(result.port_sweep_progress.index,qualitySamples);assert.match($('network-sweep-state').textContent,/Solving PI2 Q sample/);continue;}qualitySamples++;assert.equal(result.port_sweep.command,'PI2');if(result.port_sweep.done)break;}
+  while(true){result=await response(++applied);if(result.port_sweep_progress){qualityProgress++;assert.equal(result.port_sweep_progress.index,qualitySamples);assert.match(sweepStates[applied-1],/Solving PI2 Q sample/);continue;}qualitySamples++;assert.equal(result.port_sweep.command,'PI2');if(result.port_sweep.done)break;}
   assert.equal(qualityProgress,3,'No progress was shown before the expensive sample solves');
   assert.equal(qualitySamples,3);assert.equal(sent.at(-1).action,'quality-sweep');assert.equal($('network-q-label').textContent,'Port 1 Q');assert.match($('network-q-note').textContent,/7\.5[0-9]* GHz/);assert.equal($('network-q-plot').children.filter(n=>n.tag==='circle').length,3);
   const expectedQuality=qualityReference.samples.find(s=>s.frequency_ghz===10).quality_printed;assert.ok(Math.abs(Number($('network-q').textContent)-expectedQuality[0])<.00051);
