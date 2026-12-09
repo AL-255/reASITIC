@@ -19,20 +19,26 @@ extern "C" void abort();
 using namespace asitic;
 namespace {
 char* simulation_result=nullptr;
-struct Allocation { void* pointer;Allocation* next; };
+struct alignas(8) Allocation { Allocation* prev;Allocation* next;unsigned pad[2]; };
 struct Workspace {
     Allocation* allocations=nullptr;
-    ~Workspace() { while(allocations) { auto* p=allocations;allocations=p->next;free(p->pointer);free(p); } }
+    ~Workspace() { while(allocations) { auto* p=allocations;allocations=p->next;free(p); } }
     static void* get(unsigned bytes,void* user) {
         auto& work=*static_cast<Workspace*>(user);
-        auto* pointer=calloc(1,bytes+16);auto* node=static_cast<Allocation*>(calloc(1,sizeof(Allocation)));
-        if(!pointer || !node)abort();
-        node->pointer=pointer;node->next=work.allocations;work.allocations=node;return pointer;
+        auto* node=static_cast<Allocation*>(calloc(1,sizeof(Allocation)+bytes+16));
+        if(!node)abort();
+        node->prev=nullptr;node->next=work.allocations;
+        if(work.allocations)work.allocations->prev=node;
+        work.allocations=node;
+        return node+1;
     }
     static void put(void* pointer,void* user) {
-        auto& work=*static_cast<Workspace*>(user);auto** link=&work.allocations;
-        while(*link && (*link)->pointer!=pointer)link=&(*link)->next;
-        if(*link) { auto* node=*link;*link=node->next;free(node->pointer);free(node); }
+        if(!pointer)return;
+        auto& work=*static_cast<Workspace*>(user);
+        auto* node=static_cast<Allocation*>(pointer)-1;
+        if(node->prev)node->prev->next=node->next;else work.allocations=node->next;
+        if(node->next)node->next->prev=node->prev;
+        free(node);
     }
     SolverMemory memory() { return {{get,this},put}; }
 };
@@ -88,14 +94,18 @@ static const char* simulate_impl(int winding,double frequency,double length_cell
     // Via NX/NY remain physical cut counts and must never be changed here.
     int conductors=0;
     for(auto* s=const_cast<ConductorSegment*>(shape->filaments.first);s;s=const_cast<ConductorSegment*>(next(s)))if(s->metal<engine.metal_count) {
-        s->width_count=s->thickness_count=0;++conductors;
-        for(auto* b=reinterpret_cast<ConductorSegment*>(s->group_next_address);b;b=reinterpret_cast<ConductorSegment*>(b->group_next_address))b->width_count=b->thickness_count=0;
-        // Prevent the native integer count conversion from overflowing before
-        // the original context can publish its exact total.
-        if(Real(s->thickness)/thickness_cell+Real(.5)>filament_limit)
-            return "{\"error\":\"Thickness mesh exceeds the selected filament limit\"}";
-        if(Real(s->width)/width_cell+Real(.5)>2147483647.L)
-            return "{\"error\":\"Width mesh exceeds the native integer range\"}";
+        ++conductors;
+        for(auto* b=s;b;b=reinterpret_cast<ConductorSegment*>(b->group_next_address)) {
+            b->width_count=b->thickness_count=0;
+            // Prevent the native integer count conversion from overflowing before
+            // the original context can publish its exact total.
+            if(b->metal<engine.metal_count) {
+                if(Real(b->thickness)/thickness_cell+Real(.5)>filament_limit)
+                    return "{\"error\":\"Thickness mesh exceeds the selected filament limit\"}";
+                if(Real(b->width)/width_cell+Real(.5)>2147483647.L)
+                    return "{\"error\":\"Width mesh exceeds the native integer range\"}";
+            }
+        }
     }
     if(!conductors)return "{\"error\":\"LMAT requires at least one metal conductor\"}";
     InductanceContext context{};context.shape=&shape->filaments;
@@ -106,8 +116,9 @@ static const char* simulate_impl(int winding,double frequency,double length_cell
     if(context.filament_count>filament_limit)
         return "{\"error\":\"Cross-section mesh exceeds the selected filament limit; increase width/thickness cells or the limit\"}";
     if(!reasitic::valid_width_grading<Real>(context,width_cell,engine.max_width_cells))return "{\"error\":\"MAXNW edge grading produces a nonfinite width; use at least three width cells or a larger width cell size\"}";
+    const int shape_kind=*reinterpret_cast<const int*>(shape->filaments.prefix+0x50);
     ComplexMatrix matrix{};InductanceRunOptions options{{width_cell,engine.max_width_cells,engine.metals},thickness_cell,engine.metal_count,engine.vias,true};
-    const bool solved=eddy?solve_inductance(shape->filaments,matrix,frequency,options,reasitic::eddy_options(*eddy,engine),memory,engine.warnings):solve_inductance_without_eddy(shape->filaments,matrix,frequency,options,memory,engine.warnings);
+    const bool solved=eddy?solve_inductance(shape->filaments,matrix,frequency,options,reasitic::eddy_options(*eddy,engine,shape_kind),memory,engine.warnings):solve_inductance_without_eddy(shape->filaments,matrix,frequency,options,memory,engine.warnings);
     if(eddy && eddy->exceeded)return "{\"error\":\"Eddy evaluation budget exceeded; reduce the mesh size or increase the Green budget\"}";
     if(!solved)
         return "{\"error\":\"Original filament solver could not produce an impedance matrix\"}";

@@ -14,14 +14,14 @@ FREQUENCIES=['0.001','1','2.25','100']
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re')
-    args=parser.parse_args();binary=args.reference/'run/asitic.linux.2.2'
+    parser.add_argument('--library-path');args=parser.parse_args();binary=args.reference/'run/asitic.linux.2.2'
     assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     source=ROOT/'tests/fixtures/creator-coverage-cases.json';cases=json.loads(source.read_text())['cases']
     extras=ROOT/'tests/fixtures/conductor-metric-extra-cases.json';cases+=json.loads(extras.read_text())['cases']
     technologies={name:(ROOT/'web/technology'/(name+'.tek')).read_text() for name in ['CMOS','BiCMOS']}
     base=ROOT/'build/original-conductor-metrics';base.mkdir(parents=True,exist_ok=True)
     work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH='/tmp/asitic-native-deps/readline-original:'+str(args.reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu')
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs'))
     env.pop('LD_PRELOAD',None)
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(case):

@@ -1,4 +1,5 @@
 #include "eddy_runtime.hpp"
+#include "numerical_policy.hpp"
 #include "solver_limits.hpp"
 #include "runtime_math.hpp"
 #ifdef __EMSCRIPTEN__
@@ -50,9 +51,14 @@ bool configure_eddy(EddySession& s,const EngineView& engine,int mode,int count,i
     if(count)asitic::configure_green_layers(s.state,s.layer_count,engine.substrate,engine.substrate_count,indices,count,s.warnings);
     return true;
 }
-asitic::EddyRunOptions eddy_options(EddySession& s,const EngineView& engine) {
+asitic::EddyRunOptions eddy_options(EddySession& s,const EngineView& engine,int shape_kind) {
     const asitic::GreenIntegrationRuntime runtime{{runtime_sin,runtime_cos},{diagnostic,&s},print,observe,&s,integrand};
-    return {s.mode,s.layer_count,engine.metal_heights,{1e-6,&s.state,&s.workspace,runtime},nullptr,nullptr};
+    int mode=s.mode;
+    if(mode>0 && s.layer_count==0 && !(mode==1 && shape_kind==0)) {
+        engine.warnings.emit("Warning:  No valid eddy current layers defined.");
+        mode=0;
+    }
+    return {mode,s.layer_count,engine.metal_heights,{1e-6,&s.state,&s.workspace,runtime},nullptr,nullptr};
 }
 char* eddy_metadata(char* out,const EddySession& s) {
     out+=sprintf(out,"{\"mode\":%d,\"layer_count\":%d,\"indices\":[",s.mode,s.layer_count);
@@ -62,11 +68,12 @@ char* eddy_metadata(char* out,const EddySession& s) {
 }
 }
 extern "C" const char* probe_green(int count,int first,int second,double frequency,double separation,double height,double width,int budget) {
+    reasitic::ReferenceNumericsScope reference_arithmetic;
     static char result[2048];reasitic::clear_diagnostics();
     if(!__builtin_isfinite(frequency) || frequency<0 || !__builtin_isfinite(separation) || !__builtin_isfinite(height) || height<=0 || !__builtin_isfinite(width))return "{\"error\":\"Invalid Green probe dimensions or frequency\"}";
     auto* session=static_cast<reasitic::EddySession*>(calloc(1,sizeof(reasitic::EddySession)));if(!session)return "{\"error\":\"Unable to allocate Green workspace\"}";
     reasitic::EddyScope scope(session);const auto engine=reasitic::engine_view();
-    if(!reasitic::configure_eddy(*session,engine,1,count,first,second,budget))return "{\"error\":\"Invalid eddy layers or evaluation budget\"}";
+    if(count<1 || !reasitic::configure_eddy(*session,engine,1,count,first,second,budget))return "{\"error\":\"Invalid eddy layers or evaluation budget\"}";
     auto options=reasitic::eddy_options(*session,engine);const Real value=asitic::green_integral(frequency,separation,height,width,session->state,session->workspace,options.environment.runtime);
     if(session->exceeded)return "{\"error\":\"Green evaluation budget exceeded\"}";const double rounded=asitic::x87::binary64(value);
     if(!__builtin_isfinite(rounded))return "{\"error\":\"Original Green integration produced a nonfinite result\"}";

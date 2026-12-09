@@ -9,6 +9,14 @@ import {validateThreePortBacking,allocateThreePortBacking} from './three-port.mj
 import {parseTechnology,configureKernel,generateGeometry,createGeometry,editGeometry} from './technology.mjs';
 const kernel=await createKernel();
 if(typeof kernel._max_contact_count!=='function'||typeof kernel._potential_grid_fits!=='function'||typeof kernel._solver_limits!=='function'||typeof kernel._loaded_port_impedance!=='function'||typeof kernel._simulate_pi3!=='function')throw Error('Part of the workbench is out of date. Reload to update it.');
+if(typeof kernel._set_potential_memo==='function')kernel._set_potential_memo(1);
+const yieldTask=typeof MessageChannel==='function'?()=>new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=()=>{channel.port1.close();channel.port2.close();resolve();};channel.port2.postMessage(null);}):()=>new Promise(resolve=>setTimeout(resolve,0));
+function releaseOptimizationKernel(){
+  if(!optimizationKernel)return;
+  optimizationKernel._set_potential_memo?.(0);
+  optimizationKernel._reset_technology?.();
+  optimizationKernel=null;
+}
 let epoch=0,processTechnology=null,hasLayout=false,currentLayout=null,optimizationKernel=null,optimizationState=null;
 let savedTwoPorts={};
 function rememberTwoPort(source,result){savedTwoPorts[source]={matrix:result.matrix,frequency_hz:result.frequency_hz};}
@@ -156,6 +164,10 @@ self.onmessage=async({data})=>{
       settings.differential=data.mode==='differential';settings.fast=fast;settings.sample_budget=data.sample_budget??101;settings.native_iterations=data.native_iterations??10;
       if(!Number.isInteger(settings.sample_budget)||settings.sample_budget<1||settings.sample_budget>101||!Number.isInteger(settings.native_iterations)||settings.native_iterations<0||settings.native_iterations>1000)throw Error('Use 1–101 SELFRES analyses and a native iteration argument from 0 to 1000.');
       const history=[],source=kind===4?'CAP':'PI2';let plan=resonancePlan(kernel,settings,history);
+      if(plan.status!=='need_sample'){
+        postMessage({id:data.id,resonance:{...plan,source_model:source,done:true},warnings:kernel.UTF8ToString(kernel._last_warnings())});
+        return;
+      }
       while(plan.status==='need_sample'){
         if(task!==epoch)return;const hz=plan.next_frequency_hz;let result;
         try{
@@ -168,7 +180,7 @@ self.onmessage=async({data})=>{
         history.push({frequency_hz:hz,matrix:result.matrix});plan=resonancePlan(kernel,settings,history);
         const done=plan.status!=='need_sample',sample={...portSampleSummary(result),source_model:source};
         postMessage({id:data.id,resonance:{...plan,source_model:source,sample,done},warnings:kernel.UTF8ToString(kernel._last_warnings())});
-        if(done)return;await new Promise(resolve=>setTimeout(resolve,0));
+        if(done)return;await yieldTask();
       }
       return;
     }
@@ -198,7 +210,7 @@ self.onmessage=async({data})=>{
         const done=index===plan.frequencies_hz.length-1;
         const summary=portSampleSummary(result);
         postMessage({id:data.id,[field]:done?result:summary,port_sweep:{index,total:plan.frequencies_hz.length,done,target,...(direct?{command:'PI2'}:{})},warnings:[result.dispatch?.warning,kernel.UTF8ToString(kernel._last_warnings())].filter(Boolean).join('\n')});
-        if(!done)await new Promise(resolve=>setTimeout(resolve,0));
+        if(!done)await yieldTask();
       }
       return;
     }
@@ -222,7 +234,7 @@ self.onmessage=async({data})=>{
         // sample. Selecting another point computes that sample on demand.
         const {matrix,...summary}=simulation;
         postMessage({id:data.id,simulation:done?simulation:summary,sweep:{index,total:frequencies.length,done},warnings:kernel.UTF8ToString(kernel._last_warnings())});
-        if(!done)await new Promise(resolve=>setTimeout(resolve,0));
+        if(!done)await yieldTask();
       }
       return;
     }
@@ -230,7 +242,7 @@ self.onmessage=async({data})=>{
     const append=Boolean(data.options?.append);
     if(append && (!hasLayout || !data.creator || data.technology!==processTechnology?.source))throw Error('Add to layout requires an existing layout, an original creator command, and the same technology.');
     const technology=append?processTechnology:parseTechnology(data.technology);
-    if(!append){hasLayout=false;currentLayout=null,optimizationKernel=null,optimizationState=null;savedTwoPorts={};configureKernel(kernel,technology);processTechnology=technology;}
+    if(!append){hasLayout=false;currentLayout=null;optimizationState=null;if(processTechnology?.source!==technology.source)releaseOptimizationKernel();savedTwoPorts={};configureKernel(kernel,technology);processTechnology=technology;}
     const layout=data.creator?createGeometry(kernel,data.creator.id,data.creator.keywords,data.creator.answers,{...data.options,domain:technology.domain}):generateGeometry(kernel,data.kind,data.parameters,data.options);hasLayout=true;currentLayout=layout;savedTwoPorts={};postMessage({id:data.id,layout,technology});
   }catch(error){postMessage({id:data.id,error:error.message,action,append:Boolean(data.options?.append)});}
 };

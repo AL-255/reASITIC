@@ -23,7 +23,7 @@ def build(emxx,dist):
         'libm-alias-double.h':'#pragma once\n#define libm_alias_double(a,b)\n'
     }
     for name,text in compatibility.items():(out/name).write_text(text)
-    flags=['-x','c','-std=gnu11','-O2','-fno-fast-math','-ffp-contract=off','-fno-builtin','-I'+str(out),
+    flags=['-x','c','-std=gnu11','-O3','-flto','-fno-fast-math','-ffp-contract=off','-fno-builtin','-I'+str(out),
         '-D__sin=reasitic_glibc_sin','-D__cos=reasitic_glibc_cos','-D__branred=reasitic_glibc_branred','-D__sincostab=reasitic_glibc_sincostab']
     key=hashlib.sha256((subprocess.check_output([emxx,'--version'],text=True)+json.dumps(manifest,sort_keys=True)+repr(flags)+repr(compatibility)).encode()).hexdigest()[:16]
     objects=[]

@@ -14,7 +14,7 @@ def main():
     definitions.extend([dict(name='below-threshold',max_width_cells=3,width=2.9,width_cell=1,thickness_cell=1,orientation=0),dict(name='above-threshold',max_width_cells=3,width=3.1,width_cell=1,thickness_cell=1,orientation=0),dict(name='rotated-layers',max_width_cells=5,width=24,width_cell=1,thickness_cell=.25,orientation=37)])
     base=ROOT/'build/original-maxnw';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
     env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None)
-    env['LD_LIBRARY_PATH']=args.library_path or '/tmp/asitic-native-deps/readline-original:'+str(args.reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu'
+    env['LD_LIBRARY_PATH']=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs')
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(case):
         keywords=f"NAME=A:LEN=40:WID={case['width']}:METAL=M5:XORG=100:YORG=100:ORIENT={case['orientation']}"

@@ -39,11 +39,11 @@ char* output=nullptr;double total_capacitance=0,total_resistance=0;
 // independently of processor arithmetic or the native contact-selection rules.
 constexpr int max_contacts=reasitic::dense_solver_count_limit();
 bool contact_budget(int n){return reasitic::dense_solver_count_fits(n);}
-struct Allocation { void* pointer;Allocation* next; };
+struct alignas(8) Allocation { Allocation* prev;Allocation* next;unsigned pad[2]; };
 struct Workspace {
     Allocation* allocations=nullptr;int nx,ny;unsigned matrix_request=0,matrix_backing=0;
     Workspace(int x,int y):nx(x),ny(y) {}
-    ~Workspace() { while(allocations) { auto* p=allocations;allocations=p->next;free(p->pointer);free(p); } }
+    ~Workspace() { while(allocations) { auto* p=allocations;allocations=p->next;free(p); } }
     static void* get(unsigned n,void* user) {
         auto& w=*static_cast<Workspace*>(user);unsigned backing=n;
         // Historical nonsquare diagnostics need backing for inconsistent
@@ -55,13 +55,20 @@ struct Workspace {
             if(n==static_cast<unsigned>(w.nx)*32u)backing=largest*32u;
         }
         if(n==w.matrix_request && backing<w.matrix_backing)backing=w.matrix_backing;
-        auto* p=calloc(1,backing+16);auto* node=static_cast<Allocation*>(calloc(1,sizeof(Allocation)));
-        if(!p || !node)abort();node->pointer=p;node->next=w.allocations;w.allocations=node;return p;
+        auto* node=static_cast<Allocation*>(calloc(1,sizeof(Allocation)+backing+16));
+        if(!node)abort();
+        node->prev=nullptr;node->next=w.allocations;
+        if(w.allocations)w.allocations->prev=node;
+        w.allocations=node;
+        return node+1;
     }
     static void put(void* p,void* user) {
-        auto& w=*static_cast<Workspace*>(user);auto** link=&w.allocations;
-        while(*link && (*link)->pointer!=p)link=&(*link)->next;
-        if(*link) { auto* node=*link;*link=node->next;free(node->pointer);free(node); }
+        if(!p)return;
+        auto& w=*static_cast<Workspace*>(user);
+        auto* node=static_cast<Allocation*>(p)-1;
+        if(node->prev)node->prev->next=node->next;else w.allocations=node->next;
+        if(node->next)node->next->prev=node->prev;
+        free(node);
     }
     SolverMemory memory(){return {{get,this},put};}
 };
@@ -71,10 +78,11 @@ Real segment_length(const ConductorSegment& s) {
     return x87::sqrt((x*x+y*y)+z*z);
 }
 bool same_name(const GeometryShape& a,const GeometryShape& b) { const char* p=reinterpret_cast<const char*>(&a);const char* q=reinterpret_cast<const char*>(&b);while(*p && *p==*q){++p;++q;}return *p==*q; }
-GeometryShape* clone_for_ground(const GeometryShape& source,SolverMemory memory,bool reset=true) {
+GeometryShape* clone_for_ground(const GeometryShape& source,SolverMemory memory,bool reset=true,bool strip_vias=false,int metal_count=0) {
     auto* shape=static_cast<GeometryShape*>(memory.arrays.get(sizeof(GeometryShape)));*shape=source;shape->next=nullptr;
     shape->filaments.first=nullptr;ConductorSegment* tail=nullptr;
     for(auto* s=source.filaments.first;s;s=next(s)) {
+        if(strip_vias && s->metal>=metal_count)continue;
         auto* copy=static_cast<ConductorSegment*>(memory.arrays.get(sizeof(ConductorSegment)));*copy=*s;if(tail)tail->next_address=reinterpret_cast<unsigned>(copy);else shape->filaments.first=copy;
         if(reset)copy->width_count=copy->thickness_count=-1;copy->group_next_address=0;
         auto* parent=copy;
@@ -237,7 +245,13 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
     // CAP/PI2 use parser type 8 and reset the reference's main mesh words.
     // PI3's required type-0 reference retains them. Isolate either acquisition
     // in a private clone so repeated solves preserve the source geometry.
-    if(ground>=0) { const bool identical=source==reference,second_identical=secondary==reference,third_identical=third==reference;reference=clone_for_ground(*reference,memory,!(network&&network->pi3));if(identical)source=reference;if(second_identical)secondary=reference;if(third_identical)third=reference; }
+    if(ground>=0) {
+        const bool identical=source==reference,second_identical=secondary==reference,third_identical=third==reference;
+        const bool pad_identical=padbed && (pad1==reference || pad2==reference);
+        const bool separate_ground=!identical && !second_identical && !third_identical && !pad_identical && !same_name(*source,*reference) && !reasitic::reference_numerics();
+        reference=clone_for_ground(*reference,memory,!(network&&network->pi3),separate_ground,engine.metal_count);
+        if(identical)source=reference;if(second_identical)secondary=reference;if(third_identical)third=reference;
+    }
     if(padbed){
         GeometryShape* pads[]={pad1,pad2};
         for(auto* pad:pads){auto* copy=clone_for_ground(*pad,memory);if(source==pad)source=copy;if(reference==pad)reference=copy;if(pad1==pad)pad1=copy;if(pad2==pad)pad2=copy;}
@@ -265,9 +279,10 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
             ThreePortAnalysisState preview{};ThreePortAnalysisOptions preparation{};preparation.discretization={network->length,length_cell};preparation.technology=composition_technology;preparation.commands=commands;
             source=prepare_three_port_geometry(*source,*secondary,*third,*reference,preview,preparation,boundary,second_boundary,node_count);
             if(same_name(*original_source,*original_reference))reference=source;
-            if(boundary<1 || second_boundary<1 || static_cast<unsigned>(boundary+second_boundary)>=node_count || node_count>static_cast<unsigned>(contact_limit))return "{\"error\":\"Three-port winding boundaries or reference-inclusive node budget are invalid\"}";
+            const int three_expected=count_geometry_metals(*source,engine.metal_count);
+            if(boundary<1 || second_boundary<1 || boundary+second_boundary>=three_expected || static_cast<unsigned>(boundary+second_boundary)>=node_count || node_count>static_cast<unsigned>(contact_limit))return "{\"error\":\"Three-port winding boundaries or reference-inclusive node budget are invalid\"}";
             if(network->history_cells && static_cast<unsigned>(network->history_cells)!=node_count*node_count)return "{\"error\":\"Captured three-port backing size does not match reference-inclusive node count\"}";
-            work.matrix_request=count_geometry_metals(*source,engine.metal_count);work.matrix_request=work.matrix_request*work.matrix_request*16u;work.matrix_backing=node_count*node_count*16u;
+            work.matrix_request=static_cast<unsigned>(three_expected)*static_cast<unsigned>(three_expected)*16u;work.matrix_backing=node_count*node_count*16u;
         }else if(transformer) {
             if(!secondary->filaments.first || !reasitic::bounded_solver_clone(*secondary,network->length,length_cell,network->filament_limit))return "{\"error\":\"Secondary longitudinal mesh exceeds the selected filament budget\"}";
             LaterAnalysisState preview{};LaterAnalysisOptions preparation{};preparation.discretization={network->length,length_cell};preparation.technology=composition_technology;preparation.commands=commands;
@@ -289,7 +304,7 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
     if(!admissible(*source,contacts,contact_limit,count,groups,memory,engine.warnings) ||
        (!same_name(*source,*reference) && !admissible(*reference,contacts,contact_limit,count,groups,memory,engine.warnings)))
         return "{\"error\":\"Contact mesh is outside the chip, degenerate, or exceeds the selected contact budget\"}";
-    int ground_segments=0;if(!same_name(*source,*reference))for(auto* s=reference->filaments.first;s;s=next(s))++ground_segments;
+    int ground_segments=0;if(!same_name(*source,*reference))for(auto* s=reference->filaments.first;s;s=next(s))if(reasitic::reference_numerics() || s->metal<engine.metal_count)++ground_segments;
     if(groups<=ground_segments)return "{\"error\":\"Native terminal folding has no device groups after subtracting the ground records\"}";
     PotentialCapacitanceState state{};state.coefficients=static_cast<ComplexValue*>(memory.arrays.get(engine.substrate_count*16u));
     auto* depths=static_cast<double*>(memory.arrays.get((engine.substrate_count+1)*8u));for(int i=0;i<engine.substrate_count;++i)depths[i]=engine.substrate[i].height;depths[engine.substrate_count]=0;
@@ -302,7 +317,7 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
     if(padbed){
         if(!admissible(*pads_preview,contacts,contact_limit,pad_contacts,pad_groups,memory,engine.warnings) ||
            (!same_name(*pads_preview,*reference) && !admissible(*reference,contacts,contact_limit,pad_contacts,pad_groups,memory,engine.warnings)))return "{\"error\":\"Pads-only contact mesh exceeds its budget or is degenerate\"}";
-        int reference_groups=0;if(!same_name(*pads_preview,*reference))for(auto* s=reference->filaments.first;s;s=next(s))++reference_groups;
+        int reference_groups=0;if(!same_name(*pads_preview,*reference))for(auto* s=reference->filaments.first;s;s=next(s))if(reasitic::reference_numerics() || s->metal<engine.metal_count)++reference_groups;
         if(pad_groups-reference_groups<2)return "{\"error\":\"Original PI4 pad subtraction requires at least two folded pad groups\"}";
         if(!prepare_potential_contacts(pads_preview->filaments,reference->filaments,state.groups,contacts,memory,{},engine.warnings))return "{\"error\":\"Original pads-only contact builder rejected the geometry\"}";
         for(auto* g=state.groups;g;g=g->next)for(auto* c=g->first;c;c=reinterpret_cast<PotentialContact*>(c->next_address))if(c->x0<0 || c->x1>nx || c->y0<0 || c->y1>ny || c->x0>=c->x1 || c->y0>=c->y1)return "{\"error\":\"A pads-only contact collapses on the FFT grid or crosses its boundary\"}";
@@ -317,10 +332,15 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
         if(groups-ground_segments!=expected_groups)return "{\"error\":\"Native network capacitance and inductance dimensions do not agree\"}";
         CombinedNetworkState combined{};combined.capacitance=state;LaterAnalysisState coupled{};coupled.capacitance=state;
         NetworkSnapshots intermediate{memory};
+        const int eddy_shape_kind=*reinterpret_cast<const int*>(source->filaments.prefix+0x50);
         const InductanceRunOptions inductance{{network->width,engine.max_width_cells,engine.metals},network->thickness,engine.metal_count,engine.vias,false};
-        const CombinedNetworkOptions network_options{{network->length,length_cell},options,inductance,reasitic::eddy_options(*network->eddy,engine),
+        const CombinedNetworkOptions network_options{{network->length,length_cell},options,inductance,reasitic::eddy_options(*network->eddy,engine,eddy_shape_kind),
             {true,sprintf,engine.warnings,NetworkSnapshots::record_nodes,&intermediate},engine.warnings,false,false,NetworkSnapshots::record,&intermediate,{}};
         const GeometryRuntime geometry{memory,engine.warnings,network_terminate,nullptr};
+#ifdef __EMSCRIPTEN__
+        reasitic::PiShunts shunts{};bool shunts_captured=false;
+        const bool stable_shunts=!transformer&&!reasitic::reference_numerics();
+#endif
         bool ok;
         if(padbed){
             combined.shapes=engine.shapes;const PadDeembeddingOptions pad_options{composition_technology,commands,network_options,false,{}};
@@ -328,7 +348,14 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
         }else if(network->extended) {
             ExtendedTwoPortState extended{};extended.network.capacitance=state;
             const ExtendedTwoPortOptions extended_options{network_options,{frequency,true,sprintf,nullptr,engine.warnings,NetworkSnapshots::record,&intermediate,nullptr},geometry,nullptr,sprintf,nullptr,nullptr};
-            ok=solve_extended_twoport_network(*original_source,*reference,frequency,extended,extended_options);combined=extended.network;
+#ifdef __EMSCRIPTEN__
+            if(stable_shunts){
+                reasitic::FusedShuntsScope fused(&shunts,&shunts_captured);
+                ok=solve_extended_twoport_network(*original_source,*reference,frequency,extended,extended_options);
+            }else
+#endif
+            ok=solve_extended_twoport_network(*original_source,*reference,frequency,extended,extended_options);
+            combined=extended.network;
         }else if(three) {
             if(ground>=0)reset_geometry_mesh_counts(*const_cast<GeometryShape*>(original_reference));
             ThreePortAnalysisState state3{};state3.capacitance=state;
@@ -357,19 +384,28 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
             if(network->history_cells)out+=sprintf(out,",\"backing\":{\"captured\":true,\"cells\":%d,\"prefix_matches\":true}",network->history_cells);
             out+=sprintf(out,",\"records\":");out=three_records_json(out,state3.impedance,frequency,memory,engine.warnings,false);out+=sprintf(out,",\"polar_records\":");out=three_records_json(out,state3.impedance,frequency,memory,engine.warnings,true);
             out+=sprintf(out,",\"headers\":");out=three_headers_json(out,false);out+=sprintf(out,",\"polar_headers\":");out=three_headers_json(out,true);
-            sprintf(out,",\"green_table_hash\":\"%016llx\"}",table_hash(state3.capacitance.cache,nx,ny,pairs));return output;
+            sprintf(out,",\"green_table_hash\":\"%016llx\"}",memo.has_cached_hash()?memo.cached_hash():table_hash(state3.capacitance.cache,nx,ny,pairs));return output;
         }else if(transformer) {
             if(boundary<1 || boundary>=expected_groups)return "{\"error\":\"Transformer ports require metal conductor groups in both windings\"}";
             auto transformer_inductance=inductance;transformer_inductance.snapshot=NetworkSnapshots::record;transformer_inductance.snapshot_user=&intermediate;
             const LaterAnalysisOptions coupled_options{{network->length,length_cell},composition_technology,options,transformer_inductance,network_options.eddy,network_options.nodes,commands,engine.warnings,false,nullptr,nullptr};
             ok=solve_transformer_network(*original_source,*original_secondary,*original_reference,frequency,network->termination,coupled,coupled_options);
-        }else ok=solve_combined_network(*original_source,*reference,frequency,combined,network_options,geometry);
+        }else {
+#ifdef __EMSCRIPTEN__
+            if(stable_shunts){
+                reasitic::FusedShuntsScope fused(&shunts,&shunts_captured);
+                ok=solve_combined_network(*original_source,*reference,frequency,combined,network_options,geometry);
+            }else
+#endif
+            ok=solve_combined_network(*original_source,*reference,frequency,combined,network_options,geometry);
+        }
         if(network->eddy->exceeded)return "{\"error\":\"Network eddy evaluation budget exceeded\"}";
         if(padbed && (intermediate.pads.rows<2 || !finite_matrix(intermediate.pads) || !finite_matrix(intermediate.with_pads) || !finite_matrix(intermediate.capacitance) || !finite_matrix(intermediate.inductance)))return "{\"error\":\"Original pad deembedding did not produce finite stage matrices\"}";
 #ifdef __EMSCRIPTEN__
         if(ok&&padbed&&!reasitic::reference_numerics()){
             double ports[8];
-            if(!reasitic::folded_port_network(reinterpret_cast<const double*>(intermediate.capacitance.data),reinterpret_cast<const double*>(intermediate.inductance.data),intermediate.capacitance.rows,intermediate.capacitance.stride,intermediate.inductance.stride,reinterpret_cast<const double*>(intermediate.pads.data),intermediate.pads.stride,ports,nullptr))return "{\"error\":\"Guarded pad deembedding did not produce finite stage matrices\"}";
+            if(!reasitic::folded_port_network(reinterpret_cast<const double*>(intermediate.capacitance.data),reinterpret_cast<const double*>(intermediate.inductance.data),intermediate.capacitance.rows,intermediate.capacitance.stride,intermediate.inductance.stride,reinterpret_cast<const double*>(intermediate.pads.data),intermediate.pads.stride,ports,nullptr,nullptr,&shunts))return "{\"error\":\"Guarded pad deembedding did not produce finite stage matrices\"}";
+            shunts_captured=true;
             combined.ports={{ports[0],ports[1]},{ports[4],ports[5]},{ports[2],ports[3]},{ports[6],ports[7]}};
         }
 #endif
@@ -378,10 +414,12 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
         if(!ok || !finite_matrix(intermediate.capacitance) || !finite_matrix(intermediate.inductance))return "{\"error\":\"Original combined solver did not produce finite matrices\"}";
         for(const auto z:ports)if(!__builtin_isfinite(z.real) || !__builtin_isfinite(z.imag))return "{\"error\":\"Original node equations produced nonfinite admittance\"}";
 #ifdef __EMSCRIPTEN__
-        reasitic::PiShunts shunts{};double branch_impedances[6];const bool stable_shunts=!transformer&&!reasitic::reference_numerics();
+        double branch_impedances[6];
         if(stable_shunts){
-            const bool calculated=network->extended?reasitic::extended_common_mode_shunts(reinterpret_cast<const double*>(intermediate.capacitance.data),reinterpret_cast<const double*>(intermediate.inductance.data),intermediate.capacitance.rows,intermediate.capacitance.stride,intermediate.inductance.stride,shunts):reasitic::common_mode_shunts(reinterpret_cast<const double*>(intermediate.capacitance.data),reinterpret_cast<const double*>(intermediate.inductance.data),intermediate.capacitance.rows,intermediate.capacitance.stride,intermediate.inductance.stride,padbed?reinterpret_cast<const double*>(intermediate.pads.data):nullptr,intermediate.pads.stride,shunts);
-            if(!calculated)return "{\"error\":\"Common-mode shunt solve failed\"}";
+            if(!shunts_captured){
+                const bool calculated=network->extended?reasitic::extended_common_mode_shunts(reinterpret_cast<const double*>(intermediate.capacitance.data),reinterpret_cast<const double*>(intermediate.inductance.data),intermediate.capacitance.rows,intermediate.capacitance.stride,intermediate.inductance.stride,shunts):reasitic::common_mode_shunts(reinterpret_cast<const double*>(intermediate.capacitance.data),reinterpret_cast<const double*>(intermediate.inductance.data),intermediate.capacitance.rows,intermediate.capacitance.stride,intermediate.inductance.stride,padbed?reinterpret_cast<const double*>(intermediate.pads.data):nullptr,intermediate.pads.stride,shunts);
+                if(!calculated)return "{\"error\":\"Common-mode shunt solve failed\"}";
+            }
             combined.pi=extract_pi_equivalent_with_shunts(y,frequency,{shunts.first_real,shunts.first_imag},{shunts.second_real,shunts.second_imag});
             const double series[]={-y.y21.real,-y.y21.imag};
             if(!reasitic::pi_branch_impedances(series,shunts,branch_impedances,combined.pi.quality_differential))return "{\"error\":\"Pi branch impedance evaluation failed\"}";
@@ -427,7 +465,7 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
         if(transformer){const auto& m=coupled.model;bank[0]=m.first_inductance;bank[1]=m.second_inductance;bank[2]=m.coupling;bank[3]=m.ground_resistance;bank[4]=m.first_resistance;bank[5]=m.second_resistance;bank[8]=m.mutual;}
         else __builtin_memcpy(bank,&combined.pi.inductance,sizeof(bank));
         out+=sprintf(out,",\"two_port\":");out=reasitic::two_port_json(out,y,bank,transformer,frequency);
-        sprintf(out,",\"green_table_hash\":\"%016llx\"}",table_hash(transformer?coupled.capacitance.cache:combined.capacitance.cache,nx,ny,pairs));return output;
+        sprintf(out,",\"green_table_hash\":\"%016llx\"}",memo.has_cached_hash()?memo.cached_hash():table_hash(transformer?coupled.capacitance.cache:combined.capacitance.cache,nx,ny,pairs));return output;
     }
     ComplexMatrix matrix{};total_capacitance=total_resistance=__builtin_nan("");
     const bool ok=unfolded?solve_unfolded_capacitance(source->filaments,reference->filaments,matrix,frequency,state,options,memory):solve_capacitance(source->filaments,reference->filaments,matrix,frequency,state,options,memory);
@@ -437,7 +475,7 @@ static const char* simulate_capacitance_impl(int winding,int ground,double frequ
     out+=sprintf(out,"{\"name\":");out=reasitic::json_string(out,reinterpret_cast<const char*>(source));out+=sprintf(out,",\"ground\":");out=reasitic::json_string(out,reinterpret_cast<const char*>(reference));
     out+=sprintf(out,",\"frequency_hz\":%.17g,\"contacts\":%d,\"groups\":%d,\"unfolded\":%s,\"mesh\":{\"length\":%.17g,\"width\":%.17g,\"chip_x\":%.17g,\"chip_y\":%.17g,\"fft_x\":%d,\"fft_y\":%d},\"capacitance_f\":",frequency,snapshots.contacts,groups,unfolded?"true":"false",length_cell,width_cell,chip_x,chip_y,nx,ny);
     out+=__builtin_isfinite(total_capacitance)?sprintf(out,"%.17g",total_capacitance):sprintf(out,"null");out+=sprintf(out,",\"resistance\":");out+=__builtin_isfinite(total_resistance)?sprintf(out,"%.17g",total_resistance):sprintf(out,"null");
-    out+=sprintf(out,",\"green_table_hash\":\"%016llx\",\"matrix\":",table_hash(state.cache,nx,ny,pairs));out=matrix_json(out,matrix);out+=sprintf(out,",\"potential_matrix\":");out=matrix_json(out,snapshots.potential);sprintf(out,"}");return output;
+    out+=sprintf(out,",\"green_table_hash\":\"%016llx\",\"matrix\":",memo.has_cached_hash()?memo.cached_hash():table_hash(state.cache,nx,ny,pairs));out=matrix_json(out,matrix);out+=sprintf(out,",\"potential_matrix\":");out=matrix_json(out,snapshots.potential);sprintf(out,"}");return output;
 }
 
 extern "C" int max_contact_count(){return max_contacts;}
@@ -517,9 +555,15 @@ extern "C" const char* probe_three_port(int first_winding,int second_winding,int
 
 extern "C" void set_potential_memo(int enabled){
     potential_memo_enabled=enabled!=0;
-    if(!potential_memo_enabled){for(auto& entry:potential_memos){free(entry.data);entry={};}potential_memo_hits=potential_memo_misses=potential_memo_writes=0;}
+    if(!potential_memo_enabled){
+        for(auto& pool:potential_pools){
+            for(unsigned i=0;i<max_memo_slots;++i)if(pool.entries[i].valid){free(pool.entries[i].data);pool.entries[i]={};}
+            pool.total_bytes=0;
+        }
+        potential_memo_hits=potential_memo_misses=potential_memo_writes=0;potential_memo_tick=0;
+    }
 }
 extern "C" const char* potential_memo_stats(){
-    static char data[256];unsigned bytes=0;for(const auto& entry:potential_memos)bytes+=entry.size;
+    static char data[256];const unsigned bytes=potential_pools[0].total_bytes+potential_pools[1].total_bytes;
     sprintf(data,"{\"enabled\":%s,\"hits\":%u,\"misses\":%u,\"writes\":%u,\"bytes\":%u}",potential_memo_enabled?"true":"false",potential_memo_hits,potential_memo_misses,potential_memo_writes,bytes);return data;
 }

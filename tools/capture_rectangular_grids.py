@@ -5,10 +5,10 @@ from capture_lmat import ROOT,ORIGINAL_SHA256
 from capture_capacitance import matrix
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');p.add_argument('--library-path');a=p.parse_args()
     binary=a.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     technology=ROOT/'web/technology/CMOS.tek';text=technology.read_text();work=Path(tempfile.mkdtemp(prefix='rectangular-',dir=ROOT/'build'))
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH='/tmp/asitic-native-deps/readline-original:'+str(a.reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu');env.pop('LD_PRELOAD',None)
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=a.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(a.reference/'run/libs'));env.pop('LD_PRELOAD',None)
     def limits():
         resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(16*1024*1024,16*1024*1024))
     cases=[];payloads=[]

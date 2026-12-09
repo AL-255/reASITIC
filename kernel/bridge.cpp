@@ -41,7 +41,7 @@ double substrate[32]{};SubstrateLayer dielectric[32]{};int substrate_count=0;
 double origin_x=0,origin_y=0,parsed_ring_gap=0;int winding_phase=1;bool has_parsed_gap=false;
 char result[4*1024*1024],message[1024],warnings[4096];unsigned warning_length=0;
 jmp_buf creator_jump;bool creator_active=false;bool editing_active=false,edit_rejected=false;
-struct alignas(16) Allocation { Allocation* previous;Allocation* next;bool tracked; };
+struct alignas(8) Allocation { Allocation* previous;Allocation* next;unsigned bytes;bool tracked; };
 Allocation* pending=nullptr;unsigned pending_bytes=0,pending_count=0;
 constexpr unsigned creation_memory_budget=32u*1024u*1024u;
 // Prompts and keyword records can feed original signed 32-bit count fields.
@@ -57,12 +57,17 @@ void* allocate(unsigned n,void*) {
     if(creator_active && (n>creation_memory_budget || pending_bytes>creation_memory_budget-n || pending_count>=65536))fail_creator("Geometry exceeds the creation memory budget");
     auto* a=static_cast<Allocation*>(calloc(1,sizeof(Allocation)+n));
     if(!a) { if(creator_active)fail_creator("Unable to allocate geometry");abort(); }
-    if(creator_active) { a->tracked=true;a->next=pending;if(pending)pending->previous=a;pending=a;pending_bytes+=n;++pending_count; }
+    if(creator_active) { a->bytes=n;a->tracked=true;a->next=pending;if(pending)pending->previous=a;pending=a;pending_bytes+=n;++pending_count; }
     return a+1;
 }
 void release(void* p,void*) {
     if(!p)return;auto* a=static_cast<Allocation*>(p)-1;
-    if(a->tracked) { if(a->previous)a->previous->next=a->next;else pending=a->next;if(a->next)a->next->previous=a->previous; }
+    if(a->tracked) {
+        if(a->previous)a->previous->next=a->next;else pending=a->next;
+        if(a->next)a->next->previous=a->previous;
+        if(pending_bytes>=a->bytes)pending_bytes-=a->bytes;else pending_bytes=0;
+        if(pending_count>0)--pending_count;
+    }
     free(a);
 }
 void warn(const char* s,void*) { if(editing_active && __builtin_strncmp(s,"Error",5)==0)edit_rejected=true; if(warning_length>=sizeof(warnings)-2)return;while(*s && warning_length<sizeof(warnings)-2)warnings[warning_length++]=*s++;warnings[warning_length++]='\n';warnings[warning_length]=0; }
@@ -190,9 +195,13 @@ const char* port_analysis_plan(int index,int extended){
 }
 int set_max_width_cells(int value) { if(value<=0)return 0;max_width_cells=value;return 1; }
 void reset_technology() {
-    clear();const double rules[2]={0,0};
-    for(auto& metal:metals)__builtin_memcpy(reinterpret_cast<unsigned char*>(&metal)+0xc0,rules,sizeof(rules));
-    max_width_cells=500;metal_count=via_count=substrate_count=0;origin_x=origin_y=0;winding_phase=1;
+    clear();
+    __builtin_memset(metals,0,sizeof(metals));
+    __builtin_memset(vias,0,sizeof(vias));
+    __builtin_memset(heights,0,sizeof(heights));
+    __builtin_memset(substrate,0,sizeof(substrate));
+    __builtin_memset(dielectric,0,sizeof(dielectric));
+    max_width_cells=500;metal_count=via_count=substrate_count=0;origin_x=origin_y=0;winding_phase=1;parsed_ring_gap=0;has_parsed_gap=false;
 }
 void set_geometry_options(double x,double y,int phase) { origin_x=x;origin_y=y;winding_phase=phase?phase:1;has_parsed_gap=false; }
 void set_ring_gap_radians(double gap) { parsed_ring_gap=gap;has_parsed_gap=true; }
@@ -201,10 +210,15 @@ void set_substrate_material(int i,double eps,double rho) {
     if(i<0 || i>=32)return;__builtin_memcpy(dielectric[i].prefix,&i,4);__builtin_memcpy(dielectric[i].prefix+4,&eps,8);
     dielectric[i].resistivity=x87::binary64(Real(rho)*10000.L);
 }
-void finalize_technology() { for(int i=substrate_count-2;i>=0;--i)substrate[i]=x87::binary64(Real(substrate[i])+substrate[i+1]);for(int i=0;i<substrate_count;++i)dielectric[i].height=substrate[i]; }
+void finalize_technology() {
+    for(int i=0;i<substrate_count;++i)substrate[i]=dielectric[i].thickness;
+    for(int i=substrate_count-2;i>=0;--i)substrate[i]=x87::binary64(Real(substrate[i])+substrate[i+1]);
+    for(int i=0;i<substrate_count;++i)dielectric[i].height=substrate[i];
+}
 void set_metal(int i,double height,double thickness,double resistance,int layer) {
     if(i<0 || i>=32)return;if(layer<0 || layer>=substrate_count)return;
     const double z=x87::binary64(Real(substrate[layer])-height);
+    __builtin_memset(metals[i].prefix,0,80);
     __builtin_memcpy(metals[i].prefix+0xa0,&layer,4);__builtin_memcpy(metals[i].prefix+0xa4,&i,4);__builtin_memcpy(metals[i].prefix+0xa8,&z,8);
     heights[i]=x87::binary64(Real(substrate[layer])-z);metals[i].thickness=thickness;metals[i].resistance=x87::binary64(Real(resistance)*Real(0.001));
     sprintf(reinterpret_cast<char*>(&metals[i]),"M%d",i+1);if(i>=metal_count)metal_count=i+1;
@@ -228,14 +242,14 @@ void set_via(int i,int bottom,int top,double width,double spacing,double over1,d
 void set_layer_name(int via,int i,const char* name) {
     if(i<0 || i>=(via?via_count:metal_count) || !name)return;
     auto* out=via?reinterpret_cast<char*>(&vias[i]):reinterpret_cast<char*>(&metals[i]);
-    unsigned n=0;while(n<79 && name[n]) { out[n]=name[n];++n; }out[n]=0;
+    unsigned n=0;while(n<79 && name[n]) { out[n]=name[n];++n; }while(n<80)out[n++]=0;
 }
 const char* create_geometry(int id,const char* keywords,const char* input,double chip_x,double chip_y,int cells_x,int cells_y,double grid,int snap,int append) {
     if(id!=0 && id!=1 && id!=2 && id!=3 && id!=4 && id!=5 && id!=10 && id!=14 && id!=16 && id!=17 && id!=18 && id!=22)return "{\"error\":\"Unknown original creator\"}";
     if(!metal_count || (id==14 && !via_count))return "{\"error\":\"Technology lacks required layers\"}";
     if(!__builtin_isfinite(chip_x) || !__builtin_isfinite(chip_y) || chip_x<=0 || chip_y<=0 || cells_x<=0 || cells_y<=0 || !__builtin_isfinite(grid) || grid<=0)return "{\"error\":\"Invalid chip or grid settings\"}";
     if(keywords && *keywords && !safe_keywords(keywords))return "{\"error\":\"Invalid or oversized creator arguments\"}";
-    if(!append)clear();else { reasitic::release_simulation_result();reasitic::clear_diagnostics(); }
+    if(!append)clear();else { reasitic::release_simulation_result();reasitic::release_capacitance_result();reasitic::clear_diagnostics(); }
     original_head=head;creator_state={};creator_arguments={};answers=input;
     auto& state=creator_state;state.head=head;state.selected=selected;state.geometry=geometry;
     state.technology={metals,vias,heights,metal_count};
@@ -299,7 +313,7 @@ const char* generate(int kind,const double* p) {
     if(kind==5 && !turn_records_fit(1,static_cast<int>(p[6])))return "{\"error\":\"Ring exceeds the creation record budget\"}";
     if(kind==9 && !via_count)return "{\"error\":\"Technology has no via layers\"}";
     if(p[0]<=2*p[2] || p[1]<=2*p[2] || p[5]<=p[2] || p[10]<=0)return "{\"error\":\"Dimensions are too small\"}";
-    if(kind==5 && p[3]>=360)return "{\"error\":\"Ring gap must be below 360 degrees\"}";
+    if(kind==5 && (p[3]>=360 || (has_parsed_gap && !__builtin_isfinite(parsed_ring_gap))))return "{\"error\":\"Ring gap must be finite and below 360 degrees\"}";
     if((kind==0 || kind==6 || kind==8) && p[4]*4!=static_cast<int>(p[4]*4))return "{\"error\":\"Square turns must be multiples of one quarter\"}";
     if((kind==3 || kind==4) && p[4]<0.5)return "{\"error\":\"Symmetric windings need at least half a turn\"}";
     if(kind==8 && (exit<0 || metal<=exit))return "{\"error\":\"Multi-metal square needs a lower exit metal\"}";

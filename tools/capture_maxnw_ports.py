@@ -13,7 +13,7 @@ def main():
         definitions.append(dict(family=family,max_width_cells=maximum,case=item['case']))
     definitions.append(dict(family='three-port',max_width_cells=10,case=json.loads((ROOT/'tests/fixtures/three-port-cases.json').read_text())['cases'][0]))
     base=ROOT/'build/original-maxnw-ports';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None);env['LD_LIBRARY_PATH']=args.library_path or '/tmp/asitic-native-deps/readline-original:'+str(args.reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu'
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None);env['LD_LIBRARY_PATH']=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs')
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(item):
         family=item['family'];case=item['case'];maximum=item['max_width_cells'];tech=technology.read_text()

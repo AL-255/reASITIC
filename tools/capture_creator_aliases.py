@@ -30,7 +30,7 @@ def main():
             for alias in filter(None,aliases):definitions.append((int(match[1]),alias,case))
     base=ROOT/'build/original-creators';base.mkdir(parents=True,exist_ok=True)
     work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
-    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None);env['LD_LIBRARY_PATH']=args.library_path or '/tmp/asitic-native-deps/readline-original:'+str(args.reference/'run/libs')+':/tmp/asitic-native-deps/root/usr/lib/i386-linux-gnu'
+    env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null');env.pop('LD_PRELOAD',None);env['LD_LIBRARY_PATH']=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs')
     def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     def capture(definition):
         identifier,alias,case=definition;family=case['family'];accepted=alias==alias.upper()

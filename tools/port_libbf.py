@@ -6,7 +6,7 @@ def build(compiler,dist):
     vendor=ROOT/'vendor/libbf';manifest=json.loads((vendor/'provenance.json').read_text())
     for name,digest in manifest['files'].items():
         if hashlib.sha256((vendor/name).read_bytes()).hexdigest()!=digest:raise RuntimeError('Pinned LibBF source changed: '+name)
-    flags=['-x','c','-std=c11','-O2','-fno-fast-math','-ffp-contract=off','-U__AVX2__','-I'+str(vendor)]
+    flags=['-x','c','-std=c11','-O3','-flto','-fno-fast-math','-ffp-contract=off','-U__AVX2__','-I'+str(vendor)]
     key=hashlib.sha256((subprocess.check_output([compiler,'--version'],text=True)+json.dumps(manifest,sort_keys=True)+repr(flags)).encode()).hexdigest()[:16]
     out=ROOT/'build/libbf'/key;out.mkdir(parents=True,exist_ok=True);objects=[]
     for name in ['libbf.c','cutils.c']:

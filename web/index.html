@@ -1,79 +1,807 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10191c"><title>reASITIC · Coil workbench</title><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="wordmark" href="./">re<span>ASITIC</span><sup>LAB</sup></a><span class="tagline">Inductors & transformers, in your browser</span><a id="reload-app" href="./" hidden>Reload workbench ↻</a><a href="https://github.com/AL-255/reASITIC">Source ↗</a></header>
-<main><section class="intro"><div><span class="eyebrow">LAYOUT WORKBENCH</span><h1>Shape the field.</h1><p>Build integrated coils with ASITIC’s recovered construction algorithms.<br>Inspect the ribbon geometry and export a fabrication layout.</p></div><span class="engine" id="engine">Loading C++ kernel…</span></section>
-<div class="workspace"><form id="controls"><div class="panel-head"><span>01 / Geometry</span><span>µm</span></div><label>Winding type<select id="kind"><option value="0">Square spiral</option><option value="1">Polygon spiral</option><option value="3">Symmetric square</option><option value="4">Symmetric polygon</option><option value="6">Planar transformer</option><option value="7">3D mirror transformer</option><option value="8">Multi-metal square</option><option value="5">Polygon ring</option><option value="2">Straight wire</option><option value="9">Via array</option><option value="10">Stacked capacitor plates</option><option value="11">Balun</option></select></label>
-<div class="fields"><label>Shape name<input id="shape-name" value="P" maxlength="60" required></label><label>Secondary name<input id="secondary-name" value="S" maxlength="60" required></label><label>Length<input id="length" type="number" value="100" min="1" step="any" required></label><label>Height<input id="height" type="number" value="90" min="1" step="any" required></label><label>Trace width<input id="width" type="number" value="3" min="0.01" step="any" required></label><label id="spacing-label">Spacing<input id="spacing" type="number" value="2" min="0" step="any" required></label><label>Turns<input id="turns" type="number" value="2" min="0.25" step="any" required></label><label>Outer radius<input id="radius" type="number" value="50" min="1" step="any" required></label><label>Polygon sides<input id="sides" type="number" value="8" min="3" required></label><label>Inner lead length<input id="inner" type="number" value="15" min="0.1" step="any" required></label><label>Rotation · degrees<input id="angle" type="number" value="0" step="any" required></label><label>Secondary turns<input id="secondary" type="number" value="1.5" min="0.25" step="any" required></label><label>Origin X<input id="origin-x" type="number" value="0" step="any" required></label><label>Origin Y<input id="origin-y" type="number" value="0" step="any" required></label><label>Winding phase<select id="phase"><option value="1">+1</option><option value="-1">−1</option></select></label><label>Snap grid · µm<input id="snap-grid" type="number" value="0.1" min="0.000001" step="any" required></label><label class="checkbox"><input id="snap" type="checkbox" checked> Snap dimensions</label><label>Balun secondary width<input id="secondary-width" type="number" value="4" min="0.01" step="any" required></label><label>Via columns<input id="via-nx" type="number" value="2" min="1" required></label><label>Via rows<input id="via-ny" type="number" value="2" min="1" required></label><label>Via layer<select id="via-layer"></select></label><label>Primary metal<select id="metal"></select></label><label>Exit / second metal<select id="exit"></select></label></div>
-<details class="native-input"><summary>Original creator commands</summary><p class="small">A command here overrides the fields above. Use native keywords, including ILEN / IWID. Original aliases such as SQ, W, CONTACT and HALO are accepted. For interactive commands, put one answer on each line.</p><button type="button" id="fill-command">Copy current fields</button><label>Command<textarea id="native-command" rows="5" maxlength="280" placeholder="SQUARE NAME=P:LEN=100:W=3:S=2:N=2"></textarea></label><label>Interactive answers<textarea id="native-answers" rows="5" maxlength="4096"></textarea></label><p class="small">3DMIRRORTRANS asks for two names, L1 L2, width, spacing, turns, two metals, X Y, orientation, then phase. Clear the command to use the fields again.</p></details><div class="panel-head process-head"><span>02 / Process</span><label class="file-label">Import .tek<input type="file" id="technology-file" accept=".tek,text/plain" hidden></label></div><label>Technology<select id="process"><option value="CMOS">Sample CMOS · 5 metals</option><option value="BiCMOS">Sample BiCMOS</option></select></label><p class="small">Metal i → GDS i + 1 · Via i → GDS 100 + i<br>Sample stacks are reference examples.</p><label class="checkbox append-layout"><input type="checkbox" id="append-layout"> Add this device to the current layout</label><p class="small">Use a new name when adding a coil or ground conductor. Changing technology starts a new layout.</p><details class="native-input"><summary>Edit and assemble layout</summary><label>Original edit commands<textarea id="edit-commands" rows="5" placeholder="CP A B&#10;MOVE B 0 50&#10;JOIN A B"></textarea></label><p class="small">COPY, MOVE/MOVETO, ROTATE, FLIPV/FLIPH, PHASE, JOIN/JOINSHUNT, SPLIT, SPTOWIRE, RENAME and ERASE use original ASITIC commands. SELECT sets the shape addressed by “.”. Each batch applies together; a rejected command keeps the current layout.</p><button id="apply-edit" type="button" disabled>Apply geometry edits</button><p class="small" id="edit-state">Generate a layout before editing.</p></details><button class="primary" id="generate" type="submit" disabled>Generate layout <span>↗</span></button></form>
-<section class="viewer"><div class="viewer-toolbar"><span id="layout-title">SQUARE SPIRAL</span><div class="export-controls"><label class="gds-budget">Export limit<select id="gds-limit" title="Maximum GDS download size"><option value="32">32 MiB</option><option value="64" selected>64 MiB</option><option value="128">128 MiB</option><option value="256">256 MiB</option><option value="512">512 MiB</option></select></label><button id="fit" title="Fit layout">Fit</button><button id="download" disabled>Download GDSII ↓</button></div></div><div class="drawing" id="drawing"><svg id="preview" role="img" aria-label="Coil layout preview"></svg><div class="scale-note">µm · scroll to zoom · drag to pan</div><div class="empty" id="loading">Initializing WebAssembly…</div></div><div class="legend" id="legend"></div><div class="metrics"><div><span>Footprint</span><strong id="footprint">—</strong></div><div><span>Conductors</span><strong id="segments">—</strong></div><div><span>DC resistance / winding</span><strong id="resistance">—</strong></div></div><div class="analysis-panel"><div class="panel-head"><span>03 / Conductor estimates</span><span>Original algorithms</span></div><div class="analysis-controls"><label>Frequency · GHz<input id="frequency" type="number" min="0.000001" max="1000" step="any" value="2"></label><button id="analyze" disabled>Estimate L / R / Q ↗</button><button id="estimates-csv" disabled>Estimates CSV ↓</button></div><div id="electrical">Generate a layout to calculate INDUCTANCE, RESISHF, low-frequency Q and METALAREA.</div><p class="small">Q extrapolates the conductor inductance and DC resistance. METALAREA sums length × width along the primary segment chain.</p><div class="analysis-controls coupling-controls"><label>First winding<select id="coupling-first" disabled></select></label><label>Second winding<select id="coupling-second" disabled></select></label><button id="coupling" disabled>Estimate coupling ↗</button></div><p id="coupling-result" class="small">Generate or add two windings for the original COUPLING estimate.</p></div><section class="simulation-panel"><div class="panel-head"><span>04 / Filament simulation</span><span>LMAT / Original eddy models</span></div>
-<div class="simulation-fields"><label>Cell sizing<select id="cell-policy"><option value="manual">Manual cells</option><option value="automatic">AUTOCELL · frequency dependent</option></select></label><label>Alpha<input id="cell-alpha" type="number" value="0.03" min="0.000001" step="any"></label><label>Beta<input id="cell-beta" type="number" value="0.6" min="0.000001" step="any"></label></div>
-<p class="small">AUTOCELL applies the original wavelength and skin-depth rule to LMAT, CAP and port models. Cell sizes follow each sweep frequency using the last technology metal. The contact mesh must fit the selected FFT grid; increase beta or refine the FFT grid when needed. Solver budgets still apply.</p>
-<div class="simulation-fields"><label>Winding<select id="sim-winding"></select></label><label>Length cell · µm<input id="cell-length" type="number" value="50" min="0.000001" step="any"></label><label>Width cell · µm<input id="cell-width" type="number" value="1.5" min="0.000001" step="any"></label><label>Thickness cell · µm<input id="cell-thickness" type="number" value="0.5" min="0.000001" step="any"></label><label>Subdivision trigger · µm<input id="cell-trigger" type="number" value="50" min="0.000001" step="any"></label><label>MAXNW · width subdivisions<input id="max-width-cells" type="number" min="1" max="2147483647" step="1" value="500"></label><label>Filament budget<select id="filament-limit"><option value="128">128</option><option value="256" selected>256</option><option value="512">512</option><option value="1024">1024</option></select></label></div>
-<div class="simulation-fields eddy-fields"><label>Eddy calculation<select id="eddy-mode"><option value="0">Off</option><option value="1">On · native selection</option><option value="2">Segment folding</option></select></label><label>Eddy layer count<select id="eddy-layer-count"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></label><label>First substrate layer<select id="eddy-layer-1"></select></label><label>Second substrate layer<select id="eddy-layer-2"></select></label><label>Green evaluation budget<select id="green-budget"><option value="50000">50,000</option><option value="250000" selected>250,000</option><option value="1000000">1,000,000</option></select></label></div>
-<p class="small">Native selection uses packed eddy stamping for square spirals and segment folding for other shapes. EDDY entries in the technology select substrate layers. QUADPACK diagnostics remain visible, including partial results from the original algorithm.</p>
-<p class="small">Cells control longitudinal and cross-section discretization. The subdivision trigger follows ASITIC’s CCELL length rule. Oversized meshes are rejected without automatic coarsening.</p>
-<div class="simulation-actions"><button id="simulate" disabled>Solve at frequency ↗</button><button id="matrix-csv" disabled>Matrix CSV ↓</button></div>
-<div class="simulation-metrics"><div><span>Inductance</span><strong id="sim-l">—</strong></div><div><span>Resistance</span><strong id="sim-r">—</strong></div><div><span>Conductor-only Q</span><strong id="sim-q">—</strong></div></div><p id="sim-details" class="small">Generate a layout, then solve one winding with the original filament algorithm.</p>
-<p class="small">Conductor-only Q excludes distributed capacitance and does not predict the high-frequency Q peak. Use the <a href="#network-quality">PI2 port-Q sweep below</a> for that curve.</p>
-<div class="sweep-controls"><label>Start · GHz<input id="sweep-start" type="number" value="0.1" min="0.000001" step="any"></label><label>Stop · GHz<input id="sweep-stop" type="number" value="10" min="0.000001" step="any"></label><label>Samples<input id="sweep-count" type="number" value="9" min="2" max="101"></label><label>Frequency scale<select id="frequency-scale"><option value="log">Logarithmic</option><option value="linear">Linear</option></select></label></div>
-<div class="simulation-actions"><button id="sweep" disabled>Run frequency sweep ↗</button><button id="stop" disabled>Stop after sample</button><button id="results-csv" disabled>Results CSV ↓</button></div>
-<div class="plot-heading"><label>Plot<select id="plot-metric"><option value="inductance_h">Inductance · nH</option><option value="resistance">Resistance · Ω</option><option value="series_q">Conductor-only Q · no capacitance</option></select></label><span class="small">Select a point to solve and inspect its matrix.</span></div>
-<svg id="frequency-plot" class="frequency-plot" viewBox="0 0 620 250" role="img" aria-label="Filament simulation frequency plot"></svg>
-</section><section class="simulation-panel capacitance-panel"><div class="panel-head"><span>05 / Layered capacitance</span><span>Original CAP / Green tables</span></div>
-<div class="simulation-fields"><label>Device<select id="cap-winding"></select></label><label>Ground<select id="cap-ground"></select></label><label>Frequency · GHz<input id="cap-frequency" type="number" min="0.000001" step="any" value="2"></label><label>Contact length · µm<input id="cap-length" type="number" min="0.000001" step="any" value="50"></label><label>Contact width · µm<input id="cap-width" type="number" min="0.000001" step="any" value="20"></label><label>Contact budget<select id="contact-limit"><option value="64">64</option><option value="128" selected>128</option><option value="256">256</option><option value="512">512</option><option value="1024">1024</option></select></label><label>X FFT cells<input id="cap-fftx" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes"></label><label>Y FFT cells<input id="cap-ffty" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes"></label><label>Terminal matrix<select id="cap-mode"><option value="folded">CAP folding</option><option value="unfolded">Unfolded</option></select></label></div>
-<datalist id="fft-grid-sizes"><option value="1"></option><option value="2"></option><option value="4"></option><option value="8"></option><option value="16"></option><option value="32"></option><option value="64"></option><option value="128"></option><option value="256"></option><option value="512"></option><option value="1024"></option></datalist>
-<p class="small">The original layered Green functions include substrate conductivity and permittivity. Each contact must span an FFT cell; narrow traces may need a finer grid. The sample processes start at 256 × 256 to resolve the default coil. Generating or editing a layout preserves your selected grid. CCELL sizes follow the native chip / FFT pitch rule. Fine grids can take several minutes to solve locally.</p>
-<div class="simulation-actions"><button id="cap-solve" disabled>Run CAP ↗</button><button id="cap-matrix-csv" disabled>Admittance CSV ↓</button><button id="potential-matrix-csv" disabled>Potential CSV ↓</button></div>
-<div class="simulation-metrics"><div><span>Total capacitance</span><strong id="cap-total">—</strong></div><div><span>Equivalent resistance</span><strong id="cap-resistance">—</strong></div><div><span>Contacts</span><strong id="cap-contacts">—</strong></div></div><p id="cap-details" class="small">Generate a layout to run the original layered capacitance solve.</p>
-</section><section class="simulation-panel"><div class="panel-head"><span>06 / Combined network</span><span>Original PI2 / PIX / PI4</span></div>
-<p class="small">Uses the CAP device, ground, frequency and FFT controls above, together with the filament cells, budgets and eddy settings. Solves the distributed capacitance and inductance network, then extracts the original pi model. The CCELL length also controls the native longitudinal subdivision trigger.</p>
-<div class="simulation-fields"><label>Network model<select id="network-model"><option value="PI2">PI2 · folded network</option><option value="PI3">PI3 · explicit-ground network</option><option value="PIX">PIX · extended node equations</option><option value="PI4">PI4 · pad deembedding (under validation)</option></select></label><label>PI4 first pad<select id="network-pad1"></select></label><label>PI4 second pad<select id="network-pad2"></select></label></div>
-<p class="small">PI3 requires an explicit winding in the CAP ground control above. Use Solve combined network for this single-frequency command.</p>
-<p class="small">PI4 solves the device with both pads, then subtracts the pads’ capacitance. The omitted ground uses the device reference. PI4 remains under validation.</p>
-<div class="simulation-fields"><label>Export parameter<select id="network-parameter"><option value="s">S · scattering, 50 Ω</option><option value="y">Y · admittance</option><option value="pi">Pi model</option></select></label><label>Native record format<select id="network-format"><option value="rect">Rectangular</option><option value="polar">Polar</option></select></label></div>
-<div class="simulation-fields"><label>Sweep start · GHz<input id="network-start" type="number" value="1" min="0" step="any"></label><label>Sweep stop · GHz<input id="network-end" type="number" value="40" min="0" step="any"></label><label>Sweep step · GHz<input id="network-step" type="number" value="2" min="0" step="any"></label></div>
-<div class="simulation-actions"><button id="network-quality-sweep" disabled>Sweep PI2 Q ↗</button><button id="network-sweep" disabled>Sweep native port command ↗</button><button id="network-stop" disabled>Stop sweep</button><button id="network-sweep-csv" disabled>Sweep metrics CSV ↓</button></div><p class="small">Stepped sweeps follow the original port command: 2PORTX uses PIX for recognized coil types and PI2 for other generated structures, including joined stacked coils and capacitors. Direct PIX solves always use the extended model.</p><p id="network-sweep-state" class="small">No port sweep samples. Sweeps retain completed samples for native records and S CSV downloads; up to 101 samples.</p>
-<div class="simulation-actions"><button id="network-solve" disabled>Solve combined network ↗</button><button id="network-record" disabled>Native two-port record ↓</button><button id="network-s-csv" disabled>Raw S CSV ↓</button><button id="network-matrix-csv" disabled>Two-port Y CSV ↓</button><button id="network-metrics-csv" disabled>Model metrics CSV ↓</button><button id="network-vectors-csv" disabled>PIX current / voltage CSV ↓</button></div>
-<p class="small">Native records preserve ASITIC’s historical S/Y port ordering and column formatting. Raw S CSV includes every computed scattering entry.</p>
-<div class="simulation-metrics"><div><span>Pi inductance</span><strong id="network-l">—</strong></div><div><span>Pi resistance</span><strong id="network-r">—</strong></div><div><span id="network-q-label">Port 1 Q</span><strong id="network-q">—</strong></div></div><p id="network-details" class="small">Run the combined solve to inspect shunt branches, port quality factors, input impedance and the pi resonance estimate.</p>
-<div class="plot-heading" id="network-quality"><label>Quality definition<select id="network-q-definition"><option value="quality_first">Port 1 Q · single-ended</option><option value="quality_second">Port 2 Q · single-ended</option><option value="quality_differential">Differential Q</option></select></label></div>
-<p class="small">Sweep PI2 Q repeats the original PI2 command with the selected CAP ground, frequency range, mesh and eddy settings. It includes distributed capacitance and substrate effects. The native port-command sweep retains its original reference acquisition and dispatch behavior.</p>
-<svg id="network-q-plot" class="frequency-plot" viewBox="0 0 620 250" role="img" aria-label="PI2 port quality factor versus frequency"></svg><p id="network-q-note" class="small"></p>
-<details class="loaded-port"><summary>Loaded input impedance · 2PZIN</summary>
-<p class="small">Use the latest completed combined-network or transformer result. Add a complex load at the opposite port and optional shunt capacitors at both ports. The calculation uses that result’s frequency and the original S/Y port order.</p>
-<div class="simulation-fields"><label>Two-port result<select id="loaded-source"><option value="network">Combined network</option><option value="transformer">Coupled windings</option></select></label><label>Driven port<select id="loaded-port"><option value="1">Port 1</option><option value="2">Port 2</option></select></label><label>Load resistance · Ω<input id="loaded-real" type="number" value="50" step="any"></label><label>Load reactance · Ω<input id="loaded-imag" type="number" value="0" step="any"></label><label>Port 1 shunt · fF<input id="loaded-cap1" type="number" value="0" step="any"></label><label>Port 2 shunt · fF<input id="loaded-cap2" type="number" value="0" step="any"></label></div>
-<div class="simulation-actions"><button id="loaded-calculate" disabled>Calculate loaded impedance ↗</button><button id="loaded-csv" disabled>Loaded impedance CSV ↓</button></div><p id="loaded-result" class="small">Solve a two-port model, then choose a load.</p>
-</details>
-</section><section class="simulation-panel"><div class="panel-head"><span>07 / Coupled windings</span><span>Original CALCTRANS</span></div>
-<div class="simulation-fields"><label>Primary winding<select id="trans-primary"></select></label><label>Secondary winding<select id="trans-secondary"></select></label><label>Ground termination · Ω<input id="trans-termination" type="number" value="0" step="any"></label></div>
-<p class="small">Uses the CAP ground, frequency, contact mesh and FFT settings, with the filament cells, budgets and eddy settings. The original algorithm joins both windings and solves their distributed network. Select an explicit CAP ground for a nonzero termination. Zero uses the original near-short termination rule.</p>
-<div class="simulation-fields"><label>Export parameter<select id="trans-parameter"><option value="s">S · scattering, 50 Ω</option><option value="y">Y · admittance</option><option value="trans">Transformer model</option></select></label><label>Native record format<select id="trans-format"><option value="rect">Rectangular</option><option value="polar">Polar</option></select></label></div>
-<div class="simulation-fields"><label>Sweep start · GHz<input id="trans-start" type="number" value="0.1" min="0" step="any"></label><label>Sweep stop · GHz<input id="trans-end" type="number" value="1" min="0" step="any"></label><label>Sweep step · GHz<input id="trans-step" type="number" value="0.1" min="0" step="any"></label></div>
-<div class="simulation-actions"><button id="trans-sweep" disabled>Sweep coupled windings ↗</button><button id="trans-stop" disabled>Stop sweep</button><button id="trans-sweep-csv" disabled>Sweep metrics CSV ↓</button></div><p id="trans-sweep-state" class="small">No port sweep samples. Sweeps retain completed samples for native records and S CSV downloads; up to 101 samples.</p>
-<div class="simulation-actions"><button id="trans-solve" disabled>Solve coupled windings ↗</button><button id="trans-record" disabled>Native two-port record ↓</button><button id="trans-s-csv" disabled>Raw S CSV ↓</button><button id="trans-y-csv" disabled>Two-port Y CSV ↓</button><button id="trans-z-csv" disabled>Two-port Z CSV ↓</button><button id="trans-metrics-csv" disabled>Transformer metrics CSV ↓</button></div>
-<div class="simulation-metrics"><div><span>Primary inductance</span><strong id="trans-l1">—</strong></div><div><span>Secondary inductance</span><strong id="trans-l2">—</strong></div><div><span>Coupling k</span><strong id="trans-k">—</strong></div></div><p id="trans-details" class="small">Generate or add two windings, then solve the original narrowband transformer model.</p>
-</section><section class="simulation-panel"><div class="panel-head"><span>08 / Three-port network</span><span>Original 3PORT</span></div>
-<div class="simulation-fields"><label>First winding<select id="three-first"></select></label><label>Second winding<select id="three-second"></select></label><label>Third winding<select id="three-third"></select></label><label>Export parameter<select id="three-parameter"><option value="z">Z · impedance</option><option value="y">Y · admittance</option><option value="s">S · scattering, 50 Ω</option></select></label><label>Native record format<select id="three-format"><option value="rect">Rectangular</option><option value="polar">Polar</option></select></label></div>
-<p class="small">Uses CAP frequency, reference, contact and FFT settings, with the filament cells, budgets and eddy settings. The default reference is the first winding. A separate reference is folded into the capacitance model, and the three-winding system uses the resulting matrix dimensions.</p>
-<div class="simulation-actions"><label class="file-label">Import native comparison<input id="three-backing-file" type="file" accept=".json,application/json" hidden></label><button id="three-clear-backing" disabled>Clear capture</button></div><p id="three-backing-status" class="small">Normal numerical solve. An optional native-state capture replays historical output for comparison.</p>
-<div class="simulation-fields"><label>Sweep start · GHz<input id="three-start" type="number" value="0.1" min="0" step="any"></label><label>Sweep stop · GHz<input id="three-end" type="number" value="1" min="0" step="any"></label><label>Sweep step · GHz<input id="three-step" type="number" value="0.1" min="0" step="any"></label></div>
-<div class="simulation-actions"><button id="three-sweep" disabled>Sweep three-port network ↗</button><button id="three-stop" disabled>Stop sweep</button><button id="three-sweep-csv" disabled>Sweep metrics CSV ↓</button></div><p id="three-sweep-state" class="small">No port sweep samples. Native records and raw S/Y/Z CSV downloads retain completed samples; up to 101 samples. Clear historical captures before a multi-frequency sweep.</p>
-<div class="simulation-actions"><button id="three-solve" disabled>Solve three-port network ↗</button><button id="three-record" disabled>Native numerical record ↓</button><button id="three-raw-csv" disabled>Raw matrix CSV ↓</button><button id="three-metrics-csv" disabled>Model CSV ↓</button></div>
-<p class="small">Native numerical records preserve the legacy entry order, zero cell, frequency units and polar-writing behavior. Raw matrix CSVs include every computed matrix cell.</p>
-<div class="simulation-metrics"><div><span>L1</span><strong id="three-l1">—</strong></div><div><span>L2</span><strong id="three-l2">—</strong></div><div><span>L3</span><strong id="three-l3">—</strong></div></div><p id="three-details" class="small">Generate or add three windings, then solve the original three-port model.</p>
-</section><section class="simulation-panel"><div class="panel-head"><span>Native self-resonance search</span><span>SELFRES / SLOW</span></div>
-<p class="small">Uses the device and ground selected in the capacitance panel, plus the contact and filament settings. The original numerical search can converge by interval width without observing an impedance sign change. The trace distinguishes the returned value from frequencies actually analyzed.</p>
-<div class="simulation-fields"><label>Start · GHz<input id="selfres-start" type="number" value="1" min="0.000001" step="any"></label><label>End · GHz<input id="selfres-end" type="number" value="40" min="0.000001" step="any"></label><label>Frequency step · GHz<input id="selfres-step" type="number" value="0.01" min="0.000000001" step="any"></label><label>Input impedance<select id="selfres-mode"><option value="single">Single-ended</option><option value="differential">Differential</option></select></label><label>Analysis budget<input id="selfres-budget" type="number" value="101" min="1" max="101" step="1"></label></div>
-<div class="simulation-actions"><button id="selfres-search" disabled>Search self resonance ↗</button><button id="selfres-stop" disabled>Stop search</button><button id="selfres-csv" disabled>Analysis history CSV ↓</button></div><p class="small" id="selfres-state">No self-resonance search yet.</p><p class="small" id="selfres-result"></p>
-<div class="selfres-scroll"><table id="selfres-trace"><thead><tr><th>Analysis</th><th>GHz analyzed</th><th>Imag(Z) · Ω</th></tr></thead><tbody id="selfres-rows"></tbody></table></div></section>
-<section class="simulation-panel"><div class="panel-head"><span>Coil design search</span><span>Original SWEEP / SWEEPMM</span></div>
-<p class="small">Sweeps square or polygon dimensions, spacing, width and turns using the selected process and the contact, filament and eddy settings above. Each candidate is solved independently; the current layout stays available. Original SWEEP tests LMIN in nH and LMAX in µH, and filters on first-port Q.</p>
-<label>Search command<select id="opt-search-kind"><option value="SWEEP">SWEEP · square / polygon</option><option value="SWEEPMM">SWEEPMM · multi-metal</option></select></label><p class="small">SWEEPMM stacks square coils between METAL and a lower EXIT. Its polygon path uses the original single-metal construction. SWEEPMM always solves numerical PI2; use SIMTYPE=2 or 3 for AUTOCELL.</p>
-<label>Original SWEEP keywords<textarea id="opt-keywords" rows="5" maxlength="255">FNAME=grid:NAME=OPT:FREQ=1:LMIN=.01:LMAX=1:MINQ=.1:AMIN=40:AINC=10:AMAX=40:SMIN=8:SINC=1:SMAX=8:WMIN=8:WINC=1:WMAX=8:SIDES=4:SIMTYPE=2</textarea></label>
-<p class="small">Dimensions are µm; FREQ is GHz. NAME must be unused in the current layout. SIDES=4 selects square spirals; other side counts select polygon spirals. METAL and EXIT accept process layer names. SIMTYPE=2 uses PI2; FAST faults in the original. Results include candidates rejected by the original electrical limits and failed solves.</p>
-<div class="simulation-fields"><label>Candidate budget<input id="opt-limit" type="number" min="1" max="1000" value="100" step="1"></label><label>Completed candidate<select id="opt-choice" disabled></select></label></div>
-<div class="simulation-actions"><button id="opt-search" disabled>Search coil designs ↗</button><button id="opt-stop" disabled>Stop search</button><button id="opt-csv" disabled>Candidate metrics CSV ↓</button><button id="opt-apply" disabled>Use selected coil ↗</button></div><p id="opt-state" class="small">No coil-design search yet. Use a completed candidate to display it, simulate it further and download its GDSII.</p>
-</section>
-<p id="status" role="status" aria-live="polite">The first layout will generate when the kernel is ready.</p></section></div>
-<aside class="fidelity"><strong>Development preview</strong><span>The workbench retains ASITIC’s conductor, filament, capacitance, eddy and network models. Cross-section integrals use scale normalization and adaptive software precision to control cancellation; the integration error-power term uses a guarded square-root formulation. The same C++ mathematics is checked in native and WASM builds against independent high-precision references. Original instruction rounding is audited separately. PI4 and broader full-network validation remain in progress.</span></aside>
-</main><footer><span>C++ + WebAssembly · local computation</span><a href="licenses/libbf/COPYING">LibBF license</a> · <a href="licenses/glibc-math/NOTICE">Math runtime licenses</a><span>Based on ASITIC 10.20.99</span></footer><script type="module" src="app.mjs"></script></body></html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1116">
+  <title>reASITIC · RF IC Inductor &amp; EM Workbench</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="wordmark" href="./">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span class="brand-text">re<strong>ASITIC</strong></span>
+        <span class="brand-tag">RF EM WORKBENCH</span>
+      </a>
+      <span class="tech-chip" id="topbar-tech-badge">CMOS · 5M</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-accent" id="quick-solve" title="Run active combined network solve (PI2/PIX/PI3/PI4)" disabled>
+        <span class="btn-icon">▶</span> Solve
+      </button>
+      <button type="button" class="btn" id="quick-gds" title="Export GDSII layout" disabled>GDSII ↓</button>
+      <button type="button" class="btn" id="quick-touchstone" title="Export Touchstone (.s2p / .s3p)" disabled>Touchstone ↓</button>
+      <button type="button" class="btn" id="quick-json" title="Export workbench snapshot JSON" disabled>JSON ↓</button>
+      <button type="button" class="btn btn-icon-only" id="theme-toggle" title="Switch light / dark theme" aria-label="Switch theme">☀</button>
+      <a id="reload-app" class="btn btn-warn" href="./" hidden>Reload workbench ↻</a>
+    </div>
+
+    <div class="topbar-status">
+      <span class="timing-badge" id="solve-timer" title="Last solver duration">— ms</span>
+      <span class="engine-pill" id="engine">Loading C++ kernel…</span>
+      <a class="source-link" href="https://github.com/AL-255/reASITIC" target="_blank" rel="noopener">Source ↗</a>
+    </div>
+  </header>
+
+  <div class="workbench">
+    <!-- LEFT CONFIGURATION RAIL -->
+    <aside class="left-rail" aria-label="Configuration rail">
+      <form id="controls">
+        <!-- SECTION A: TECHNOLOGY & STACKUP -->
+        <details class="rail-card" open>
+          <summary class="rail-head">
+            <span class="rail-title"><span class="step-idx">01</span> Technology &amp; Stackup</span>
+            <label class="file-chip">Import .tek<input type="file" id="technology-file" accept=".tek,text/plain" hidden></label>
+          </summary>
+          <div class="rail-body">
+            <label class="field-full">Process Technology
+              <select id="process">
+                <option value="CMOS">Sample CMOS · 5 metals</option>
+                <option value="BiCMOS">Sample BiCMOS · 3 metals</option>
+              </select>
+            </label>
+            <div class="stackup-wrap">
+              <svg id="stackup-svg" class="stackup-svg" viewBox="0 0 320 190" role="img" aria-label="Technology metal and substrate stackup cross-section"></svg>
+            </div>
+            <p class="hint" id="tech-summary">Metal i → GDS i + 1 · Via i → GDS 100 + i</p>
+          </div>
+        </details>
+
+        <!-- SECTION B: GEOMETRY STUDIO -->
+        <details class="rail-card" open>
+          <summary class="rail-head">
+            <span class="rail-title"><span class="step-idx">02</span> Geometry Studio</span>
+            <span class="unit-pill">µm</span>
+          </summary>
+          <div class="rail-body">
+            <label class="field-full">Device / Winding Creator
+              <select id="kind">
+                <option value="0">Square spiral (SQ)</option>
+                <option value="1">Polygon / Octagon spiral (SP)</option>
+                <option value="3">Symmetric square (SYMSQ)</option>
+                <option value="4">Symmetric polygon (SYMPOLY)</option>
+                <option value="6">Planar transformer (TRANS)</option>
+                <option value="7">3D mirror transformer</option>
+                <option value="8">Multi-metal square (MMSQ)</option>
+                <option value="5">Polygon ring (RING)</option>
+                <option value="2">Straight / Rotated wire (WIRE)</option>
+                <option value="9">Via array (VIA)</option>
+                <option value="10">Stacked capacitor / Pad</option>
+                <option value="11">Balun (BALUN)</option>
+              </select>
+            </label>
+
+            <div class="fields"><label>Shape name<input id="shape-name" value="P" maxlength="60" required></label><label>Secondary name<input id="secondary-name" value="S" maxlength="60" required></label><label>Length<input id="length" type="number" value="100" min="1" step="any" required></label><label>Height<input id="height" type="number" value="90" min="1" step="any" required></label><label>Trace width<input id="width" type="number" value="3" min="0.01" step="any" required></label><label id="spacing-label">Spacing<input id="spacing" type="number" value="2" min="0" step="any" required></label><label>Turns<input id="turns" type="number" value="2" min="0.25" step="any" required></label><label>Outer radius<input id="radius" type="number" value="50" min="1" step="any" required></label><label>Polygon sides<input id="sides" type="number" value="8" min="3" required></label><label>Inner lead length<input id="inner" type="number" value="15" min="0.1" step="any" required></label><label>Rotation · deg<input id="angle" type="number" value="0" step="any" required></label><label>Secondary turns<input id="secondary" type="number" value="1.5" min="0.25" step="any" required></label><label>Origin X<input id="origin-x" type="number" value="0" step="any" required></label><label>Origin Y<input id="origin-y" type="number" value="0" step="any" required></label><label>Winding phase<select id="phase"><option value="1">+1</option><option value="-1">−1</option></select></label><label>Snap grid · µm<input id="snap-grid" type="number" value="0.1" min="0.000001" step="any" required></label><label class="checkbox"><input id="snap" type="checkbox" checked> Snap grid</label><label>Balun sec. width<input id="secondary-width" type="number" value="4" min="0.01" step="any" required></label><label>Via columns<input id="via-nx" type="number" value="2" min="1" required></label><label>Via rows<input id="via-ny" type="number" value="2" min="1" required></label><label>Via layer<select id="via-layer"></select></label><label>Primary metal<select id="metal"></select></label><label>Exit / 2nd metal<select id="exit"></select></label></div>
+
+            <label class="checkbox append-layout">
+              <input type="checkbox" id="append-layout"> Add device to current layout
+            </label>
+
+            <button class="btn-primary-generate" id="generate" type="submit" disabled>
+              <span>Generate Layout</span>
+              <span>↗</span>
+            </button>
+
+            <details class="sub-disclosure">
+              <summary>Original creator commands</summary>
+              <p class="hint">Overrides fields above using native ASITIC keywords (SQ, W, CONTACT, HALO, ILEN, IWID).</p>
+              <button type="button" class="btn btn-sm" id="fill-command">Copy current fields</button>
+              <label>Command<textarea id="native-command" rows="3" maxlength="280" placeholder="SQUARE NAME=P:LEN=100:W=3:S=2:N=2"></textarea></label>
+              <label>Interactive answers<textarea id="native-answers" rows="3" maxlength="4096"></textarea></label>
+            </details>
+
+            <details class="sub-disclosure">
+              <summary>Edit and assemble layout</summary>
+              <div class="edit-chips" aria-label="Quick edit command snippets">
+                <button type="button" class="chip-btn" id="edit-chip-move" title="Insert MOVE command">Move</button>
+                <button type="button" class="chip-btn" id="edit-chip-rot" title="Insert ROTATE command">Rotate</button>
+                <button type="button" class="chip-btn" id="edit-chip-cp" title="Insert COPY command">Copy</button>
+                <button type="button" class="chip-btn" id="edit-chip-join" title="Insert JOIN command">Join</button>
+                <button type="button" class="chip-btn" id="edit-chip-flip" title="Insert FLIPH command">Flip</button>
+                <button type="button" class="chip-btn" id="edit-chip-erase" title="Insert ERASE command">Delete</button>
+              </div>
+              <label>Original edit commands
+                <textarea id="edit-commands" rows="4" placeholder="CP P S&#10;MOVE S 120 0&#10;ROTATE S 90"></textarea>
+              </label>
+              <p class="hint">COPY, MOVE/MOVETO, ROTATE, FLIPV/FLIPH, PHASE, JOIN/JOINSHUNT, SPLIT, SPTOWIRE, RENAME, ERASE, SELECT.</p>
+              <button id="apply-edit" class="btn btn-sm" type="button" disabled>Apply geometry edits</button>
+              <p class="hint" id="edit-state">Generate a layout before editing.</p>
+            </details>
+          </div>
+        </details>
+      </form>
+
+      <!-- SECTION C: SOLVER & MESH SETTINGS -->
+      <details class="rail-card" open>
+        <summary class="rail-head">
+          <span class="rail-title"><span class="step-idx">03</span> Solver &amp; Mesh Settings</span>
+          <span class="unit-pill">FFT / Eddy</span>
+        </summary>
+        <div class="rail-body">
+          <div class="mesh-group-label">FFT Green-Table Grid</div>
+          <div class="rail-grid-2">
+            <label>X FFT cells<input id="cap-fftx" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes"></label>
+            <label>Y FFT cells<input id="cap-ffty" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes"></label>
+          </div>
+          <datalist id="fft-grid-sizes">
+            <option value="1"></option><option value="2"></option><option value="4"></option><option value="8"></option>
+            <option value="16"></option><option value="32"></option><option value="64"></option><option value="128"></option>
+            <option value="256"></option><option value="512"></option><option value="1024"></option>
+          </datalist>
+          <div class="fft-alert" id="fft-alert" hidden>
+            <span id="fft-alert-text"></span>
+            <button type="button" class="btn btn-xs btn-warn" id="fft-upgrade-btn">Upgrade Grid</button>
+          </div>
+
+          <div class="mesh-group-label">Discretization Policy</div>
+          <div class="rail-grid-2">
+            <label class="span-2">Cell sizing
+              <select id="cell-policy">
+                <option value="manual">Manual cells</option>
+                <option value="automatic">AUTOCELL · frequency dependent</option>
+              </select>
+            </label>
+            <label>Alpha<input id="cell-alpha" type="number" value="0.03" min="0.000001" step="any"></label>
+            <label>Beta<input id="cell-beta" type="number" value="0.6" min="0.000001" step="any"></label>
+            <label>Length cell · µm<input id="cell-length" type="number" value="50" min="0.000001" step="any"></label>
+            <label>Width cell · µm<input id="cell-width" type="number" value="1.5" min="0.000001" step="any"></label>
+            <label>Thick. cell · µm<input id="cell-thickness" type="number" value="0.5" min="0.000001" step="any"></label>
+            <label>Subdiv. trigger · µm<input id="cell-trigger" type="number" value="50" min="0.000001" step="any"></label>
+            <label>Contact len · µm<input id="cap-length" type="number" min="0.000001" step="any" value="50"></label>
+            <label>Contact wid · µm<input id="cap-width" type="number" min="0.000001" step="any" value="20"></label>
+            <label>MAXNW limit<input id="max-width-cells" type="number" min="1" max="2147483647" step="1" value="500"></label>
+            <label>Filament budget
+              <select id="filament-limit">
+                <option value="128">128</option>
+                <option value="256" selected>256</option>
+                <option value="512">512</option>
+                <option value="1024">1024</option>
+              </select>
+            </label>
+            <label>Contact budget
+              <select id="contact-limit">
+                <option value="64">64</option>
+                <option value="128" selected>128</option>
+                <option value="256">256</option>
+                <option value="512">512</option>
+                <option value="1024">1024</option>
+              </select>
+            </label>
+            <label>Green budget
+              <select id="green-budget">
+                <option value="50000">50,000</option>
+                <option value="250000" selected>250,000</option>
+                <option value="1000000">1,000,000</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="mesh-group-label">Substrate Eddy Currents</div>
+          <div class="rail-grid-2">
+            <label class="span-2">Eddy calculation
+              <select id="eddy-mode">
+                <option value="0">Off</option>
+                <option value="1">On · native selection</option>
+                <option value="2">Segment folding</option>
+              </select>
+            </label>
+            <label>Eddy layers
+              <select id="eddy-layer-count">
+                <option value="0">0</option>
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+              </select>
+            </label>
+            <label>Layer 1<select id="eddy-layer-1"></select></label>
+            <label class="span-2">Layer 2<select id="eddy-layer-2"></select></label>
+          </div>
+        </div>
+      </details>
+    </aside>
+
+    <!-- CENTER-RIGHT WORKSPACE -->
+    <main class="workspace-main">
+      <!-- 2D INTERACTIVE LAYOUT VIEWPORT -->
+      <section class="viewport-card" aria-label="2D Layout Viewport">
+        <div class="viewport-toolbar">
+          <div class="vp-title-group">
+            <span class="vp-badge">2D LAYOUT</span>
+            <strong id="layout-title">SQUARE SPIRAL</strong>
+          </div>
+          <div class="vp-controls">
+            <button type="button" class="btn btn-xs" id="zoom-in" title="Zoom in">+</button>
+            <button type="button" class="btn btn-xs" id="zoom-out" title="Zoom out">−</button>
+            <button type="button" class="btn btn-xs" id="fit" title="Zoom to fit">Fit</button>
+            <button type="button" class="btn btn-xs active" id="toggle-grid" title="Toggle coordinate grid">Grid</button>
+            <button type="button" class="btn btn-xs active" id="toggle-ports" title="Toggle port terminal markers">Ports</button>
+            <label class="gds-budget">GDS limit
+              <select id="gds-limit" title="Maximum GDS download size">
+                <option value="32">32 MiB</option>
+                <option value="64" selected>64 MiB</option>
+                <option value="128">128 MiB</option>
+                <option value="256">256 MiB</option>
+                <option value="512">512 MiB</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-xs btn-accent" id="download" disabled>Download GDSII ↓</button>
+          </div>
+        </div>
+
+        <div class="drawing" id="drawing">
+          <svg id="preview" role="img" aria-label="Coil layout preview"></svg>
+          <div class="viewport-hud-left">
+            <span class="scale-bar" id="scale-bar">50 µm</span>
+            <span class="scale-note">Scroll to zoom · drag to pan</span>
+          </div>
+          <div class="viewport-hud-right" id="viewport-stats-pill">—</div>
+          <div class="empty" id="loading">Initializing WebAssembly…</div>
+        </div>
+
+        <div class="viewport-footer">
+          <div class="legend" id="legend" title="Click a layer chip to toggle visibility"></div>
+          <div class="geo-kpi-strip">
+            <div class="geo-kpi"><span>Footprint</span><strong id="footprint">—</strong></div>
+            <div class="geo-kpi"><span>Segments</span><strong id="segments">—</strong></div>
+            <div class="geo-kpi"><span>DC Resistance</span><strong id="resistance">—</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TABBED ANALYSIS & VISUALIZATION DOCK -->
+      <div class="analysis-dock">
+        <div class="dock-tabs" role="tablist" aria-label="Analysis modes">
+          <button type="button" class="dock-tab active" id="tab-btn-network" role="tab" aria-selected="true">Network &amp; Sweeps</button>
+          <button type="button" class="dock-tab" id="tab-btn-lmat" role="tab" aria-selected="false">IND / LMAT / CAP</button>
+          <button type="button" class="dock-tab" id="tab-btn-multiport" role="tab" aria-selected="false">Transformer &amp; 3-Port</button>
+          <button type="button" class="dock-tab" id="tab-btn-opt" role="tab" aria-selected="false">SELFRES &amp; Optimizer</button>
+          <button type="button" class="dock-tab" id="tab-btn-diag" role="tab" aria-selected="false">Diagnostics &amp; Log</button>
+        </div>
+
+        <!-- TAB 1 (ACTIVE BY DEFAULT): NETWORK, PI-MODEL, SWEEPS, S/Y/Z & SMITH CHART -->
+        <section class="dock-pane active" id="tab-pane-network">
+          <div class="pane-toolbar">
+            <div class="control-row">
+              <label>Device<select id="cap-winding"></select></label>
+              <label>Ground<select id="cap-ground"></select></label>
+              <label>Frequency · GHz<input id="cap-frequency" type="number" min="0.000001" step="any" value="2"></label>
+              <label>Network Model
+                <select id="network-model">
+                  <option value="PI2">PI2 · folded network</option>
+                  <option value="PI3">PI3 · explicit ground</option>
+                  <option value="PIX">PIX · extended nodes</option>
+                  <option value="PI4">PI4 · pad deembed</option>
+                </select>
+              </label>
+              <label>PI4 Pad 1<select id="network-pad1"></select></label>
+              <label>PI4 Pad 2<select id="network-pad2"></select></label>
+            </div>
+
+            <div class="control-row sweep-row">
+              <label>Sweep start · GHz<input id="network-start" type="number" value="1" min="0" step="any"></label>
+              <label>Sweep stop · GHz<input id="network-end" type="number" value="40" min="0" step="any"></label>
+              <label>Sweep step · GHz<input id="network-step" type="number" value="2" min="0" step="any"></label>
+              <div class="action-cluster">
+                <button type="button" class="btn btn-accent" id="network-solve" disabled>Solve Point ↗</button>
+                <button type="button" class="btn btn-emerald" id="network-quality-sweep" disabled>Sweep PI2 Q ↗</button>
+                <button type="button" class="btn" id="network-sweep" disabled>Native Port Sweep ↗</button>
+                <button type="button" class="btn btn-danger" id="network-stop" disabled>Cancel</button>
+              </div>
+            </div>
+
+            <div class="progress-bar-wrap" id="network-progress-wrap" hidden>
+              <div class="progress-bar-fill" id="network-progress-fill"></div>
+            </div>
+            <p id="network-sweep-state" class="status-inline">No port sweep samples. Sweeps retain completed samples on cancel; up to 101 samples.</p>
+          </div>
+
+          <!-- KPI CARDS -->
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-highlight">
+              <span class="kpi-label">Pi Inductance (Ls)</span>
+              <strong id="network-l">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Series Resistance (Rs)</span>
+              <strong id="network-r">—</strong>
+            </div>
+            <div class="kpi-card kpi-highlight">
+              <span class="kpi-label" id="network-q-label">Port 1 Q</span>
+              <strong id="network-q">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Shunt Caps (Cs1 / Cs2)</span>
+              <strong id="network-cs">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Substrate R (Rs1 / Rs2)</span>
+              <strong id="network-rs">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Pi Resonance (f_SR)</span>
+              <strong id="network-fsr">—</strong>
+            </div>
+          </div>
+
+          <!-- PI-MODEL SCHEMATIC + PRIMARY Q(f) PLOT -->
+          <div class="viz-grid-2">
+            <div class="viz-card">
+              <div class="viz-head">
+                <span class="viz-title">PI2 Port Quality Factor · Q(f)</span>
+                <label class="inline-select" id="network-quality">
+                  <span>Definition</span>
+                  <select id="network-q-definition">
+                    <option value="quality_first">Port 1 Q · single-ended</option>
+                    <option value="quality_second">Port 2 Q · single-ended</option>
+                    <option value="quality_differential">Differential Q</option>
+                  </select>
+                </label>
+              </div>
+              <svg id="network-q-plot" class="frequency-plot" viewBox="0 0 620 250" role="img" aria-label="PI2 port quality factor versus frequency"></svg>
+              <p id="network-q-note" class="hint"></p>
+            </div>
+
+            <div class="viz-card">
+              <div class="viz-head">
+                <span class="viz-title">Live Pi-Model Equivalent Circuit</span>
+                <span class="viz-sub" id="pi-model-badge">2-Port Distributed</span>
+              </div>
+              <svg id="pi-diagram-svg" class="schematic-svg" viewBox="0 0 460 190" role="img" aria-label="Live Pi-Model Equivalent Circuit Diagram"></svg>
+              <p id="network-details" class="details-mono">Run a combined network solve to inspect shunt branches, port Q, input impedance and pi resonance.</p>
+            </div>
+          </div>
+
+          <!-- SECONDARY INTERACTIVE RF PLOTS (S-PARAMS / L(f) / R(f) + SMITH CHART) -->
+          <div class="viz-grid-rf">
+            <div class="viz-card">
+              <div class="viz-head">
+                <span class="viz-title">Sweep RF Response</span>
+                <label class="inline-select">
+                  <span>View</span>
+                  <select id="rf-plot-mode">
+                    <option value="sparam">|S11| / |S21| (dB)</option>
+                    <option value="inductance">Inductance L(f) · nH</option>
+                    <option value="resistance">Resistance R(f) · Ω</option>
+                  </select>
+                </label>
+              </div>
+              <svg id="rf-extra-plot" class="frequency-plot" viewBox="0 0 620 250" role="img" aria-label="RF sweep parameters plot"></svg>
+            </div>
+
+            <div class="viz-card">
+              <div class="viz-head">
+                <span class="viz-title">Smith Chart (S11 / S22)</span>
+                <span class="viz-sub">Z0 = 50 Ω</span>
+              </div>
+              <svg id="smith-chart-svg" class="smith-svg" viewBox="0 0 300 260" role="img" aria-label="RF Smith Chart"></svg>
+            </div>
+          </div>
+
+          <!-- STRUCTURED S / Y / Z MATRICES + EXPORTS -->
+          <div class="viz-card matrix-card">
+            <div class="viz-head">
+              <span class="viz-title">Two-Port Matrix &amp; Export</span>
+              <div class="matrix-toggles">
+                <select id="matrix-view-kind" title="Matrix parameter">
+                  <option value="s">S-Parameters (50 Ω)</option>
+                  <option value="y">Y-Parameters (Admittance)</option>
+                  <option value="z">Z-Parameters (Impedance)</option>
+                </select>
+                <select id="matrix-view-format" title="Complex display format">
+                  <option value="rect">Re + j Im</option>
+                  <option value="polar">Mag ∠ Deg</option>
+                  <option value="magdb">dB ∠ Deg</option>
+                </select>
+              </div>
+            </div>
+            <div class="matrix-table-wrap">
+              <table class="data-table" id="network-matrix-table"></table>
+            </div>
+
+            <div class="export-bar">
+              <label class="inline-select"><span>Native Param</span>
+                <select id="network-parameter">
+                  <option value="s">S · scattering, 50 Ω</option>
+                  <option value="y">Y · admittance</option>
+                  <option value="pi">Pi model</option>
+                </select>
+              </label>
+              <label class="inline-select"><span>Format</span>
+                <select id="network-format">
+                  <option value="rect">Rectangular</option>
+                  <option value="polar">Polar</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn-xs" id="network-s2p" disabled>Touchstone .s2p ↓</button>
+              <button type="button" class="btn btn-xs" id="network-record" disabled>Native Record ↓</button>
+              <button type="button" class="btn btn-xs" id="network-sweep-csv" disabled>Sweep CSV ↓</button>
+              <button type="button" class="btn btn-xs" id="network-s-csv" disabled>Raw S CSV ↓</button>
+              <button type="button" class="btn btn-xs" id="network-matrix-csv" disabled>Y CSV ↓</button>
+              <button type="button" class="btn btn-xs" id="network-metrics-csv" disabled>Pi CSV ↓</button>
+              <button type="button" class="btn btn-xs" id="network-vectors-csv" disabled>PIX I/V CSV ↓</button>
+            </div>
+          </div>
+
+          <!-- LOADED INPUT IMPEDANCE (2PZIN) -->
+          <details class="sub-card">
+            <summary class="sub-card-head">Loaded Input Impedance · 2PZIN</summary>
+            <div class="sub-card-body">
+              <div class="control-row">
+                <label>Two-port source
+                  <select id="loaded-source">
+                    <option value="network">Combined network</option>
+                    <option value="transformer">Coupled windings</option>
+                  </select>
+                </label>
+                <label>Driven port
+                  <select id="loaded-port">
+                    <option value="1">Port 1</option>
+                    <option value="2">Port 2</option>
+                  </select>
+                </label>
+                <label>Load R · Ω<input id="loaded-real" type="number" value="50" step="any"></label>
+                <label>Load X · Ω<input id="loaded-imag" type="number" value="0" step="any"></label>
+                <label>Port 1 shunt · fF<input id="loaded-cap1" type="number" value="0" step="any"></label>
+                <label>Port 2 shunt · fF<input id="loaded-cap2" type="number" value="0" step="any"></label>
+              </div>
+              <div class="action-cluster">
+                <button type="button" class="btn btn-sm btn-accent" id="loaded-calculate" disabled>Calculate Zin ↗</button>
+                <button type="button" class="btn btn-sm" id="loaded-csv" disabled>Loaded Zin CSV ↓</button>
+              </div>
+              <p id="loaded-result" class="details-mono">Solve a two-port model, then choose a load.</p>
+            </div>
+          </details>
+        </section>
+
+        <!-- TAB 2: CONDUCTOR ESTIMATES, LMAT/EDDY FILAMENT SOLVER & LAYERED CAP -->
+        <section class="dock-pane" id="tab-pane-lmat" hidden>
+          <div class="split-2">
+            <!-- Conductor Estimates -->
+            <div class="viz-card">
+              <div class="viz-head">
+                <span class="viz-title">Conductor Estimates (IND / RESISHF / COUPLING)</span>
+                <span class="viz-sub">Fast analytical</span>
+              </div>
+              <div class="control-row">
+                <label>Frequency · GHz<input id="frequency" type="number" min="0.000001" max="1000" step="any" value="2"></label>
+                <div class="action-cluster">
+                  <button type="button" class="btn btn-sm btn-accent" id="analyze" disabled>Estimate L/R/Q ↗</button>
+                  <button type="button" class="btn btn-sm" id="estimates-csv" disabled>Estimates CSV ↓</button>
+                </div>
+              </div>
+              <div id="electrical" class="details-mono">Generate a layout to calculate INDUCTANCE, RESISHF, low-frequency Q and METALAREA.</div>
+              <div class="control-row" style="margin-top:12px">
+                <label>First winding<select id="coupling-first" disabled></select></label>
+                <label>Second winding<select id="coupling-second" disabled></select></label>
+                <button type="button" class="btn btn-sm" id="coupling" disabled>Estimate Coupling ↗</button>
+              </div>
+              <p id="coupling-result" class="details-mono">Generate or add two windings for COUPLING.</p>
+            </div>
+
+            <!-- Layered Capacitance (CAP) -->
+            <div class="viz-card">
+              <div class="viz-head">
+                <span class="viz-title">Layered Capacitance (CAP / Green Tables)</span>
+                <span class="viz-sub">Uses CAP device &amp; FFT grid</span>
+              </div>
+              <div class="control-row">
+                <label>Terminal matrix
+                  <select id="cap-mode">
+                    <option value="folded">CAP folding</option>
+                    <option value="unfolded">Unfolded</option>
+                  </select>
+                </label>
+                <div class="action-cluster">
+                  <button type="button" class="btn btn-sm btn-accent" id="cap-solve" disabled>Run CAP ↗</button>
+                  <button type="button" class="btn btn-sm" id="cap-matrix-csv" disabled>Admittance CSV ↓</button>
+                  <button type="button" class="btn btn-sm" id="potential-matrix-csv" disabled>Potential CSV ↓</button>
+                </div>
+              </div>
+              <div class="kpi-grid-3">
+                <div class="kpi-card"><span class="kpi-label">Total Cap</span><strong id="cap-total">—</strong></div>
+                <div class="kpi-card"><span class="kpi-label">Equiv. Resistance</span><strong id="cap-resistance">—</strong></div>
+                <div class="kpi-card"><span class="kpi-label">Contacts</span><strong id="cap-contacts">—</strong></div>
+              </div>
+              <p id="cap-details" class="details-mono">Generate a layout to run the original layered capacitance solve.</p>
+            </div>
+          </div>
+
+          <!-- Filament Simulation (LMAT / EDDY) -->
+          <div class="viz-card">
+            <div class="viz-head">
+              <span class="viz-title">Filament Simulation (LMAT &amp; Substrate Eddy)</span>
+              <span class="viz-sub">Conductor-only impedance</span>
+            </div>
+            <div class="control-row">
+              <label>Winding<select id="sim-winding"></select></label>
+              <label>Start · GHz<input id="sweep-start" type="number" value="0.1" min="0.000001" step="any"></label>
+              <label>Stop · GHz<input id="sweep-stop" type="number" value="10" min="0.000001" step="any"></label>
+              <label>Samples<input id="sweep-count" type="number" value="9" min="2" max="101"></label>
+              <label>Scale
+                <select id="frequency-scale">
+                  <option value="log">Logarithmic</option>
+                  <option value="linear">Linear</option>
+                </select>
+              </label>
+            </div>
+            <div class="action-cluster" style="margin-top:8px">
+              <button type="button" class="btn btn-sm btn-accent" id="simulate" disabled>Solve LMAT at f ↗</button>
+              <button type="button" class="btn btn-sm btn-emerald" id="sweep" disabled>Sweep LMAT ↗</button>
+              <button type="button" class="btn btn-sm btn-danger" id="stop" disabled>Cancel</button>
+              <button type="button" class="btn btn-sm" id="matrix-csv" disabled>Matrix CSV ↓</button>
+              <button type="button" class="btn btn-sm" id="results-csv" disabled>Sweep CSV ↓</button>
+            </div>
+            <div class="kpi-grid-3" style="margin-top:10px">
+              <div class="kpi-card"><span class="kpi-label">Inductance</span><strong id="sim-l">—</strong></div>
+              <div class="kpi-card"><span class="kpi-label">Resistance</span><strong id="sim-r">—</strong></div>
+              <div class="kpi-card"><span class="kpi-label">Conductor-only Q</span><strong id="sim-q">—</strong></div>
+            </div>
+            <p id="sim-details" class="details-mono">Generate a layout, then solve one winding with the original filament algorithm.</p>
+            <div class="viz-head" style="margin-top:10px">
+              <label class="inline-select"><span>Plot Metric</span>
+                <select id="plot-metric">
+                  <option value="inductance_h">Inductance · nH</option>
+                  <option value="resistance">Resistance · Ω</option>
+                  <option value="series_q">Conductor-only Q</option>
+                </select>
+              </label>
+              <span class="hint">Click a data point to inspect its full filament matrix.</span>
+            </div>
+            <svg id="frequency-plot" class="frequency-plot" viewBox="0 0 620 250" role="img" aria-label="Filament simulation frequency plot"></svg>
+          </div>
+        </section>
+
+        <!-- TAB 3: COUPLED WINDINGS (CALCTRANS) & THREE-PORT (3PORT) -->
+        <section class="dock-pane" id="tab-pane-multiport" hidden>
+          <!-- CALCTRANS -->
+          <div class="viz-card">
+            <div class="viz-head">
+              <span class="viz-title">Coupled Windings / Transformer (CALCTRANS)</span>
+              <span class="viz-sub">2-Winding distributed solve</span>
+            </div>
+            <div class="control-row">
+              <label>Primary<select id="trans-primary"></select></label>
+              <label>Secondary<select id="trans-secondary"></select></label>
+              <label>Ground term. · Ω<input id="trans-termination" type="number" value="0" step="any"></label>
+              <label>Start · GHz<input id="trans-start" type="number" value="0.1" min="0" step="any"></label>
+              <label>Stop · GHz<input id="trans-end" type="number" value="1" min="0" step="any"></label>
+              <label>Step · GHz<input id="trans-step" type="number" value="0.1" min="0" step="any"></label>
+            </div>
+            <div class="action-cluster" style="margin-top:8px">
+              <button type="button" class="btn btn-sm btn-accent" id="trans-solve" disabled>Solve Coupled ↗</button>
+              <button type="button" class="btn btn-sm btn-emerald" id="trans-sweep" disabled>Sweep Coupled ↗</button>
+              <button type="button" class="btn btn-sm btn-danger" id="trans-stop" disabled>Cancel</button>
+            </div>
+            <p id="trans-sweep-state" class="status-inline">No port sweep samples.</p>
+
+            <div class="viz-grid-2">
+              <div>
+                <div class="kpi-grid-3">
+                  <div class="kpi-card kpi-highlight"><span class="kpi-label">Primary L1</span><strong id="trans-l1">—</strong></div>
+                  <div class="kpi-card kpi-highlight"><span class="kpi-label">Secondary L2</span><strong id="trans-l2">—</strong></div>
+                  <div class="kpi-card kpi-highlight"><span class="kpi-label">Coupling k</span><strong id="trans-k">—</strong></div>
+                </div>
+                <p id="trans-details" class="details-mono">Generate or add two windings, then solve the original narrowband transformer model.</p>
+                <div class="export-bar">
+                  <label class="inline-select"><span>Param</span>
+                    <select id="trans-parameter">
+                      <option value="s">S · scattering</option>
+                      <option value="y">Y · admittance</option>
+                      <option value="trans">Transformer model</option>
+                    </select>
+                  </label>
+                  <label class="inline-select"><span>Format</span>
+                    <select id="trans-format">
+                      <option value="rect">Rectangular</option>
+                      <option value="polar">Polar</option>
+                    </select>
+                  </label>
+                  <button type="button" class="btn btn-xs" id="trans-s2p" disabled>.s2p ↓</button>
+                  <button type="button" class="btn btn-xs" id="trans-record" disabled>Native ↓</button>
+                  <button type="button" class="btn btn-xs" id="trans-sweep-csv" disabled>Sweep CSV ↓</button>
+                  <button type="button" class="btn btn-xs" id="trans-s-csv" disabled>S CSV ↓</button>
+                  <button type="button" class="btn btn-xs" id="trans-y-csv" disabled>Y CSV ↓</button>
+                  <button type="button" class="btn btn-xs" id="trans-z-csv" disabled>Z CSV ↓</button>
+                  <button type="button" class="btn btn-xs" id="trans-metrics-csv" disabled>Model CSV ↓</button>
+                </div>
+              </div>
+              <div>
+                <svg id="trans-diagram-svg" class="schematic-svg" viewBox="0 0 420 175" role="img" aria-label="Coupled windings equivalent schematic"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3PORT -->
+          <div class="viz-card">
+            <div class="viz-head">
+              <span class="viz-title">Three-Port Network (3PORT)</span>
+              <div class="action-cluster">
+                <label class="file-chip">Import native capture<input id="three-backing-file" type="file" accept=".json,application/json" hidden></label>
+                <button type="button" class="btn btn-xs" id="three-clear-backing" disabled>Clear capture</button>
+              </div>
+            </div>
+            <p id="three-backing-status" class="hint">Normal numerical solve. Optional native-state capture replays historical output.</p>
+            <div class="control-row">
+              <label>Winding 1<select id="three-first"></select></label>
+              <label>Winding 2<select id="three-second"></select></label>
+              <label>Winding 3<select id="three-third"></select></label>
+              <label>Start · GHz<input id="three-start" type="number" value="0.1" min="0" step="any"></label>
+              <label>Stop · GHz<input id="three-end" type="number" value="1" min="0" step="any"></label>
+              <label>Step · GHz<input id="three-step" type="number" value="0.1" min="0" step="any"></label>
+            </div>
+            <div class="action-cluster" style="margin-top:8px">
+              <button type="button" class="btn btn-sm btn-accent" id="three-solve" disabled>Solve 3-Port ↗</button>
+              <button type="button" class="btn btn-sm btn-emerald" id="three-sweep" disabled>Sweep 3-Port ↗</button>
+              <button type="button" class="btn btn-sm btn-danger" id="three-stop" disabled>Cancel</button>
+            </div>
+            <p id="three-sweep-state" class="status-inline">No port sweep samples.</p>
+            <div class="kpi-grid-3">
+              <div class="kpi-card"><span class="kpi-label">L1</span><strong id="three-l1">—</strong></div>
+              <div class="kpi-card"><span class="kpi-label">L2</span><strong id="three-l2">—</strong></div>
+              <div class="kpi-card"><span class="kpi-label">L3</span><strong id="three-l3">—</strong></div>
+            </div>
+            <p id="three-details" class="details-mono">Generate or add three windings, then solve the original three-port model.</p>
+            <div class="matrix-table-wrap">
+              <table class="data-table" id="three-matrix-table"></table>
+            </div>
+            <div class="export-bar">
+              <label class="inline-select"><span>Param</span>
+                <select id="three-parameter">
+                  <option value="z">Z · impedance</option>
+                  <option value="y">Y · admittance</option>
+                  <option value="s">S · scattering, 50 Ω</option>
+                </select>
+              </label>
+              <label class="inline-select"><span>Format</span>
+                <select id="three-format">
+                  <option value="rect">Rectangular</option>
+                  <option value="polar">Polar</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn-xs" id="three-s3p" disabled>Touchstone .s3p ↓</button>
+              <button type="button" class="btn btn-xs" id="three-record" disabled>Native Record ↓</button>
+              <button type="button" class="btn btn-xs" id="three-sweep-csv" disabled>Sweep CSV ↓</button>
+              <button type="button" class="btn btn-xs" id="three-raw-csv" disabled>Raw Matrix CSV ↓</button>
+              <button type="button" class="btn btn-xs" id="three-metrics-csv" disabled>Model CSV ↓</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SELF-RESONANCE (SELFRES) & OPTIMIZER (SWEEP / SWEEPMM) -->
+        <section class="dock-pane" id="tab-pane-opt" hidden>
+          <!-- SELFRES -->
+          <div class="viz-card">
+            <div class="viz-head">
+              <span class="viz-title">Self-Resonance Search (SELFRES / SLOW)</span>
+              <span class="viz-sub">Uses CAP device, ground &amp; mesh</span>
+            </div>
+            <div class="control-row">
+              <label>Start · GHz<input id="selfres-start" type="number" value="1" min="0.000001" step="any"></label>
+              <label>End · GHz<input id="selfres-end" type="number" value="40" min="0.000001" step="any"></label>
+              <label>Step · GHz<input id="selfres-step" type="number" value="0.01" min="0.000000001" step="any"></label>
+              <label>Mode
+                <select id="selfres-mode">
+                  <option value="single">Single-ended</option>
+                  <option value="differential">Differential</option>
+                </select>
+              </label>
+              <label>Budget<input id="selfres-budget" type="number" value="101" min="1" max="101" step="1"></label>
+            </div>
+            <div class="action-cluster" style="margin-top:8px">
+              <button type="button" class="btn btn-sm btn-accent" id="selfres-search" disabled>Search Self-Resonance ↗</button>
+              <button type="button" class="btn btn-sm btn-danger" id="selfres-stop" disabled>Cancel</button>
+              <button type="button" class="btn btn-sm" id="selfres-csv" disabled>History CSV ↓</button>
+            </div>
+            <p id="selfres-state" class="status-inline">No self-resonance search yet.</p>
+            <p id="selfres-result" class="details-mono"></p>
+            <div class="table-scroll">
+              <table class="data-table" id="selfres-trace">
+                <thead><tr><th>#</th><th>GHz Analyzed</th><th>Imag(Z) · Ω</th></tr></thead>
+                <tbody id="selfres-rows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- OPTIMIZER (SWEEP / SWEEPMM) -->
+          <div class="viz-card">
+            <div class="viz-head">
+              <span class="viz-title">Coil Design Optimizer (SWEEP / SWEEPMM)</span>
+              <span class="viz-sub">Multi-candidate PI2 search</span>
+            </div>
+            <div class="control-row">
+              <label>Search Command
+                <select id="opt-search-kind">
+                  <option value="SWEEP">SWEEP · square / polygon</option>
+                  <option value="SWEEPMM">SWEEPMM · multi-metal</option>
+                </select>
+              </label>
+              <label>Candidate Budget<input id="opt-limit" type="number" min="1" max="1000" value="100" step="1"></label>
+              <label>Selected Candidate<select id="opt-choice" disabled></select></label>
+            </div>
+            <label class="field-full" style="margin-top:8px">Original SWEEP Keywords
+              <textarea id="opt-keywords" rows="3" maxlength="255">FNAME=grid:NAME=OPT:FREQ=1:LMIN=.01:LMAX=1:MINQ=.1:AMIN=40:AINC=10:AMAX=40:SMIN=8:SINC=1:SMAX=8:WMIN=8:WINC=1:WMAX=8:SIDES=4:SIMTYPE=2</textarea>
+            </label>
+            <div class="action-cluster" style="margin-top:8px">
+              <button type="button" class="btn btn-sm btn-accent" id="opt-search" disabled>Run Design Search ↗</button>
+              <button type="button" class="btn btn-sm btn-danger" id="opt-stop" disabled>Cancel</button>
+              <button type="button" class="btn btn-sm btn-emerald" id="opt-load-best" disabled>Load Best Geometry ★</button>
+              <button type="button" class="btn btn-sm" id="opt-apply" disabled>Use Selected ↗</button>
+              <button type="button" class="btn btn-sm" id="opt-csv" disabled>Candidates CSV ↓</button>
+            </div>
+            <p id="opt-state" class="status-inline">No coil-design search yet.</p>
+
+            <div class="viz-grid-2">
+              <div>
+                <div class="viz-head"><span class="viz-title">Q1 vs Inductance (nH) Pareto Scatter</span></div>
+                <svg id="opt-scatter-svg" class="frequency-plot" viewBox="0 0 540 220" role="img" aria-label="Optimizer Q versus Inductance scatter plot"></svg>
+              </div>
+              <div>
+                <div class="viz-head"><span class="viz-title">Candidate Leaderboard</span></div>
+                <div class="table-scroll">
+                  <table class="data-table" id="opt-leaderboard-table">
+                    <thead><tr><th>#</th><th>A / W / S / N</th><th>L (nH)</th><th>Q1</th><th>Status</th></tr></thead>
+                    <tbody id="opt-leaderboard-rows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: DIAGNOSTICS & COMMAND LOG -->
+        <section class="dock-pane" id="tab-pane-diag" hidden>
+          <div class="kpi-grid-4">
+            <div class="kpi-card"><span class="kpi-label">Last Solve Duration</span><strong id="diag-last-ms">—</strong></div>
+            <div class="kpi-card"><span class="kpi-label">Total Solves</span><strong id="diag-solve-count">0</strong></div>
+            <div class="kpi-card"><span class="kpi-label">Green-Table Memo</span><strong id="diag-memo">Active (128 MiB cap)</strong></div>
+            <div class="kpi-card"><span class="kpi-label">Last Green Hash</span><strong id="diag-green-hash">—</strong></div>
+          </div>
+          <div class="viz-card">
+            <div class="viz-head">
+              <span class="viz-title">ASITIC Diagnostics &amp; Command Log</span>
+              <div class="action-cluster">
+                <button type="button" class="btn btn-xs" id="diag-copy-log">Copy Log</button>
+                <button type="button" class="btn btn-xs" id="diag-clear-log">Clear</button>
+              </div>
+            </div>
+            <pre class="log-console" id="diag-log">reASITIC RF EM Workbench initialized.</pre>
+          </div>
+          <div class="fidelity-note">
+            <strong>Numerical Fidelity</strong>
+            <span>Retains ASITIC’s conductor, filament, layered capacitance, eddy, and distributed network models compiled to WebAssembly with adaptive software precision and guarded error-power evaluation.</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- PERSISTENT WORKBENCH STATUS BAR -->
+      <div class="status-strip">
+        <span class="status-dot" id="status-dot"></span>
+        <p id="status" role="status" aria-live="polite">The first layout will generate when the kernel is ready.</p>
+      </div>
+    </main>
+  </div>
+
+  <footer class="workbench-footer">
+    <span>C++17 + WebAssembly · 100% local EM computation</span>
+    <span>
+      <a href="licenses/libbf/COPYING">LibBF license</a> ·
+      <a href="licenses/glibc-math/NOTICE">Math runtime licenses</a>
+    </span>
+    <span>Based on ASITIC 10.20.99</span>
+  </footer>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

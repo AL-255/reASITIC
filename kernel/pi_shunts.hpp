@@ -28,9 +28,10 @@ bool pi_branch_impedances(const double* series,const PiShunts& shunts,
 // interior nodes. Optional PI4 pads are subtracted before binary64 rounding.
 // Inputs and outputs are column-major interleaved complex values; node_cap is
 // the n*n capacitance-only nodal block. with_pads may receive the raw ports.
+// Optional shunts receives common-mode shunts from the same factorization.
 bool folded_port_network(const double* cap,const double* ind,int n,int cap_stride,int ind_stride,
                          const double* pads,int pad_stride,double* ports,double* node_cap,
-                         double* with_pads=nullptr);
+                         double* with_pads=nullptr,PiShunts* shunts=nullptr);
 // Column-major physical capacitance/branch admittance matrices. Compute the
 // two port row sums by a common-mode drive, without subtracting large Y cells.
 bool common_mode_shunts(const double* cap,const double* ind,int n,int cap_stride,int ind_stride,
@@ -41,8 +42,21 @@ bool extended_common_mode_shunts(const double* cap,const double* impedance,int n
                                 int cap_stride,int ind_stride,PiShunts& out);
 // PIX port solve after eliminating chain currents. Ports are column-major;
 // currents/voltages contain the n+1 states for V(0)=1, V(n)=0. All buffers
-// store interleaved real/imaginary binary64 values.
+// store interleaved real/imaginary binary64 values. Optional shunts receives
+// extended common-mode shunts from the same factorization.
 bool extended_port_network(const double* cap,const double* impedance,int n,
                            int cap_stride,int ind_stride,double* ports,
-                           double* currents,double* voltages);
+                           double* currents,double* voltages,PiShunts* shunts=nullptr);
+// Scoped target for fusing common-mode shunt computation into the port solve.
+class FusedShuntsScope {
+    PiShunts* prev_target;
+    bool* prev_captured;
+public:
+    FusedShuntsScope(PiShunts* target,bool* captured);
+    ~FusedShuntsScope();
+    FusedShuntsScope(const FusedShuntsScope&)=delete;
+    FusedShuntsScope& operator=(const FusedShuntsScope&)=delete;
+};
+PiShunts* active_fused_shunts_target();
+void mark_fused_shunts_captured();
 }

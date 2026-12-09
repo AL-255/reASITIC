@@ -245,7 +245,7 @@ using namespace asitic;
         else:
             signature='void generate_potential_tables(int source,int target,const PotentialTableGeometry& g,PotentialTableOutput out,SolverMemory memory,WarningSink status) {'
             assert s.count(signature)==1
-            s=s.replace(signature,signature+'\n#ifdef __EMSCRIPTEN__\n    if(!reasitic::reference_numerics()){reasitic::generate_portable_potential_tables(source,target,g,out,memory,status);return;}\n#endif\n')
+            s=s.replace(signature,signature+'\n#if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_POTENTIAL)\n    if(!reasitic::reference_numerics()){reasitic::generate_portable_potential_tables(source,target,g,out,memory,status);return;}\n#endif\n')
             s='#include "portable_potential.hpp"\n'+s
             old='out.xy[x*(g.nx+1)+y]'
             new='out.xy[x*((reasitic::reference_numerics()?g.nx:g.ny)+1)+y]'
@@ -254,6 +254,123 @@ using namespace asitic;
             s=s.replace(scratch,'memory.arrays.get(static_cast<unsigned>(reasitic::reference_numerics()?nx:(nx>ny?nx:ny))*32u)')
         assert s.count(old)==1
         return '#include "numerical_policy.hpp"\n#include "potential_grid.hpp"\n'+s.replace(old,new)
+    if name=='impedance':
+        s=(ROOT/'vendor/asitic/src/impedance.cpp').read_text()
+        old_loop=s[s.index('    int row_base=0;'):s.index('    return true;\n}')]
+        # Precompute each filament once instead of 2*F times across all F^2 pairs,
+        # and skip the discarded lower triangle (row > col). Output is bit-identical.
+        new_loop='''    int total_filaments=0;
+    for(int i=0;i<ctx.segment_count;++i)total_filaments+=ctx.width_counts[i]*ctx.thickness_counts[i];
+    static Filament cached[1024];
+    const bool use_cache=total_filaments<=1024;
+    if(use_cache) {
+        int idx=0;
+        for(int i=0;i<ctx.segment_count;++i) {
+            const int ni=ctx.width_counts[i]*ctx.thickness_counts[i];
+            for(int ii=0;ii<ni;++ii) {
+                build_filament(*ctx.segments[i],cached[idx++],ctx.origin,0,
+                               (ii/ctx.thickness_counts[i])%ctx.width_counts[i],ii%ctx.thickness_counts[i],
+                               1,ctx.width_counts[i],ctx.thickness_counts[i],settings);
+            }
+        }
+    }
+    int row_base=0;
+    for(int i=0;i<ctx.segment_count;++i) {
+        const int ni=ctx.width_counts[i]*ctx.thickness_counts[i];
+        for(int ii=0;ii<ni;++ii) {
+            const int row=row_base+ii;
+            Filament local_a;
+            if(!use_cache)build_filament(*ctx.segments[i],local_a,ctx.origin,0,
+                                         (ii/ctx.thickness_counts[i])%ctx.width_counts[i],ii%ctx.thickness_counts[i],
+                                         1,ctx.width_counts[i],ctx.thickness_counts[i],settings);
+            const Filament& a=use_cache?cached[row]:local_a;
+            {
+                const long double length=distance(a.values+3,a.values);
+                double inductance=0;
+                long double resistance=0;
+                if(eps < length) {
+                    const long double width=a.values[6], thick=a.values[7];
+                    const long double sum=width+thick;
+                    inductance=binary64((length*0x1.a36e2eb1c432dp-13L)
+                                         *((x87::log((length+length)/sum)+0x1.004039abf3387p-1L)
+                                           +sum/(length*3.0L)));
+                    resistance=((length/width)*settings.metals[a.metal].resistance)*ctx.thickness_counts[i];
+                }
+                out.at(row,row)={binary64(resistance),binary64(static_cast<long double>(omega)*inductance)};
+            }
+            int column_base=row_base;
+            for(int j=i;j<ctx.segment_count;++j) {
+                const int nj=ctx.width_counts[j]*ctx.thickness_counts[j];
+                const int jj_start=(j==i)?(ii+1):0;
+                for(int jj=jj_start;jj<nj;++jj) {
+                    const int col=column_base+jj;
+                    Filament local_b;
+                    if(!use_cache)build_filament(*ctx.segments[j],local_b,ctx.origin,0,
+                                                 (jj/ctx.thickness_counts[j])%ctx.width_counts[j],jj%ctx.thickness_counts[j],
+                                                 1,ctx.width_counts[j],ctx.thickness_counts[j],settings);
+                    const Filament& b=use_cache?cached[col]:local_b;
+                    double mutual;
+                    const char* message=nullptr;
+                    if(segment_mutual(a.values,b.values,&mutual,&message)==-1) {
+                        warnings.emit("Error:  CalcMutInd error.");return false;
+                    }
+                    if(message) warnings.emit(message);
+                    out.at(row,col)={0.0,binary64(static_cast<long double>(omega)*mutual)};
+                }
+                column_base+=nj;
+            }
+        }
+        row_base+=ni;
+    }
+'''
+        return s.replace(old_loop,new_loop,1)
+    if name=='solver':
+        s=(ROOT/'vendor/asitic/src/solver.cpp').read_text()
+        sym_sig='bool invert_matrix_allocated(ComplexMatrix& value,bool mirror,SolverMemory memory,WarningSink warnings) {'
+        sym_fast='''
+#if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_LAPACK)
+    if(!reasitic::reference_numerics()) {
+        if(!reasitic::portable_invert_symmetric(value.rows,reinterpret_cast<double*>(value.data),mirror)) {
+            warnings.emit("Error:  Matrix factorization produced a singular matrix.");
+            return false;
+        }
+        return true;
+    }
+#endif'''
+        gen_sig='bool invert_general_allocated(ComplexMatrix& value,SolverMemory memory,lapack::GeneralInverseRuntime runtime) {'
+        gen_fast='''
+#if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_LAPACK)
+    if(!reasitic::reference_numerics()) {
+        if(!reasitic::portable_invert_general(value.rows,reinterpret_cast<double*>(value.data))) {
+            if(runtime.cleanup)runtime.cleanup(runtime.user);
+            runtime.warnings.emit("Error:  Error in matrix factorization.");
+            return false;
+        }
+        return true;
+    }
+#endif'''
+        old_work='    auto* work=complex_vector(n,memory,warnings);\n    auto* pivots=static_cast<int*>(memory.arrays.get(static_cast<unsigned>(n)*4u));\n    if(!pivots)warnings.emit("Error: NULL pointer in MV_Vector(int) constructor.\\n       Most likely out of memory... ");\n    const ComplexMatrixView dense{value.data,n};\n    int info=lapack::factor_symmetric_upper_workspace(n,dense,pivots,work,n);'
+        new_work='    const int work_size=(reasitic::reference_numerics() || n<=64)?n:n*64;\n    auto* work=complex_vector(work_size,memory,warnings);\n    auto* pivots=static_cast<int*>(memory.arrays.get(static_cast<unsigned>(n)*4u));\n    if(!pivots)warnings.emit("Error: NULL pointer in MV_Vector(int) constructor.\\n       Most likely out of memory... ");\n    const ComplexMatrixView dense{value.data,n};\n    int info=lapack::factor_symmetric_upper_workspace(n,dense,pivots,work,work_size);'
+        assert s.count(sym_sig)==1 and s.count(gen_sig)==1 and s.count(old_work)==1
+        s=s.replace(sym_sig,sym_sig+sym_fast,1).replace(gen_sig,gen_sig+gen_fast,1).replace(old_work,new_work,1)
+        return '#include "numerical_policy.hpp"\n#include "portable_lapack.hpp"\n'+s
+    if name=='green':
+        s=(ROOT/'vendor/asitic/src/green.cpp').read_text()
+        osc_sig='long double green_oscillating_kernel(double k,double frequency,const GreenLayers& layers,\n                                     double height,double separation) {'
+        osc_fast='''
+#if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_GREEN)
+    if(!reasitic::reference_numerics())
+        return reasitic::portable_green_oscillating_kernel(k,frequency,layers.layer1,layers.layer2,layers.depth,height,separation);
+#endif'''
+        ref_sig='long double green_reflection_kernel(double k,double height) {'
+        ref_fast='''
+#if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_GREEN)
+    if(!reasitic::reference_numerics())
+        return reasitic::portable_green_reflection_kernel(k,height);
+#endif'''
+        assert s.count(osc_sig)==1 and s.count(ref_sig)==1
+        s=s.replace(osc_sig,osc_sig+osc_fast,1).replace(ref_sig,ref_sig+ref_fast,1)
+        return '#include "numerical_policy.hpp"\n#include "portable_green.hpp"\n'+s
     if name=='quadrature':
         s=(ROOT/'vendor/asitic/src/quadrature.cpp').read_text();needle='double error_power(double x) {'
         assert s.count(needle)==1
@@ -373,13 +490,15 @@ def generate(clang=None):
     # Public interfaces must use the same retained type as their bodies.
     for p in (ROOT/'vendor/asitic/include/asitic').glob('*.hpp'):
         out=target/'asitic'/p.name;out.parent.mkdir(exist_ok=True)
-        out.write_text(p.read_text().replace('long double','SoftReal').replace('static_assert(__LDBL_MANT_DIG__ == 64,', 'static_assert(sizeof(SoftReal) == 16,'))
+        content=p.read_text().replace('long double','SoftReal').replace('static_assert(__LDBL_MANT_DIG__ == 64,', 'static_assert(sizeof(SoftReal) == 16,')
+        if not out.exists() or out.read_text()!=content:out.write_text(content)
     proof={}
     for name in SOURCES:
         native=source(name)
         if name.startswith('shape_') or name=='native_creators' or name in ('legacy_complex','potential','potential_tables','potential_cache','contacts','potential_solver','green','green_integration','quadrature','quadrature_wrappers','oscillatory','eddy','technology','network','node_equations','combined_network','later_analysis','three_port','three_port_analysis','three_port_transforms','two_port_output','port_sweep','port_records','extended_node','extended_driver','extended_analysis','frequency_geometry','geometry_parser','geometry_edit','geometry_dispatch','self_resonance','capacitor_ports'):
             native,proof[name]=expose(name,native,clang)
-        (target/(name+'.cpp')).write_text(translate(name,native))
+        out=target/(name+'.cpp');content=translate(name,native)
+        if not out.exists() or out.read_text()!=content:out.write_text(content)
     evidence=ROOT/'build/evidence';evidence.mkdir(exist_ok=True)
     (evidence/'implicit-stores.json').write_text(json.dumps(proof,indent=2)+'\n')
     return target

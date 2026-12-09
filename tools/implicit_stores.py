@@ -9,7 +9,7 @@ import hashlib,json,os,shutil,subprocess
 ROOT=Path(__file__).resolve().parents[1]
 
 def compiler_path(explicit=None):
-    if explicit:return str(explicit)
+    if explicit and Path(explicit).is_file():return str(explicit)
     sdk=os.environ.get('EMSDK')
     candidates=[Path(sdk)/'upstream/bin/clang++'] if sdk else []
     if shutil.which('clang++'):candidates.append(Path(shutil.which('clang++')))

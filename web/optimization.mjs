@@ -12,7 +12,7 @@ export function createOptimizationCandidate(kernel,name,descriptor,append=false)
   if(!Array.isArray(descriptor)||descriptor.length!==10||descriptor.some(v=>!Number.isFinite(v)))throw Error('Use a complete optimizer descriptor.');
   const p=kernel._malloc(80);try{kernel.HEAPF64.set(descriptor,p/8);return withString(kernel,name,text=>{const result=JSON.parse(kernel.UTF8ToString(kernel._optimization_create(text,p,append?1:0)));if(result.error)throw Error(result.error);result.warnings=kernel.UTF8ToString(kernel._last_warnings());return result;});}finally{kernel._free(p);}
 }
-export function optimizationAccept(kernel,plan,pi){return Boolean(kernel._optimization_accept(pi.inductance_h,pi.quality_first,plan.inductance_min,plan.inductance_max,plan.minimum_quality));}
+export function optimizationAccept(kernel,plan,pi){return Boolean(kernel._optimization_accept(pi?.inductance_h??NaN,pi?.quality_first??NaN,plan.inductance_min,plan.inductance_max,plan.minimum_quality));}
 export function optimizationCSV(samples){
   const metrics=['inductance_h','resistance','capacitance_second_f','capacitance_first_f','resistance_second','resistance_first','quality_first','quality_second','quality_differential'];
   const columns=['index','accepted','length_or_radius_um','width_um','spacing_um','turns','frequency_hz',...metrics.map(k=>k.startsWith('resistance')?k+'_ohm':k),'error'];
