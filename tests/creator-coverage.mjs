@@ -25,7 +25,7 @@ const worker=new Worker(new URL('data:text/javascript,'+encodeURIComponent(boots
 worker.on('message',data=>waiters.length?waiters.shift()(data):inbox.push(data));
 function next(){if(inbox.length)return Promise.resolve(inbox.shift());return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Creator coverage worker timeout')),counts?180000:30000);waiters.push(data=>{clearTimeout(timer);resolve(data);});});}
 let id=0;async function send(data){worker.postMessage({id:++id,...data});const result=await next();assert.equal(result.id,id);assert.ok(!result.error,result.error);return result;}
-const kernel=await make(),mesh={length:1000,width:1000,thickness:1000,subdivision_trigger:1000},reports=[];
+const kernel=await make(),mesh={length:1000,width:1000,thickness:1000,subdivision_trigger:1000},reports=[];kernel._set_physics_mode(0);
 let fields=0,matrices=0,worstMatrixError=0;
 mkdirSync(`build/gds-${proofName}`,{recursive:true});
 try{
@@ -53,7 +53,7 @@ try{
       // LMAT prints ten significant digits; compare the whole matrix at that precision.
       assert.ok(relativeError<=1e-10,`${c.name}/${name} original LMAT relative error ${relativeError}`);worstMatrixError=Math.max(worstMatrixError,relativeError);
       if(expected.length>128)console.log(`${c.name}/${name}: ${expected.length}×${expected.length} original LMAT reference passes; checking worker`);
-      const result=await send({action:'simulate',winding,frequency_ghz:1,mesh,filament_limit:1024});assert.deepEqual(result.simulation.matrix,solved.matrix,c.name+' worker matrix');matrices++;
+      const result=await send({action:'simulate',physics_mode:false,winding,frequency_ghz:1,mesh,filament_limit:1024});assert.deepEqual(result.simulation.matrix,solved.matrix,c.name+' worker matrix');matrices++;
     }
     reports.push({name:c.name,technology:c.technology,shapes:actual.shapes.length,original_creator_exit_status:original.creator_exit_status});
   }

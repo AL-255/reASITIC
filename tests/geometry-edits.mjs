@@ -6,7 +6,7 @@ import make from '../dist/asitic.js';
 import {configureKernel,parseTechnology,createGeometry,editGeometry} from '../web/technology.mjs';
 import {parseCreatorCommand} from '../web/creators.mjs';
 import {polygons,writeGDS} from '../web/gds.mjs';
-const text=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(text),definitions=readFileSync('tests/fixtures/geometry-edit-cases.json','utf8'),cases=JSON.parse(definitions).cases,fixture=JSON.parse(readFileSync('tests/fixtures/original-geometry-edits.json','utf8')),kernel=await make();
+const text=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(text),definitions=readFileSync('tests/fixtures/geometry-edit-cases.json','utf8'),cases=JSON.parse(definitions).cases,fixture=JSON.parse(readFileSync('tests/fixtures/original-geometry-edits.json','utf8')),kernel=await make();kernel._set_physics_mode(0);
 const hash=s=>createHash('sha256').update(s).digest('hex');assert.equal(hash(text),fixture.technology_sha256);assert.equal(hash(definitions),fixture.case_definition_sha256);
 let fields=0,matrices=0;const reports=[];
 function physical(actual,expected,path){
