@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import createKernel from '../dist/asitic.js';
 import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
-const kernel=await createKernel(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8'));configureKernel(kernel,technology);
+const kernel=await createKernel(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8'));kernel._set_physics_mode(0);configureKernel(kernel,technology);
 const keywords='NAME=A:LEN=40:WID=5:METAL=M1:XORG=10:YORG=20',before=createGeometry(kernel,2,keywords);
 const solve=(mode=1,layers=[0,1],budget=250000)=>JSON.parse(kernel.UTF8ToString(kernel._simulate_eddy(0,1e9,1000,1000,1000,1000,128,mode,layers.length,layers[0]??0,layers[1]??0,budget)));
 const old=JSON.parse(kernel.UTF8ToString(kernel._simulate(0,1e9,1000,1000,1000,1000,128)));assert.deepEqual(solve(0).matrix,old.matrix);

@@ -5,7 +5,7 @@ extern "C" int atoi(const char*);
 #endif
 namespace {
 bool reference_mode=false;
-bool physics_enabled=false;
+bool physics_enabled=true;
 bool physics_explicit=false;
 bool resolve_physics_mode(){
     if(reference_mode)return false;

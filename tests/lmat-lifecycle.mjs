@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import createKernel from '../dist/asitic.js';
 import {parseTechnology,configureKernel,generateGeometry} from '../web/technology.mjs';
-const k=await createKernel();configureKernel(k,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));
+const k=await createKernel();k._set_physics_mode(0);configureKernel(k,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));
 const simulate=(index,frequency=1e9,cells=[1000,1000,1000,1000],limit=256)=>JSON.parse(k.UTF8ToString(k._simulate(index,frequency,...cells,limit)));
 assert.match(simulate(0).error,/Generate/);
 for(const [kind,label] of [[6,'planar transformer'],[7,'3D transformer']]){

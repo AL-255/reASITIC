@@ -2,6 +2,7 @@
 extern "C" const char* port_frequency_schedule(double,double,double,int);
 extern "C" void reset_technology();
 extern "C" void set_reference_numerics(int);
+extern "C" void set_physics_mode(int);
 extern "C" void set_metal(int,double,double,double,int);
 extern "C" const char* set_metal_rules(int,double,double);
 extern "C" void set_substrate(int,double);
@@ -51,6 +52,9 @@ extern "C" const char* edit_geometry(const char*,double,double,double,int);
 extern "C" const char* self_resonance_plan(double,double,double,int,int,int,int,const double*,int);
 extern "C" int main(int argc,char** argv,char**) {
     if(const char* diagnostic=getenv("REASITIC_REFERENCE_NUMERICS"))set_reference_numerics(atoi(diagnostic));
+#if !defined(REASITIC_PORTABLE_POTENTIAL) && !defined(REASITIC_PORTABLE_GREEN)
+    if(!getenv("REASITIC_PHYSICS_MODE"))set_physics_mode(0);
+#endif
     if(argc==4 && __builtin_strcmp(argv[1],"--three-conversion")==0){auto* file=fopen(argv[3],"rb");if(!file)return 2;double values[18];const bool read=fread(values,8,18,file)==18;fclose(file);if(!read)return 2;puts(probe_three_port_conversion(values,atoi(argv[2])));return 0;}
     if(argc==2 && __builtin_strcmp(argv[1],"--solver-limits")==0){puts(solver_limits());return 0;}
     if(argc==4 && __builtin_strcmp(argv[1],"--potential-contact")==0){puts(probe_potential_contact(atoi(argv[2]),atoi(argv[3])));return 0;}

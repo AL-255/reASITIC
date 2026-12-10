@@ -812,6 +812,7 @@ def check_pi(actual_res: dict, ref_pi: dict, label: str):
 def verify_suite(golden: dict, ref_numerics: int, mode_label: str) -> tuple[bool, list[dict]]:
     kc = KernelClient(RUNNER_BIN)
     kc.cmd("SET_REF_NUM", ref_numerics)
+    kc.cmd("SET_PHYSICS_MODE", 0)
     kc.cmd("SET_MEMO", 0)  # disable memo so timing reflects uncached parity per mode
 
     golden_map = {c["id"]: c for c in golden["cases"]}

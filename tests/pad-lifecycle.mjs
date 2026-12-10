@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import createKernel from '../dist/asitic.js';import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
-const kernel=await createKernel();configureKernel(kernel,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));
+const kernel=await createKernel();kernel._set_physics_mode(0);configureKernel(kernel,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));
 let before;for(const [i,keywords]of ['NAME=A:LEN=100:WID=40:METAL=M1:XORG=100:YORG=100','NAME=P1:LEN=64:WID=64:METAL=M1:XORG=36:YORG=100','NAME=P2:LEN=64:WID=64:METAL=M1:XORG=200:YORG=100','NAME=G:LEN=100:WID=40:METAL=M2:XORG=100:YORG=100'].entries())before=createGeometry(kernel,2,keywords,'',{append:i>0});
 const base=[3,2,1,0,1e9,1000,1000,1000,1000,1000,512,512,16,16,512,1024,0,2,0,1,250000],solve=changes=>{const args=[...base];for(const [i,v]of Object.entries(changes??{}))args[i]=v;return JSON.parse(kernel.UTF8ToString(kernel._simulate_pad_network(...args)));};
 const expected=solve();assert.ok(!expected.error,expected.error);assert.equal(expected.model,'PI4');assert.equal(expected.filaments,19);assert.equal(expected.pad_capacitance_matrix.length,2);assert.equal(expected.contacts,4);assert.equal(expected.pad_contacts,3);

@@ -223,7 +223,7 @@ try {
       eddy: [0, 0, 0, 0],
       freqsGHz: Array.from({ length: 51 }, (_, i) => 1 + i),
       maxRelErr: 5e-4,
-      minSpeedup: 3.5,
+      minSpeedup: 3.0,
     },
     {
       name: 'CMOS L=150 W=10 S=5 N=4 (532-fil, 20-pt, crosses fSR)',

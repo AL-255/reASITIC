@@ -93,6 +93,8 @@ try{
   $('native-command').value=qualityCase.command;$('native-command').oninput();$('controls').onsubmit({preventDefault(){}});await response(++applied);
   assert.equal($('cap-fftx').value,'64','Generating geometry reset the selected FFT grid');assert.equal($('cap-ffty').value,'64');
   $('edit-commands').value='UNSELECT';$('apply-edit').onclick();await response(++applied);assert.equal($('cap-fftx').value,'64','Editing geometry reset the selected FFT grid');assert.equal($('cap-ffty').value,'64');
+  assert.equal($('physics-mode').checked,true,'Enhanced 3D Physics must default ON in UI');
+  $('physics-mode').checked=false;
   for(const [id,value]of Object.entries({'cell-length':1000,'cell-width':1000,'cell-thickness':1000,'cap-length':1000,'cap-width':1000,'cap-fftx':64,'cap-ffty':64,'eddy-mode':0,'eddy-layer-count':0,'network-start':5,'network-end':10,'network-step':2.5}))$(id).value=value;
   $('network-quality-sweep').onclick();let qualitySamples=0,qualityProgress=0;
   while(true){result=await response(++applied);if(result.port_sweep_progress){qualityProgress++;assert.equal(result.port_sweep_progress.index,qualitySamples);assert.match(sweepStates[applied-1],/Solving PI2 Q sample/);continue;}qualitySamples++;assert.equal(result.port_sweep.command,'PI2');if(result.port_sweep.done)break;}

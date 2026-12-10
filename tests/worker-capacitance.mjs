@@ -10,7 +10,7 @@ try {
   assert.equal((await next()).ready,true);
   let result=await send({id:1,action:'capacitance',frequency_ghz:1});assert.match(result.error,/Generate/);
   const technology=readFileSync('web/technology/CMOS.tek','utf8');result=await send({id:2,technology,creator:{id:2,keywords:'NAME=A:LEN=100:WID=40:METAL=M1:XORG=100:YORG=100'}});assert.equal(result.layout.shapes.length,1);
-  const request={action:'capacitance',frequency_ghz:1,mesh:{length:1000,width:1000},fft_x:8,fft_y:8,contact_limit:128,nativeInput:true};
+  const request={action:'capacitance',physics_mode:false,frequency_ghz:1,mesh:{length:1000,width:1000},fft_x:8,fft_y:8,contact_limit:128,nativeInput:true};
   result=await send({id:3,...request});assert.ok(!result.error,result.error);assert.match(result.capacitance.green_table_hash,/^[a-f0-9]{16}$/);relativeClose(result.capacitance.capacitance_f,3.168713072636854e-13,'Original wire capacitance');assert.equal(result.capacitance.contacts,1);const productionHash=result.capacitance.green_table_hash;
   result=await send({id:4,...request,ground:0});assert.equal(result.capacitance.contacts,1,'Native explicit same-device ground');
   result=await send({id:5,...request,unfolded:true});assert.equal(result.capacitance.unfolded,true);assert.equal(result.capacitance.capacitance_f,null);

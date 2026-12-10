@@ -6,7 +6,7 @@ import {parseTechnology,configureKernel,createGeometry} from '../web/technology.
 
 // Production uses the mathematical formulation, so compare independent original
 // reports at their published precision rather than a CPU's hidden low bits.
-const kernel=await createKernel();
+const kernel=await createKernel();kernel._set_physics_mode(0);
 const technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8'));
 const cases=JSON.parse(readFileSync('tests/fixtures/pad-cases.json','utf8')).cases;
 const originals=JSON.parse(readFileSync('tests/fixtures/original-pad.json','utf8')).cases;

@@ -15,7 +15,7 @@ try{
   for(const c of definitions){
     const reference=fixture.cases.find(v=>v.name===c.name);let text=technology;for(const [key,value]of [['fftx',c.grid[0]],['ffty',c.grid[1]]])text=text.replace(new RegExp('^\\s*'+key+'\\s*=.*$','mi'),key+' = '+value);
     await checked({technology:text,creator:c.creator});
-    const request={action:'resonance',winding:0,ground:c.ground?0:-1,start_ghz:c.bounds_ghz[0],end_ghz:c.bounds_ghz[1],step_ghz:c.step_ghz,mode:c.mode,fast_quantization:c.fast,native_iterations:c.native_iterations,mesh:{length:c.cells[0],width:c.cells[1],thickness:c.cells[2]},contact_mesh:{length:c.contact_cells[0],width:c.contact_cells[1]},fft_x:c.grid[0],fft_y:c.grid[1],automatic_cells:c.automatic_cells,nativeInput:true,filament_limit:1024,contact_limit:512,eddy:{mode:0,layers:[0,1]}};
+    const request={action:'resonance',physics_mode:false,winding:0,ground:c.ground?0:-1,start_ghz:c.bounds_ghz[0],end_ghz:c.bounds_ghz[1],step_ghz:c.step_ghz,mode:c.mode,fast_quantization:c.fast,native_iterations:c.native_iterations,mesh:{length:c.cells[0],width:c.cells[1],thickness:c.cells[2]},contact_mesh:{length:c.contact_cells[0],width:c.contact_cells[1]},fft_x:c.grid[0],fft_y:c.grid[1],automatic_cells:c.automatic_cells,nativeInput:true,filament_limit:1024,contact_limit:512,eddy:{mode:0,layers:[0,1]}};
     if(reference.native_fault){assert.match((await send(request)).error,/FAST.*fault/);continue;}
     worker.postMessage({id:++id,...request});const frames=[];
     do{const r=await next();assert.equal(r.id,id);assert.ok(!r.error,r.error);assert.equal(r.resonance.analyses,frames.length+1);frames.push(r.resonance);}while(!frames.at(-1).done);

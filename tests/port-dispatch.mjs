@@ -21,7 +21,7 @@ const worker=new Worker(new URL('data:text/javascript,'+encodeURIComponent(boots
 function next(){if(inbox.length)return Promise.resolve(inbox.shift());return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Port dispatch worker timeout')),30000);waiters.push(data=>{clearTimeout(timer);resolve(data);});});}
 let id=0;async function send(data){worker.postMessage({id:++id,...data});const result=await next();assert.equal(result.id,id);return result;}
 async function checked(data){const result=await send(data);assert.ok(!result.error,result.error);return result;}
-const k=await make(),reports=[];let rawFields=0,files=0,maxOriginalError=0,maxReferenceError=0,classified=0;
+const k=await make(),reports=[];k._set_physics_mode(0);let rawFields=0,files=0,maxOriginalError=0,maxReferenceError=0,classified=0;
 const plan=(index,extended)=>JSON.parse(k.UTF8ToString(k._port_analysis_plan(index,extended)));
 function solve(model,winding,hz,c,ground=c.model==='PI2'||c.explicit_ground?winding:-1){const cells=[...c.cells,...c.contact_cells].map(v=>k._normalize_value(v,7,.1,1)),solver=model==='PIX'?k._simulate_extended_network:k._simulate_network;return JSON.parse(k.UTF8ToString(solver(winding,ground,hz,...cells,512,512,...c.grid,512,1024,0,0,0,0,250000)));}
 try{
@@ -43,7 +43,7 @@ try{
       const reference=JSON.parse(execFileSync(process.env.MPMATH_PYTHON??'python3',[dispatch.model==='PIX'?'tools/reference_extended.py':'tools/reference_two_port.py'],{input:JSON.stringify(actual),encoding:'utf8',maxBuffer:16*1024*1024}));assert.equal(reference.mpmath_version,'1.3.0');maxReferenceError=Math.max(maxReferenceError,compare(actual.matrix.flat(2),reference.matrix.flat(2),c.name+' independent circuit',1e-12));
       actualSamples.push(actual);
     }
-    const request={action:'port-sweep',port_kind:'network',model:c.model,winding,ground:c.default_ground?-1:c.model==='PI2'||c.explicit_ground?winding:-1,start_ghz:c.range_ghz[0],stop_ghz:c.range_ghz[1],step_ghz:c.range_ghz[2],mesh:{length:c.cells[0],width:c.cells[1],thickness:c.cells[2]},contact_mesh:{length:c.contact_cells[0],width:c.contact_cells[1]},fft_x:c.grid[0],fft_y:c.grid[1],eddy:{mode:0,layers:[]},filament_limit:1024,contact_limit:512,nativeInput:true};
+    const request={action:'port-sweep',port_kind:'network',model:c.model,physics_mode:false,winding,ground:c.default_ground?-1:c.model==='PI2'||c.explicit_ground?winding:-1,start_ghz:c.range_ghz[0],stop_ghz:c.range_ghz[1],step_ghz:c.range_ghz[2],mesh:{length:c.cells[0],width:c.cells[1],thickness:c.cells[2]},contact_mesh:{length:c.contact_cells[0],width:c.contact_cells[1]},fft_x:c.grid[0],fft_y:c.grid[1],eddy:{mode:0,layers:[]},filament_limit:1024,contact_limit:512,nativeInput:true};
     worker.postMessage({id:++id,...request});const frames=[];
     do{const frame=await next();assert.equal(frame.id,id);assert.ok(!frame.error,c.name+': '+frame.error);assert.deepEqual(frame.network.dispatch,dispatch);assert.equal(frame.network.frequency_hz,actualSamples[frames.length].frequency_hz);assert.equal(Boolean(frame.warnings.includes(dispatch.warning)&&dispatch.warning),Boolean(dispatch.warning));frames.push(frame);}while(!frames.at(-1).port_sweep.done);
     assert.equal(frames.length,3);

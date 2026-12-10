@@ -7,7 +7,7 @@ import {parseTechnology,configureKernel,createGeometry} from '../web/technology.
 import {portSampleSummary,portSweepRecord,threePortSweepMatrixCSV,portSweepMetricsCSV} from '../web/port-sweep.mjs';
 const source='tests/fixtures/three-port-sweep-cases.json',cases=JSON.parse(readFileSync(source,'utf8')).cases,fixture=JSON.parse(readFileSync('tests/fixtures/original-three-port-sweep.json','utf8'));
 const hash=path=>createHash('sha256').update(readFileSync(path)).digest('hex');assert.equal(hash(source),fixture.case_definition_sha256);assert.equal(hash('web/technology/CMOS.tek'),fixture.technology_sha256);
-const kernel=await make(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')),hex=value=>{const b=Buffer.alloc(8);b.writeDoubleLE(value);return b.toString('hex');};let files=0,points=0,independentPoints=0;const reports=[];
+const kernel=await make(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')),hex=value=>{const b=Buffer.alloc(8);b.writeDoubleLE(value);return b.toString('hex');};kernel._set_physics_mode(0);let files=0,points=0,independentPoints=0;const reports=[];
 for(const item of cases){
   const v=item.case;configureKernel(kernel,technology);let before;
   for(const [i,c] of v.creators.entries())before=createGeometry(kernel,c.id,c.keywords,'',{append:i>0});
