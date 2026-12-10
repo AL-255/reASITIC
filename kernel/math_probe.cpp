@@ -92,6 +92,7 @@ extern "C" void free(void*);
 extern "C" const char* probe_potential_contact(int nx,int ny){
     static char output[256];
     if(reasitic::reference_numerics()||!reasitic::potential_grid_fits(nx,ny,1))return "{\"error\":\"Invalid potential probe dimensions\"}";
+    reasitic::PhysicsModeScope cosine_normalization_scope(false);
     using namespace asitic;
     auto* xy=static_cast<ComplexValue*>(calloc(static_cast<unsigned>((nx+1)*(ny+1)),16));
     auto* x=static_cast<ComplexValue*>(calloc(static_cast<unsigned>(2*nx),16));
