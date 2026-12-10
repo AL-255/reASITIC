@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import createKernel from '../dist/asitic.js';import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
-const kernel=await createKernel();configureKernel(kernel,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));
+const kernel=await createKernel();kernel._set_physics_mode(0);configureKernel(kernel,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));
 createGeometry(kernel,2,'NAME=A:LEN=100:WID=40:METAL=M1:XORG=100:YORG=100');const before=createGeometry(kernel,2,'NAME=B:LEN=100:WID=40:METAL=M3:XORG=100:YORG=180','',{append:true});
 const base=[1,0,-1,1e9,1000,1000,1000,1000,1000,512,512,16,16,512,1024,0,2,0,1,0,250000],solve=changes=>{const args=[...base];for(const [i,v]of Object.entries(changes??{}))args[i]=v;return JSON.parse(kernel.UTF8ToString(kernel._simulate_transformer(...args)));};
 const expected=solve();assert.ok(!expected.error,expected.error);assert.equal(Number(expected.transformer.coupling.toPrecision(3)),Number(JSON.parse(readFileSync('tests/fixtures/original-transformer.json')).cases[0].model_printed[5]));assert.ok(Math.abs(expected.transformer.coupling)<=1);

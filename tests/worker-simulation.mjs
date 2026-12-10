@@ -11,7 +11,7 @@ try{
     assert.equal((await next()).ready,true);
     send({id:1,kind:2,parameters:[40,40,5,2,1,50,8,0,-1,0,15,1],options:{nativeInput:true,grid:.1,snap:true},technology:readFileSync('web/technology/CMOS.tek','utf8')});assert.equal((await next()).layout.shapes.length,1);
     const coarse={length:1000,width:1000,thickness:1000,subdivision_trigger:1000};
-    send({id:2,action:'simulate',frequency_ghz:1,mesh:coarse,nativeInput:true});let result=await next();assert.ok(!result.error,result.error);assert.equal(result.simulation.matrix.length,1);assert.equal(result.simulation.matrix[0][0][0],.52);assert.ok(Math.abs(result.simulation.matrix[0][0][1]-.1620359035362161)<=1e-15);const expectedMatrix=result.simulation.matrix;assert.equal(result.simulation.filaments,1);
+    send({id:2,action:'simulate',physics_mode:false,frequency_ghz:1,mesh:coarse,nativeInput:true});let result=await next();assert.ok(!result.error,result.error);assert.equal(result.simulation.matrix.length,1);assert.equal(result.simulation.matrix[0][0][0],.52);assert.ok(Math.abs(result.simulation.matrix[0][0][1]-.1620359035362161)<=1e-15);const expectedMatrix=result.simulation.matrix;assert.equal(result.simulation.filaments,1);
     send({id:3,action:'sweep',frequencies_ghz:[.1,1,10],mesh:coarse,nativeInput:true});
     for(let i=0;i<3;i++){result=await next();assert.ok(!result.error,result.error);assert.equal(result.id,3);assert.equal(result.sweep.index,i);assert.equal(result.sweep.done,i===2);assert.equal('matrix' in result.simulation,i===2);assert.equal(result.simulation.frequency_hz,[1e8,1e9,1e10][i]);}
     send({id:4,action:'sweep',frequencies_ghz:Array.from({length:101},(_,i)=>.1+i/10),mesh:{length:50,width:.5,thickness:.1,subdivision_trigger:50},nativeInput:true});

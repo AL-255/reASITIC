@@ -15,7 +15,7 @@ export function createStateTracker(){
   let technology=null;
   let ops=[];
   let referenceNumerics=0;
-  let physicsMode=0;
+  let physicsMode=1;
   let potentialMemo=1;
   let compactOutput=0;
 

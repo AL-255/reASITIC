@@ -3,7 +3,7 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import make from '../dist/asitic.js';
 import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
-const kernel=await make(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')),cases=JSON.parse(readFileSync('tests/fixtures/portable-three-port-cases.json','utf8')).cases,reports=[];
+const kernel=await make(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')),cases=JSON.parse(readFileSync('tests/fixtures/portable-three-port-cases.json','utf8')).cases,reports=[];kernel._set_physics_mode(0);
 const nativeCapture=JSON.parse(readFileSync('tests/fixtures/original-three-port-backing.json','utf8')).histories[0];
 const python=process.env.MPMATH_PYTHON??'python3';
 function close(actual,expected,scale,message){assert.ok(Math.abs(actual-expected)<=Math.max(scale,1e-300)*1e-10,message+': '+actual+' vs '+expected);}

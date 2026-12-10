@@ -108,6 +108,8 @@ function createMockWorkerHarness(behavior={}){
   const v1=tracker.resetLayout({source:'CMOS'},{op:'create',id:0,keywords:'NAME=P'});
   assert.equal(v1,1);
   // Idempotent flags must not bump stateVersion
+  assert.equal(tracker.getSnapshot().physicsMode,1);
+  assert.equal(tracker.setPhysicsMode(1),1);
   assert.equal(tracker.setPotentialMemo(1),1);
   assert.equal(tracker.setReferenceNumerics(0),1);
   assert.equal(tracker.setCompactOutput(0),1);
@@ -164,9 +166,11 @@ function createMockWorkerHarness(behavior={}){
   const syncsAfterRun3=harness.stats().totalSyncs;
   assert.ok(syncsAfterRun3<=syncsAfterRun1+4);
 
-  // Reference numerics toggle bumps stateVersion once
+  // Reference numerics & physics mode toggles bump stateVersion once
   assert.equal(tracker.setReferenceNumerics(1),3);
   assert.equal(tracker.setReferenceNumerics(1),3);
+  assert.equal(tracker.setPhysicsMode(0),4);
+  assert.equal(tracker.setPhysicsMode(0),4);
 
   pool.terminate();
   assert.ok(harness.workers.every(w=>w.terminated));

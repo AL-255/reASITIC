@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import make from '../dist/asitic.js';
 import {configureKernel,parseTechnology,createGeometry} from '../web/technology.mjs';
 
-const source=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(source),fixture=JSON.parse(readFileSync('tests/fixtures/original-maxnw.json','utf8')),kernel=await make(),reports=[];
+const source=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(source),fixture=JSON.parse(readFileSync('tests/fixtures/original-maxnw.json','utf8')),kernel=await make(),reports=[];kernel._set_physics_mode(0);
 assert.equal(createHash('sha256').update(source).digest('hex'),fixture.technology_sha256);
 for(const item of fixture.cases){
   configureKernel(kernel,technology);const layout=createGeometry(kernel,2,item.keywords,'');

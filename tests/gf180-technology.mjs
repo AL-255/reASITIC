@@ -163,6 +163,7 @@ if(existsSync(runnerBin)){
     for(const [id,{spec,text,tech}] of parsed){
       assert.equal(await send('RESET_TECH'),'OK');
       assert.equal(await send('SET_REF_NUM\t0'),'OK');
+      assert.equal(await send('SET_PHYSICS_MODE\t0'),'OK');
       for(let i=0;i<tech.dielectric.length;++i){
         assert.equal(await send(`SET_SUB\t${i}\t${tech.substrate[i]}`),'OK');
         assert.equal(await send(`SET_SUB_MAT\t${i}\t${tech.dielectric[i].permittivity}\t${tech.dielectric[i].resistivity}`),'OK');

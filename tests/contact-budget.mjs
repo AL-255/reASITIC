@@ -7,7 +7,7 @@ import {Worker} from 'node:worker_threads';
 import make from '../dist/asitic.js';
 import {matrixClose,originalMetric} from './green-accuracy.mjs';
 import {parseTechnology,configureKernel,createGeometry,editGeometry} from '../web/technology.mjs';
-const hash=x=>createHash('sha256').update(x).digest('hex'),definitions=readFileSync('tests/fixtures/contact-budget-cases.json'),cases=JSON.parse(definitions).cases,fixture=JSON.parse(gunzipSync(readFileSync('tests/fixtures/original-contact-budget.json.gz'))),text=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(text),k=await make();
+const hash=x=>createHash('sha256').update(x).digest('hex'),definitions=readFileSync('tests/fixtures/contact-budget-cases.json'),cases=JSON.parse(definitions).cases,fixture=JSON.parse(gunzipSync(readFileSync('tests/fixtures/original-contact-budget.json.gz'))),text=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(text),k=await make();k._set_physics_mode(0);
 assert.equal(hash(definitions),fixture.case_definition_sha256);assert.equal(hash(text),fixture.technology_sha256);assert.equal(k._max_contact_count(),1024);assert.equal(k._max_contact_count()**2*16,16*1024*1024);
 const bootstrap=`import {parentPort} from 'node:worker_threads';globalThis.self=globalThis;globalThis.postMessage=m=>parentPort.postMessage(m);await import(${JSON.stringify(new URL('../dist/worker.mjs',import.meta.url).href)});parentPort.on('message',data=>self.onmessage({data}));`,worker=new Worker(new URL('data:text/javascript,'+encodeURIComponent(bootstrap))),inbox=[],waiters=[];
 worker.on('message',data=>waiters.length?waiters.shift()(data):inbox.push(data));
@@ -51,7 +51,7 @@ try{
     console.log(`${c.name}: ${original.contacts} contacts; original matrices/reports pass; checking worker`);
     let response=await send({technology:text,creator:{id:c.id,keywords:c.keywords}});assert.ok(!response.error,response.error);
     if(c.ground){response=await send({technology:text,creator:{id:2,keywords:c.ground},options:{append:true}});assert.ok(!response.error,response.error);}
-    const request={action:c.model==='CAP'?'capacitance':'network',model:c.model,winding,ground,frequency_ghz:c.frequency_ghz,mesh:c.model==='CAP'?{length:c.contact_cells[0],width:c.contact_cells[1]}:{length:c.cells[0],width:c.cells[1],thickness:c.cells[2]},contact_mesh:{length:c.contact_cells[0],width:c.contact_cells[1]},fft_x:c.grid[0],fft_y:c.grid[1],filament_limit:1024,eddy:{mode:0,layers:[]},nativeInput:true};
+    const request={action:c.model==='CAP'?'capacitance':'network',model:c.model,physics_mode:false,winding,ground,frequency_ghz:c.frequency_ghz,mesh:c.model==='CAP'?{length:c.contact_cells[0],width:c.contact_cells[1]}:{length:c.cells[0],width:c.cells[1],thickness:c.cells[2]},contact_mesh:{length:c.contact_cells[0],width:c.contact_cells[1]},fft_x:c.grid[0],fft_y:c.grid[1],filament_limit:1024,eddy:{mode:0,layers:[]},nativeInput:true};
     for(const limit of [0,1025,660.5,2**32+1024]){response=await send({...request,contact_limit:limit});assert.match(response.error,/contacts/);}
     response=await send({...request,contact_limit:original.contacts-1});assert.match(response.error,/contact budget/);
     const workerStart=performance.now();response=await send({...request,contact_limit:1024});assert.ok(!response.error,response.error);const result=c.model==='CAP'?response.capacitance:response.network;assert.deepEqual(result,actual,c.name+' worker/direct');

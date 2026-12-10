@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import createKernel from '../dist/asitic.js';
 import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
-const kernel=await createKernel();configureKernel(kernel,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));
+const kernel=await createKernel();kernel._set_physics_mode(0);configureKernel(kernel,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));
 const before=createGeometry(kernel,2,'NAME=A:LEN=100:WID=40:METAL=M1:XORG=100:YORG=100');
 const base=[0,-1,1e9,1000,1000,1000,1000,1000,512,512,8,8,512,1024,0,2,0,1,250000];
 const solve=changes=>{const args=[...base];for(const [i,v]of Object.entries(changes??{}))args[i]=v;return JSON.parse(kernel.UTF8ToString(kernel._simulate_network(...args)));};

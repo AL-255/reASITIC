@@ -30,8 +30,8 @@ try{
     const r=await send({...lastRequest,action:'port-sweep',port_kind:'three-port',start_ghz:1,stop_ghz:2,step_ghz:.5,...change});assert.ok(r.error,JSON.stringify(change));
     const recovered=await send({...lastRequest,action:'three-port',frequency:lastResult.frequency_hz});assert.deepEqual(recovered.three_port,lastResult);
   }
-  let r=await send({...lastRequest,action:'port-sweep',port_kind:'three-port',start_ghz:1,stop_ghz:2,step_ghz:.5,eddy:{mode:1,layers:[0,1],evaluation_limit:1}});assert.match(r.error,/Port sample 1\/3.*budget/);
-  r=await send({...lastRequest,action:'port-sweep',port_kind:'three-port',start_ghz:1,stop_ghz:1.5,step_ghz:.25,backing:history});assert.match(r.error,/capture.*one frequency/);
+  let r=await send({...lastRequest,physics_mode:false,action:'port-sweep',port_kind:'three-port',start_ghz:1,stop_ghz:2,step_ghz:.5,eddy:{mode:1,layers:[0,1],evaluation_limit:1}});assert.match(r.error,/Port sample 1\/3.*budget/);
+  r=await send({...lastRequest,physics_mode:true,action:'port-sweep',port_kind:'three-port',start_ghz:1,stop_ghz:1.5,step_ghz:.25,backing:history});assert.match(r.error,/capture.*one frequency/);
   r=await send({...lastRequest,action:'port-sweep',port_kind:'three-port',start_ghz:2,stop_ghz:2,step_ghz:.25,backing:history});assert.match(r.error,/frequency differs/);
   worker.postMessage({id:++id,...lastRequest,action:'port-sweep',port_kind:'three-port',start_ghz:1,stop_ghz:1,step_ghz:.25,backing:history});r=await next();assert.equal(r.id,id);assert.ok(!r.error,r.error);assert.equal(r.port_sweep.total,1);assert.equal(r.port_sweep.done,true);assert.equal(r.three_port.backing.captured,true);
   assert.deepEqual((await send({...lastRequest,action:'three-port',frequency:lastResult.frequency_hz})).three_port,lastResult,'Native-state replay leaked into the numerical model');

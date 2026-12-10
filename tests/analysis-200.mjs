@@ -65,7 +65,7 @@ if (!only) assert.equal(selected.length, Math.floor((199 - shard) / shards) + 1)
 // The production Green-table memo uses the complete process/frequency/grid key.
 // Order equal keys together to avoid rebuilding identical tables for each coil.
 selected.sort((a, b) => a.technology.localeCompare(b.technology) || a.fft[0] - b.fft[0] || a.frequency_ghz - b.frequency_ghz);
-const k = await make(); k._set_potential_memo(1);
+const k = await make(); k._set_potential_memo(1); k._set_physics_mode(0);
 const decode = ptr => { const r = JSON.parse(k.UTF8ToString(ptr)); assert.ok(!r.error, r.error); return r; };
 const reports = []; let checked = 0, maximumRelativeError = 0;
 for (const c of selected) {

@@ -6,6 +6,7 @@ import makeMath from '../build/portable-math/gmd.mjs';
 import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
 
 const kernel=await make(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8'));
+kernel._set_physics_mode(0);
 const math=await makeMath();mkdirSync('build/portable-two-port',{recursive:true});
 const columnMajor=matrix=>matrix[0].flatMap((_,j)=>matrix.flatMap(row=>row[j]));
 const bits=x=>{const b=Buffer.alloc(8);b.writeDoubleLE(x);return b.toString('hex');};

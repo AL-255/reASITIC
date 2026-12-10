@@ -9,7 +9,7 @@ const fixture=JSON.parse(readFileSync('tests/fixtures/original-two-port.json','u
 const hash=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 assert.equal(hash('web/technology/CMOS.tek'),fixture.technology_sha256);
 for(const [family,digest] of Object.entries(fixture.case_definition_sha256))assert.equal(hash(`tests/fixtures/${family}-cases.json`),digest);
-const kernel=await createKernel(),memory=kernel._malloc(17*8),failures=[];let records=0,rawFields=0,nonfinite=0,integrated=0;
+const kernel=await createKernel(),memory=kernel._malloc(17*8),failures=[];let records=0,rawFields=0,nonfinite=0,integrated=0;kernel._set_physics_mode(0);
 const doubles=hex=>{const b=Buffer.from(hex,'hex');return Array.from({length:b.length/8},(_,i)=>b.readDoubleLE(i*8));};
 const bits=value=>{const b=Buffer.alloc(8);b.writeDoubleLE(value);return b.toString('hex');};
 function probe(y,bank,transformer,frequency){kernel.HEAPF64.set([...y,...bank],memory/8);return JSON.parse(kernel.UTF8ToString(kernel._probe_two_port_output(memory,memory+64,transformer?1:0,frequency)));}

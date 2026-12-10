@@ -218,7 +218,8 @@ if(isPoolWorker){
           target=await createKernel();if(task!==epoch)return;
           target._set_potential_memo(1);optimizationKernel=target;
         }
-        if(typeof target._set_physics_mode==='function'&&data.physics_mode!==undefined)target._set_physics_mode(data.physics_mode?1:0);
+        const optPm=data.physics_mode!==undefined?(data.physics_mode?1:0):stateTracker.getSnapshot().physicsMode;
+        if(typeof target._set_physics_mode==='function')target._set_physics_mode(optPm);
         if(task!==epoch)return;
         configureKernel(target,technology);
         const planningKernel=processTechnology?.source===technology.source?kernel:target;
@@ -366,7 +367,7 @@ if(isPoolWorker){
             frequencies,
             target,
             mode:data.model??'PI2',
-            request:data,
+            request:{...data,physics_mode:Boolean(stateTracker.getSnapshot().physicsMode)},
             enabled:OPT_ADAPTIVE_SWEEP,
             evaluateBatch:async indices=>{
               const batch=await sweepPool.runBatch(indices.map(buildTask),{

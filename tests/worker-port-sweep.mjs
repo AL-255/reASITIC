@@ -35,8 +35,8 @@ try{
     const result=await send({...lastRequest,action:'port-sweep',start_ghz:1,stop_ghz:2,step_ghz:.5,...change});assert.ok(result.error,JSON.stringify(change));
     const recovered=await send({...lastRequest,action:lastRequest.port_kind,frequency:lastResult.frequency_hz});assert.deepEqual(recovered[lastRequest.port_kind],lastResult,'Rejected range contaminated solver');
   }
-  const rejected=await send({...lastRequest,action:'port-sweep',start_ghz:1,stop_ghz:2,step_ghz:.5,eddy:{mode:1,layers:[0,1],evaluation_limit:1}});assert.match(rejected.error,/Port sample 1\/3.*budget/);
-  worker.postMessage({id:++id,...lastRequest,action:'port-sweep',start_ghz:1,stop_ghz:101,step_ghz:1});const sweepId=id;let completed=0,result=await next();assert.ok(!result.error,result.error);assert.equal(result.id,sweepId);assert.equal(result.port_sweep.done,false);completed++;
+  const rejected=await send({...lastRequest,physics_mode:false,action:'port-sweep',start_ghz:1,stop_ghz:2,step_ghz:.5,eddy:{mode:1,layers:[0,1],evaluation_limit:1}});assert.match(rejected.error,/Port sample 1\/3.*budget/);
+  worker.postMessage({id:++id,...lastRequest,physics_mode:true,action:'port-sweep',start_ghz:1,stop_ghz:101,step_ghz:1});const sweepId=id;let completed=0,result=await next();assert.ok(!result.error,result.error);assert.equal(result.id,sweepId);assert.equal(result.port_sweep.done,false);completed++;
   worker.postMessage({id:++id,action:'cancel'});
   while(!(result=await next()).cancelled){assert.equal(result.id,sweepId);completed++;}
   assert.equal(result.id,id);assert.ok(completed<101,'Port cancellation did not stop remaining samples');

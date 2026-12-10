@@ -7,7 +7,7 @@ import {portSampleSummary,portSweepRecord,portSweepScatteringCSV,portSweepMetric
 const source='tests/fixtures/port-sweep-cases.json',definitions=JSON.parse(readFileSync(source,'utf8')).cases,fixture=JSON.parse(readFileSync('tests/fixtures/original-port-sweep.json','utf8'));
 const hash=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 assert.equal(hash(source),fixture.case_definition_sha256);assert.equal(hash('web/technology/CMOS.tek'),fixture.technology_sha256);
-const kernel=await make(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')),hex=value=>{const b=Buffer.alloc(8);b.writeDoubleLE(value);return b.toString('hex');};let files=0,points=0;const reports=[];
+const kernel=await make(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')),hex=value=>{const b=Buffer.alloc(8);b.writeDoubleLE(value);return b.toString('hex');};kernel._set_physics_mode(0);let files=0,points=0;const reports=[];
 for(const item of definitions){
   const v=item.case,family=item.family,original=fixture.cases.find(c=>c.name===item.name);configureKernel(kernel,technology);
   const creators=family==='transformer'?[v.primary,v.secondary]:family==='pad'?[v.device,...v.pads]:[{id:v.id,keywords:v.keywords}];

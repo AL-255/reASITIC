@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import make from '../dist/asitic.js';
 import {configureKernel,parseTechnology,createGeometry} from '../web/technology.mjs';
 import {portSweepRecord} from '../web/port-sweep.mjs';
-const source=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(source),fixture=JSON.parse(readFileSync('tests/fixtures/original-maxnw-ports.json','utf8')),kernel=await make();
+const source=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(source),fixture=JSON.parse(readFileSync('tests/fixtures/original-maxnw-ports.json','utf8')),kernel=await make();kernel._set_physics_mode(0);
 assert.equal(createHash('sha256').update(source).digest('hex'),fixture.technology_sha256);
 let files=0,historicalExact=0,nativeExact=0;const reports=[],historicalDifferences=[],nativeDifferences=[];
 const numeric=s=>s.split('\n').filter(l=>l.trim()&&!/^[#!]/.test(l)).flatMap(l=>l.trim().split(/\s+/).map(Number)).slice(1);

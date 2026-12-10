@@ -10,7 +10,7 @@ const worker=new Worker(new URL('data:text/javascript,'+encodeURIComponent(boots
 worker.on('message',data=>waiters.length?waiters.shift()(data):inbox.push(data));
 function next(){if(inbox.length)return Promise.resolve(inbox.shift());return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Optimization worker timeout')),60000);waiters.push(data=>{clearTimeout(timer);resolve(data);});});}
 let id=0;function start(data){worker.postMessage({id:++id,...data});return id;}async function send(data){const request=start(data),result=await next();assert.equal(result.id,request);return result;}
-const clean=({warnings,...rest})=>rest,settings={mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:128,fft_y:128,contact_limit:128,filament_limit:256,eddy:{mode:0,layers:[]},options:{candidate_limit:1000,search:multimetal?'SWEEPMM':'SWEEP'}};
+const clean=({warnings,...rest})=>rest,settings={physics_mode:false,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:128,fft_y:128,contact_limit:128,filament_limit:256,eddy:{mode:0,layers:[]},options:{candidate_limit:1000,search:multimetal?'SWEEPMM':'SWEEP'}};
 let samples=0,applied=0,rejected=0;const prior=new Map();
 try{
   assert.equal((await next()).ready,true);

@@ -22,7 +22,7 @@ try{
     for(const [key,value]of [['chipx',fixture.domain_um],['chipy',fixture.domain_um],['fftx',fixture.fft_cells],['ffty',fixture.fft_cells]])technology=technology.replace(new RegExp('^\\s*'+key+'\\s*=.*$','mi'),key+' = '+value);
     if(item.thickness){const start=technology.indexOf('<metal> 4'),next=technology.indexOf('\n<',start+1),end=next<0?technology.length:next;let top=technology.slice(start,end);for(const [key,value]of [['t',item.thickness],['rsh',item.sheet_milliohms]])top=top.replace(new RegExp('^(\\s*'+key+'\\s*=\\s*)[^\\n]+','mi'),(_,prefix)=>prefix+value);technology=technology.slice(0,start)+top+technology.slice(end);}
     await checked({technology,creator:{id:2,keywords:'NAME=A:LEN=20:WID=2:METAL=M5:XORG=4:YORG=8'}});
-    const request={port_kind:'network',model:'PI2',winding:0,ground:0,automatic_cells:{alpha:item.alpha,beta:item.beta},nativeInput:true,grid:.1,snap:true,fft_x:fixture.fft_cells,fft_y:fixture.fft_cells,filament_limit:256,contact_limit:128,eddy:{mode:0},mesh:{length:NaN,width:NaN,thickness:NaN},contact_mesh:{length:NaN,width:NaN}};
+    const request={port_kind:'network',model:'PI2',physics_mode:false,winding:0,ground:0,automatic_cells:{alpha:item.alpha,beta:item.beta},nativeInput:true,grid:.1,snap:true,fft_x:fixture.fft_cells,fft_y:fixture.fft_cells,filament_limit:256,contact_limit:128,eddy:{mode:0},mesh:{length:NaN,width:NaN,thickness:NaN},contact_mesh:{length:NaN,width:NaN}};
     const samples=await sweep({...request,action:'port-sweep',start_ghz:.5,stop_ghz:1.5,step_ghz:.5},'network');
     assert.equal(samples.length,3);
     const record=portSweepRecord(samples,'s'),actualLines=record.trim().split('\n'),originalLines=item.scattering_record.trim().split('\n');
@@ -40,7 +40,7 @@ try{
   const creators=[['A',20,2,'M5',4,8],['B',20,2,'M3',4,16],['C',20,2,'M1',4,24],['P1',2,2,'M5',2,8],['P2',2,2,'M5',24,8],['G',20,2,'M2',4,8]];
   let layout;
   for(const [name,length,width,metal,x,y]of creators)layout=(await checked({technology,creator:{id:2,keywords:`NAME=${name}:LEN=${length}:WID=${width}:METAL=${metal}:XORG=${x}:YORG=${y}`},options:{append:Boolean(layout)}})).layout;
-  const index=name=>layout.shapes.findIndex(s=>s.name===name),base={winding:index('A'),ground:index('G'),primary:index('A'),secondary:index('B'),windings:['A','B','C'].map(index),pads:['P1','P2'].map(index),automatic_cells:{alpha:.0001,beta:2.5},frequency_ghz:1,nativeInput:true,fft_x:64,fft_y:64,filament_limit:256,contact_limit:128,eddy:{mode:0},mesh:{length:NaN,width:NaN,thickness:NaN},contact_mesh:{length:NaN,width:NaN}};
+  const index=name=>layout.shapes.findIndex(s=>s.name===name),base={physics_mode:false,winding:index('A'),ground:index('G'),primary:index('A'),secondary:index('B'),windings:['A','B','C'].map(index),pads:['P1','P2'].map(index),automatic_cells:{alpha:.0001,beta:2.5},frequency_ghz:1,nativeInput:true,fft_x:64,fft_y:64,filament_limit:256,contact_limit:128,eddy:{mode:0},mesh:{length:NaN,width:NaN,thickness:NaN},contact_mesh:{length:NaN,width:NaN}};
   for(const [action,field,model]of [['simulate','simulation'],['capacitance','capacitance'],['network','network','PI2'],['network','network','PI3'],['network','network','PIX'],['network','network','PI4'],['transformer','transformer'],['three-port','three_port']]){
     const request={...base,action,model},automatic=(await checked(request))[field],plain=(await checked(manual(request,automatic)))[field];
     assert.deepEqual(withoutPolicy(automatic),plain,action+' '+(model??'')+' direct-double mesh');

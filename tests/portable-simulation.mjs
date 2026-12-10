@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';import createKernel from '../dist/asitic.js';import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
-const kernel=await createKernel(),fixture=JSON.parse(readFileSync('tests/fixtures/portable-gmd.json','utf8')),bits=v=>{const b=Buffer.alloc(8);b.writeDoubleLE(v);return b.toString('hex');};
+const kernel=await createKernel(),fixture=JSON.parse(readFileSync('tests/fixtures/portable-gmd.json','utf8')),bits=v=>{const b=Buffer.alloc(8);b.writeDoubleLE(v);return b.toString('hex');};kernel._set_physics_mode(0);
 for(const c of fixture.cases){const result=JSON.parse(kernel.UTF8ToString(kernel._probe_gmd(...c.input)));assert.ok(!result.error,c.name+': '+result.error);assert.equal(bits(result.distance),bits(c.distance),c.name+' integrated portable formula');}
 for(const c of JSON.parse(readFileSync('tests/fixtures/portable-error-power.json','utf8')).cases){const r=JSON.parse(kernel.UTF8ToString(kernel._probe_math(9,c.input,0,0)));if(c.overflow)assert.ok(r.error);else {assert.ok(!r.error);assert.equal(bits(r.value),bits(c.value),'Production QUADPACK power');}}
 configureKernel(kernel,parseTechnology(readFileSync('web/technology/CMOS.tek','utf8')));let before;

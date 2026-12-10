@@ -9,7 +9,7 @@ import {parseCreatorCommand} from '../web/creators.mjs';
 import {writeGDS} from '../web/gds.mjs';
 const multimetal=process.argv.includes('--multimetal'),prefix=multimetal?'multimetal-':'';
 const source=readFileSync(`tests/fixtures/${prefix}optimization-cases.json`,'utf8'),cases=JSON.parse(source).cases,fixture=JSON.parse(readFileSync(`tests/fixtures/original-${prefix}optimization.json`,'utf8')),hash=x=>createHash('sha256').update(x).digest('hex');assert.equal(hash(source),fixture.case_definition_sha256);
-const k=await make(),reports=[];k._set_potential_memo(1);let count=0,nonfinite=0,accepted=0,fields=0,maximumCircuitError=0,maximumOriginalCircuitError=0;
+const k=await make(),reports=[];k._set_potential_memo(1);k._set_physics_mode(0);let count=0,nonfinite=0,accepted=0,fields=0,maximumCircuitError=0,maximumOriginalCircuitError=0;
 const names=['frequency_hz','inductance_h','resistance','capacitance_second_f','capacitance_first_f','resistance_second','resistance_first','quality_first','quality_second','quality_differential','shunt_single','shunt_differential'];
 const physical=layout=>({origin:layout.shapes[0].origin,segments:layout.shapes[0].segments.map(s=>({metal:s.metal,width:s.width,points:s.points,...(s.metal<layout.metal_count?{thickness:s.thickness}:{nx:s.nx,ny:s.ny})}))});
 const clean=({warnings,...rest})=>rest;

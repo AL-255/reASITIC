@@ -94,10 +94,12 @@ export async function verifyDeployment({url='https://al-255.github.io/reASITIC/'
     assert.equal(sha(cmos),capFixture.technology_sha256);assert.equal(sha(cmos),networkFixture.technology_sha256);
     const capCase=JSON.parse(fixture('capacitance-cases.json')).cases.find(c=>c.name==='wire-coarse'),capReference=capFixture.cases.find(c=>c.name===capCase.name);
     const wire=(await send({technology:cmos,creator:{id:capCase.id,keywords:capCase.keywords}})).layout;
-    const cap=(await send({action:'capacitance',frequency_ghz:capCase.frequency_ghz,mesh:{length:capCase.cells[0],width:capCase.cells[1]},fft_x:capCase.grid[0],fft_y:capCase.grid[1],contact_limit:128,nativeInput:true})).capacitance;
+    const defaultPhysicsNet=(await send({action:'network',frequency_ghz:1,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:8,fft_y:8,eddy:{mode:0,layers:[]},nativeInput:true})).network;
+    assert.ok(defaultPhysicsNet.pi.inductance_h>0&&defaultPhysicsNet.pi.resistance>0,'Deployed default physics mode network solve');
+    const cap=(await send({action:'capacitance',physics_mode:false,frequency_ghz:capCase.frequency_ghz,mesh:{length:capCase.cells[0],width:capCase.cells[1]},fft_x:capCase.grid[0],fft_y:capCase.grid[1],contact_limit:128,nativeInput:true})).capacitance;
     assert.match(cap.green_table_hash,/^[a-f0-9]{16}$/);assert.equal(Number((cap.capacitance_f*1e15).toFixed(3)),capReference.capacitance_ff_printed);assert.equal(Number(cap.resistance.toFixed(3)),capReference.resistance_printed);
     for(const key of ['matrix','potential_matrix'])assert.deepEqual(cap[key].map(row=>row.map(z=>z.map(v=>Number(v.toPrecision(10))))),capReference[key],'Deployed original '+key);
-    const network=(await send({action:'network',frequency_ghz:1,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:8,fft_y:8,eddy:{mode:0,layers:[]},nativeInput:true})).network;
+    const network=(await send({action:'network',physics_mode:false,frequency_ghz:1,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:8,fft_y:8,eddy:{mode:0,layers:[]},nativeInput:true})).network;
     const reference=networkFixture.cases.find(c=>c.name==='wire-coarse'),p=network.pi;
     for(const [i,key]of ['quality_first','quality_second','quality_differential'].entries())printed(p[key],reference.quality_printed[i],3,false,'Deployed original '+key);
     const metrics=[p.inductance_h/1e-9,p.resistance,p.capacitance_second_f/1e-15,p.resistance_second,p.capacitance_first_f/1e-15,p.resistance_first,network.resonance_hz/1e9];metrics.forEach((v,i)=>printed(v,reference.pi_printed[i],i===6?2:3,i!==6,'Deployed original pi metric '+i));

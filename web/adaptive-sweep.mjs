@@ -65,13 +65,14 @@ function toPolar(z) {
 }
 
 // --- Exact two-port physics formulas matching kernel/pi_shunts.cpp & build/port/*.cpp ---
-export function computeTwoPortScattering(y) {
+export function computeTwoPortScattering(y, exactS11 = true) {
   const a = y[1][1], b = y[0][0], y12 = y[0][1], y21 = y[1][0];
   const cross = cMul(y12, y21);
   const plus = [a[0] + G0, a[1]];
-  const denom = cSub(cMul(plus, [b[0] + G0, b[1]]), cross);
-  // Retain ASITIC's historical s11 formula: (g - y22)*(g + y22) + y12*y21.
-  const s11 = cDiv(cAdd(cMul([G0 - a[0], -a[1]], plus), cross), denom);
+  const plusB = [b[0] + G0, b[1]];
+  const denom = cSub(cMul(plus, plusB), cross);
+  // Exact Maxwell S11 uses (g - y22)*(g + y11) + y12*y21; legacy ASITIC mode uses (g - y22)*(g + y22) + y12*y21.
+  const s11 = cDiv(cAdd(cMul([G0 - a[0], -a[1]], exactS11 ? plusB : plus), cross), denom);
   const s12 = cDiv([-2 * G0 * y12[0], -2 * G0 * y12[1]], denom);
   const s21 = cDiv([-2 * G0 * y21[0], -2 * G0 * y21[1]], denom);
   const s22 = cDiv(cAdd(cMul(plus, [G0 - b[0], -b[1]]), cross), denom);
@@ -261,9 +262,10 @@ function buildTwoPortRecords(templateTwoPort, y, s, model, isTransformer, freque
  * Reconstruct a complete two-port sample summary object from interpolated Y (and optional pi_shunts).
  * Output schema is 100% identical to `portSampleSummary(result)` from the C++ kernel.
  */
-export function reconstructTwoPortSample(templateSample, frequencyHz, yMatrix, piShunts = null) {
+export function reconstructTwoPortSample(templateSample, frequencyHz, yMatrix, piShunts = null, options = {}) {
   const isTransformer = Boolean(templateSample.transformer);
-  const sMatrix = computeTwoPortScattering(yMatrix);
+  const exactS11 = options?.physicsMode !== undefined ? Boolean(options.physicsMode) : true;
+  const sMatrix = computeTwoPortScattering(yMatrix, exactS11);
   const out = {};
 
   // Preserve template identity & structural metadata in matching property order.
@@ -1035,7 +1037,8 @@ export async function runAdaptiveSweep(options) {
       else if (!dual.f.pole) est = dual.f.hi;
       else est = dual.fallback();
 
-      const candidate = reconstructTwoPortSample(template, frequencies[i], est.y, est.shunts);
+      const physicsMode = options?.request?.physics_mode !== undefined ? Boolean(options.request.physics_mode) : true;
+      const candidate = reconstructTwoPortSample(template, frequencies[i], est.y, est.shunts, { physicsMode });
       if (isValidTwoPortSample(candidate)) {
         sample = candidate;
         interpolated = true;

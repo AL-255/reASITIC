@@ -8,7 +8,7 @@ const worker=new Worker(new URL('data:text/javascript,'+encodeURIComponent(boots
 function next(){return new Promise((resolve,reject)=>{const cleanup=()=>{clearTimeout(timer);worker.off('message',message);worker.off('error',error);};const message=data=>{cleanup();resolve(data);},error=e=>{cleanup();reject(e);},timer=setTimeout(()=>error(Error('Network worker timeout')),15000);worker.once('message',message);worker.once('error',error);});}
 async function send(data){const pending=next();worker.postMessage(data);return pending;}
 try{
- assert.equal((await next()).ready,true);const request={action:'network',frequency_ghz:1,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:8,fft_y:8,eddy:{mode:0,layers:[0,1]},nativeInput:true};
+ assert.equal((await next()).ready,true);const request={action:'network',physics_mode:false,frequency_ghz:1,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:8,fft_y:8,eddy:{mode:0,layers:[0,1]},nativeInput:true};
  let result=await send({id:1,...request});assert.match(result.error,/layout/);
  result=await send({id:2,technology,creator:{id:2,keywords:'NAME=A:LEN=100:WID=40:METAL=M1:XORG=100:YORG=100'}});assert.equal(result.layout.shapes.length,1);
  // One branch: 100/40 squares at 0.065 ohm/square gives 0.1625 ohm.

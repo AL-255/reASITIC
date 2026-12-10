@@ -307,9 +307,9 @@ export const CONFIG_SECTIONS = Object.freeze([
       Object.freeze({
         key: 'physicsMode',
         domId: 'physics-mode',
-        label: 'Enhanced 3D Physics (ADS-verified)',
+        label: 'Enhanced 3D Physics',
         type: 'boolean',
-        default: false,
+        default: true,
         description: 'Enables Maxwell-derived 3D conducting-slab & open-wafer electrostatics, exact thickness-filament Z-spacing & GMD, 3D layered-substrate TE Sommerfeld eddy currents, and exact 2-port S11. Off preserves 1999 ASITIC parity.',
       }),
       Object.freeze({
@@ -1289,7 +1289,7 @@ export function formatConfigSummary(config, runtimeLimits = null) {
     {
       key: 'physicsMode',
       label: 'Physics',
-      value: c.physicsMode ? '3D ADS' : 'ASITIC',
+      value: c.physicsMode ? '3D Maxwell' : 'ASITIC',
       modified: Boolean(c.physicsMode) !== Boolean(defaults.physicsMode),
     },
     {

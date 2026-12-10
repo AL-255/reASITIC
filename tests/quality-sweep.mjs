@@ -11,7 +11,7 @@ import {plotSeries} from '../web/simulation.mjs';
 import {portSweepMetricsCSV} from '../web/port-sweep.mjs';
 const bytes=readFileSync('tests/fixtures/quality-sweep-cases.json'),definition=JSON.parse(bytes),original=JSON.parse(readFileSync('tests/fixtures/original-quality-sweep.json','utf8')),sha=x=>createHash('sha256').update(x).digest('hex');
 assert.equal(sha(bytes),original.case_definition_sha256);
-const k=await make(),python=process.env.MPMATH_PYTHON??'python3',reports=[];
+const k=await make(),python=process.env.MPMATH_PYTHON??'python3',reports=[];k._set_physics_mode(0);
 const bootstrap=`import {parentPort} from 'node:worker_threads';globalThis.self=globalThis;globalThis.postMessage=m=>parentPort.postMessage(m);await import(${JSON.stringify(new URL('../dist/worker.mjs',import.meta.url).href)});parentPort.on('message',data=>self.onmessage({data}));`;
 const worker=new Worker(new URL('data:text/javascript,'+encodeURIComponent(bootstrap))),inbox=[],waiters=[];
 worker.on('message',data=>waiters.length?waiters.shift()(data):inbox.push(data));
@@ -19,7 +19,7 @@ function next(){if(inbox.length)return Promise.resolve(inbox.shift());return new
 let id=0;async function send(data,allowError=false){worker.postMessage({id:++id,...data});const r=await next();assert.equal(r.id,id);if(!allowError)assert.ok(!r.error,r.error);return r;}
 function close(a,b,tolerance,label){assert.ok(Math.abs(a-b)<=Math.max(Math.abs(b),1e-300)*tolerance,label+': '+a+' vs '+b);}
 const clean=({warnings,...rest})=>rest;
-const config={model:'PI2',nativeInput:true,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:64,fft_y:64,eddy:{mode:0,layers:[]},filament_limit:256};
+const config={model:'PI2',physics_mode:false,nativeInput:true,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:64,fft_y:64,eddy:{mode:0,layers:[]},filament_limit:256};
 let nativeQualityFields=0,stageFields=0,independent=0,maximumStageNormError=0;
 try{
   assert.equal((await next()).ready,true);

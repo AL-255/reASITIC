@@ -88,6 +88,7 @@ function createMemoryStorage() {
   assert.equal(defs.networkStart, 1);
   assert.equal(defs.networkEnd, 40);
   assert.equal(defs.networkStep, 2);
+  assert.equal(defs.physicsMode, true);
 }
 
 // 2. Validation, power-of-two snapping, clamping & runtime limits
@@ -266,6 +267,10 @@ function createMemoryStorage() {
   assert.match(defaultSummary.meshSummary, /Manual 50\/1\.5\/0\.5 µm/);
   assert.equal(defaultSummary.eddySummary, 'Off');
   assert.ok(defaultSummary.pills.some((p) => p.key === 'filamentLimit' && p.modified === false));
+  assert.ok(defaultSummary.pills.some((p) => p.key === 'physicsMode' && p.value === '3D Maxwell' && p.modified === false));
+
+  const legacySummary = formatConfigSummary({ ...defaultConfig(), physicsMode: false });
+  assert.ok(legacySummary.pills.some((p) => p.key === 'physicsMode' && p.value === 'ASITIC' && p.modified === true));
 
   const autoSummary = formatConfigSummary({
     ...defaultConfig(),

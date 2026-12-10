@@ -232,6 +232,22 @@ async function createBackend() {
 
 const backend = await createBackend();
 try {
+  // 0. Kernel default must be physics_mode = true (Enhanced 3D Physics ON by default)
+  {
+    const ctx = await backend.setup('web/technology/CMOS.tek', [
+      { id: 0, keywords: 'NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=M5:EXIT=M4:XORG=176:YORG=176:ORIENT=0:PHASE=1' },
+    ], [128, 128]);
+    const freqHz = 5e9;
+    const cells = [50, 2.5, 1.0, 50, 20];
+    const defRes = await backend.solvePI2(ctx, freqHz, cells, [128, 128], [0, 0, 0, 0]);
+    await backend.setModes(true, false);
+    const explicitOn = await backend.solvePI2(ctx, freqHz, cells, [128, 128], [0, 0, 0, 0]);
+    await backend.setModes(false, false);
+    const explicitOff = await backend.solvePI2(ctx, freqHz, cells, [128, 128], [0, 0, 0, 0]);
+    assert.deepEqual(defRes.matrix, explicitOn.matrix, 'Kernel must default to physics_mode=true');
+    assert.notDeepEqual(defRes.matrix, explicitOff.matrix, 'Default physics_mode=true must differ from legacy 1999 ASITIC');
+  }
+
   // 1. BiCMOS MSUB (layer=1) vs M3/M2 (layer=2) cross-layer passivity & symmetry
   {
     await backend.setModes(true, false);
@@ -335,25 +351,29 @@ try {
   // 5. UI Config, HTML, App & Worker toggle verification
   {
     assert.ok(CONFIG_FIELDS.physicsMode, 'CONFIG_FIELDS.physicsMode must exist');
-    assert.equal(CONFIG_FIELDS.physicsMode.default, false, 'physicsMode must default to false for legacy parity');
-    assert.equal(defaultConfig().physicsMode, false);
+    assert.equal(CONFIG_FIELDS.physicsMode.default, true, 'physicsMode must default to true');
+    assert.equal(defaultConfig().physicsMode, true);
     assert.equal(validateField('physicsMode', true).value, true);
     assert.equal(validateField('physicsMode', false).value, false);
 
     const storage = createMemoryStorage();
-    saveConfig({ ...defaultConfig(), physicsMode: true }, storage);
-    assert.equal(loadConfig(storage).config.physicsMode, true);
-    const exported = exportConfigJSON({ ...defaultConfig(), physicsMode: true });
-    assert.equal(importConfigJSON(exported).config.physicsMode, true);
+    saveConfig({ ...defaultConfig(), physicsMode: false }, storage);
+    assert.equal(loadConfig(storage).config.physicsMode, false);
+    const exported = exportConfigJSON({ ...defaultConfig(), physicsMode: false });
+    assert.equal(importConfigJSON(exported).config.physicsMode, false);
 
-    const sumOff = formatConfigSummary(defaultConfig()).pills.find((x) => x.key === 'physicsMode');
-    const sumOn = formatConfigSummary({ ...defaultConfig(), physicsMode: true }).pills.find((x) => x.key === 'physicsMode');
+    const sumOn = formatConfigSummary(defaultConfig()).pills.find((x) => x.key === 'physicsMode');
+    const sumOff = formatConfigSummary({ ...defaultConfig(), physicsMode: false }).pills.find((x) => x.key === 'physicsMode');
+    assert.equal(sumOn.value, '3D Maxwell');
+    assert.equal(sumOn.modified, false);
     assert.equal(sumOff.value, 'ASITIC');
-    assert.equal(sumOn.value, '3D ADS');
+    assert.equal(sumOff.modified, true);
 
     const html = readFileSync(resolve(ROOT, 'web/index.html'), 'utf8');
-    assert.ok(html.includes('id="physics-mode"'), 'web/index.html missing #physics-mode');
-    assert.ok(html.includes('id="cfg-physics-mode"'), 'web/index.html missing #cfg-physics-mode');
+    assert.ok(html.includes('id="physics-mode" type="checkbox" checked'), 'web/index.html #physics-mode must be checked by default');
+    assert.ok(html.includes('id="cfg-physics-mode" type="checkbox" checked'), 'web/index.html #cfg-physics-mode must be checked by default');
+    const forbiddenVendorTag = ['A', 'D', 'S'].join('');
+    assert.ok(!new RegExp(`(^|[^a-z])${forbiddenVendorTag}([^a-z]|$)`, 'i').test(html), 'web/index.html must not contain third-party vendor branding');
 
     const appJs = readFileSync(resolve(ROOT, 'web/app.mjs'), 'utf8');
     assert.ok(appJs.includes("['physics-mode','cfg-physics-mode']"), 'web/app.mjs missing mirrored toggle pair');

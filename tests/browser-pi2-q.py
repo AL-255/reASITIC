@@ -50,9 +50,10 @@ def main():
             report['runtimeWasmURLs'] = loaded_wasm
             assert loaded_wasm and all('/releases/' + report['release'] + '/asitic.wasm' in target for target in loaded_wasm), 'Page loaded a stale WASM release'
             assert field('process').input_value() == 'CMOS'
+            assert field('physics-mode').is_checked(), 'Enhanced 3D Physics must be enabled by default'
             defaults = {id: field(id).input_value() for id in ['cell-length', 'cell-width', 'cell-thickness', 'cap-length', 'cap-width', 'cap-fftx', 'cap-ffty', 'network-start', 'network-end', 'network-step']}
             assert defaults == dict(zip(defaults, ['50', '1.5', '0.5', '50', '20', '256', '256', '1', '40', '2'])), defaults
-            # No input changes before this click: this is the broken user flow.
+            # No input changes before this click: Enhanced 3D Physics is ON by default.
             field('network-quality-sweep').click()
             page.wait_for_function("document.getElementById('network-sweep-state').textContent.includes('Solving PI2 Q sample 1/20')")
             assert field('network-stop').is_enabled()
@@ -84,9 +85,40 @@ def main():
             assert all(map(math.isfinite, values))
             peak = max(range(len(values)), key=values.__getitem__)
             assert 0 < peak < len(values) - 1 and values[-1] < values[peak]
+            # Verify physical 3D image screening on the 1 mOhm-cm CMOS substrate relative to legacy 1999 ASITIC.
+            row_5g = next(r for r in rows if abs(float(r['frequency_hz']) - 5e9) < 1e6)
+            ref_5g = refs[float(row_5g['frequency_hz'])]
+            assert float(row_5g['inductance_h']) * 1e9 < ref_5g['values']['pi.inductance_nh'], 'Expected 3D substrate image screening to reduce L at 5 GHz'
+            assert float(row_5g['resistance_ohm']) > ref_5g['values']['pi.resistance_ohm'], 'Expected 3D substrate eddy currents to increase R at 5 GHz'
+            for definition, label in [('quality_first', 'Port 1 Q'), ('quality_second', 'Port 2 Q'), ('quality_differential', 'Differential Q')]:
+                field('network-q-definition').select_option(definition)
+                assert field('network-q-label').inner_text() == label
+                assert abs(float(field('network-q').inner_text()) - float(rows[-1][definition])) < abs(float(rows[-1][definition])) * 1e-6
+                assert page.locator('#network-q-plot circle').count() == 20
+            field('network-q-definition').select_option('quality_first')
+            page.locator('#network-quality-sweep').locator('xpath=ancestor::section[1]').screenshot(path=str(evidence / 'default-sweep.png'))
+            report['scenarios'].append({'name': 'untouched-defaults-physics-on', 'defaults': defaults, 'physicsMode': True, 'samples': len(rows), 'seconds': time.monotonic() - started, 'peakGHz': float(rows[peak]['frequency_hz']) / 1e9, 'allQualityDefinitions': True})
+
+            # Uncheck Enhanced 3D Physics to verify strict 1999 ASITIC parity (40 original comparisons).
+            field('physics-mode').uncheck()
+            assert not field('physics-mode').is_checked()
+            field('network-quality-sweep').click()
+            page.wait_for_function("document.getElementById('network-sweep-state').textContent.includes('Solving PI2 Q sample 1/20')")
+            legacy_started = time.monotonic()
+            while field('network-quality-sweep').is_disabled():
+                assert not errors, errors
+                assert time.monotonic() - legacy_started < 15, 'Legacy 20-point sweep exceeded the 15-second performance budget'
+                page.wait_for_timeout(500)
+            assert 'solve complete' in field('status').inner_text(), field('status').inner_text()
+            with page.expect_download() as download:
+                field('network-sweep-csv').click()
+            legacy_path = evidence / 'legacy-sweep.csv'
+            download.value.save_as(legacy_path)
+            legacy_rows = list(csv.DictReader(legacy_path.open()))
+            assert len(legacy_rows) == 20 and all(r['model'] == 'PI2' for r in legacy_rows)
             comparisons = []
             columns = {'pi.inductance_nh': ('inductance_h', 1e9), 'pi.resistance_ohm': ('resistance_ohm', 1), 'pi.c1_ff': ('capacitance_first_f', 1e15), 'pi.c2_ff': ('capacitance_second_f', 1e15), 'pi.r1_ohm': ('resistance_first_ohm', 1), 'pi.r2_ohm': ('resistance_second_ohm', 1), 'pi.q1': ('quality_first', 1), 'pi.q2': ('quality_second', 1), 'pi.qd': ('quality_differential', 1), 'pi.resonance_ghz': ('resonance_hz', 1e-9)}
-            for row in rows:
+            for row in legacy_rows:
                 ref = refs.get(float(row['frequency_hz']))
                 if not ref:
                     continue
@@ -100,14 +132,7 @@ def main():
                     assert error < .001, (ref['id'], key, actual, want, error)
                     comparisons.append({'case': ref['id'], 'metric': key, 'relativeError': error})
             assert len(comparisons) == 40, 'Expected ten PI2 metrics at four original frequencies'
-            for definition, label in [('quality_first', 'Port 1 Q'), ('quality_second', 'Port 2 Q'), ('quality_differential', 'Differential Q')]:
-                field('network-q-definition').select_option(definition)
-                assert field('network-q-label').inner_text() == label
-                assert abs(float(field('network-q').inner_text()) - float(rows[-1][definition])) < abs(float(rows[-1][definition])) * 1e-6
-                assert page.locator('#network-q-plot circle').count() == 20
-            field('network-q-definition').select_option('quality_first')
-            page.locator('#network-quality-sweep').locator('xpath=ancestor::section[1]').screenshot(path=str(evidence / 'default-sweep.png'))
-            report['scenarios'].append({'name': 'untouched-defaults', 'defaults': defaults, 'samples': len(rows), 'seconds': time.monotonic() - started, 'peakGHz': float(rows[peak]['frequency_hz']) / 1e9, 'originalComparisons': comparisons, 'allQualityDefinitions': True})
+            report['scenarios'].append({'name': 'legacy-parity-physics-off', 'physicsMode': False, 'samples': len(legacy_rows), 'seconds': time.monotonic() - legacy_started, 'originalComparisons': comparisons})
             (evidence / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
 
             # A deliberately coarse user selection must fail visibly and recover.

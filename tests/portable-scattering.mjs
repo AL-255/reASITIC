@@ -4,6 +4,8 @@ import {execFileSync} from 'node:child_process';
 import make from '../build/portable-math/gmd.mjs';
 import makeKernel from '../dist/asitic.js';
 const math=await make(),kernel=await makeKernel(),cases=[];
+math._set_physics_mode(0);kernel._set_physics_mode(0);
+const legacyEnv={...process.env,REASITIC_PHYSICS_MODE:'0'};
 for(const exponent of [-1000,-64,-1,0,64,500,1000])for(const imaginary of [false,true]){
  const s=2**exponent,z=imaginary?[0,s]:[s,0];cases.push({name:`floating ${imaginary?'reactive':'resistive'} branch 2^${exponent}`,y:[...z,...z.map(v=>-v),...z.map(v=>-v),...z],floating:true});
 }
@@ -66,8 +68,8 @@ try{
  for(const [i,c]of cases.entries()){
   const actual=probe(c.y);assert.deepEqual(mathematical(actual),mathematical(reference[i]),c.name+' exact-rational expanded formulas');
   const file='build/portable-two-port/scattering.bin',bytes=Buffer.alloc(64);c.y.forEach((v,j)=>bytes.writeDoubleLE(v,8*j));writeFileSync(file,bytes);
-  assert.deepEqual(JSON.parse(execFileSync('build/portable-math/gmd-native',['--scattering',file],{encoding:'utf8'})),actual,c.name+' native/WASM bits');
-  assert.deepEqual(JSON.parse(execFileSync('build/portable-math/gmd-native',['--scattering-rounding',file],{encoding:'utf8'})),{rounding_modes:4,identical:true},c.name+' host fenv');
+  assert.deepEqual(JSON.parse(execFileSync('build/portable-math/gmd-native',['--scattering',file],{encoding:'utf8',env:legacyEnv})),actual,c.name+' native/WASM bits');
+  assert.deepEqual(JSON.parse(execFileSync('build/portable-math/gmd-native',['--scattering-rounding',file],{encoding:'utf8',env:legacyEnv})),{rounding_modes:4,identical:true},c.name+' host fenv');
   const main=integrated(c.y);assert.deepEqual(main.scattering_matrix,actual.scattering_matrix,c.name+' production integration');
   const numerical=main.records.s.trim().split(/\s+/).slice(1).map(Number),s=actual.scattering_matrix,ordered=[...s[0][0],...s[1][0],...s[0][1],...s[1][1]];
   numerical.forEach((v,j)=>ordered[j]===null?assert.ok(!Number.isFinite(v)):assert.equal(v,Object.is(ordered[j],-0)?-0:Number(ordered[j].toExponential(15)),c.name+' C++ record uses same evaluator'));

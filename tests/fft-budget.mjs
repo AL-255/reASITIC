@@ -6,7 +6,7 @@ import {Worker} from 'node:worker_threads';
 import make from '../dist/asitic.js';
 import {matrixClose,originalMetric} from './green-accuracy.mjs';
 import {parseTechnology,configureKernel,createGeometry,editGeometry} from '../web/technology.mjs';
-const text=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(text),definitions=readFileSync('tests/fixtures/fft-budget-cases.json'),cases=JSON.parse(definitions).cases,fixture=JSON.parse(readFileSync('tests/fixtures/original-fft-budget.json','utf8')),hash=x=>createHash('sha256').update(x).digest('hex'),k=await make();
+const text=readFileSync('web/technology/CMOS.tek','utf8'),technology=parseTechnology(text),definitions=readFileSync('tests/fixtures/fft-budget-cases.json'),cases=JSON.parse(definitions).cases,fixture=JSON.parse(readFileSync('tests/fixtures/original-fft-budget.json','utf8')),hash=x=>createHash('sha256').update(x).digest('hex'),k=await make();k._set_physics_mode(0);
 assert.equal(hash(text),fixture.technology_sha256);assert.equal(hash(definitions),fixture.case_definition_sha256);assert.ok(fixture.collapsed_grid_runs.every(c=>!c.finite_capacitance));
 let budgetComparisons=0,nativeBudgetComparisons=0;
 const fits=(nx,ny,metals,historical)=>{if(nx<1||ny<1||!Number.isInteger(Math.log2(nx))||!Number.isInteger(Math.log2(ny))||metals<1||metals>32)return false;const x=BigInt(nx),y=BigInt(ny),n=x>y?x:y,cells=historical?(n+1n)**2n+4n*n:(x+1n)*(y+1n)+2n*x+2n*y;return cells*16n*BigInt(metals*(metals+1)/2)<=128n*1024n*1024n;};
@@ -55,7 +55,7 @@ if(!process.argv.includes('--admission-only')){
       }
       assert.deepEqual(clean(editGeometry(k,'UNSELECT')),clean(before));console.log(`${c.name}: original stages and reports pass (${(directMs/1000).toFixed(1)} s); checking worker`);
       let response=await send({technology:text,creator:{id:c.id,keywords:c.keywords}});assert.ok(!response.error,response.error);
-      const request={action:c.model==='CAP'?'capacitance':'network',model:c.model,frequency_ghz:c.frequency_ghz,nativeInput:true,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:512,fft_y:512,contact_limit:128,filament_limit:128,eddy:{mode:0,layers:[]}};
+      const request={action:c.model==='CAP'?'capacitance':'network',model:c.model,physics_mode:false,frequency_ghz:c.frequency_ghz,nativeInput:true,mesh:{length:1000,width:1000,thickness:1000},contact_mesh:{length:1000,width:1000},fft_x:512,fft_y:512,contact_limit:128,filament_limit:128,eddy:{mode:0,layers:[]}};
       for(const bad of [0,-1,3,512.5,2**32+512,2**31,NaN,Infinity]){response=await send({...request,fft_x:bad});assert.match(response.error,/FFT/);}
       for(const grid of [[1024,1024],[2**30,2**30],[262144,1]]){response=await send({...request,fft_x:grid[0],fft_y:grid[1]});assert.match(response.error,/128 MiB/);}
       response=await send({...request,fft_x:256,fft_y:256});assert.match(response.error,/collapses/);const workerStart=performance.now();response=await send(request);assert.ok(!response.error,response.error);assert.deepEqual(c.model==='CAP'?response.capacitance:response.network,actual,c.name+' worker');reports.push({name:c.name,grid:c.grid,contacts:actual.contacts,greenTableHash:actual.green_table_hash,originalGreenBytes:original.raw_cache_bytes,directMilliseconds:directMs,workerMilliseconds:performance.now()-workerStart,sourcePreserved:true,workerExact:true});console.log(c.name+': worker/direct parity and rejection recovery pass');
