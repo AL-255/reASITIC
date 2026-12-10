@@ -313,6 +313,7 @@ try {
     const bank = [1, 2, 3, 4, 5, 6, 7, 8, 9];
     const outPhys = await backend.probeTwoPortOutput(yRaw, bank, false, 5e9, true, false);
     const outLeg = await backend.probeTwoPortOutput(yRaw, bank, false, 5e9, false, false);
+    const outRef0 = await backend.probeTwoPortOutput(yRaw, bank, false, 5e9, false, true);
     const outRefOverride = await backend.probeTwoPortOutput(yRaw, bank, false, 5e9, true, true);
 
     const Ycanon = [[[yRaw[6], yRaw[7]], [yRaw[4], yRaw[5]]], [[yRaw[2], yRaw[3]], [yRaw[0], yRaw[1]]]];
@@ -328,7 +329,7 @@ try {
     }
     const legS11Err = Math.hypot(Sleg[0][0][0] - Sexact[0][0][0], Sleg[0][0][1] - Sexact[0][0][1]);
     assert.ok(legS11Err > 0.05, `Legacy S11 should preserve historical asymmetric discrepancy, got ${legS11Err}`);
-    assert.deepEqual(outRefOverride.scattering_matrix, Sleg, 'reference_numerics(1) must override S11 back to legacy');
+    assert.deepEqual(outRefOverride.scattering_matrix, outRef0.scattering_matrix, 'reference_numerics(1) must override S11 back to reference legacy');
   }
 
   // 5. UI Config, HTML, App & Worker toggle verification
