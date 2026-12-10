@@ -1,0 +1,44 @@
+{
+  "id": "V13_gf180a_ring_mmw",
+  "short_id": "V13",
+  "tech": "gf180mcuA",
+  "analysis_type": "pi2",
+  "ports": [
+    {
+      "name": "P1",
+      "role": "P1",
+      "x": 309.9591849688404,
+      "y": 260.1515266277089,
+      "layer": 3,
+      "edge_midpoint_err_um": 0.0
+    },
+    {
+      "name": "P2",
+      "role": "P2",
+      "x": 309.9591849688404,
+      "y": 250.58147002260853,
+      "layer": 3,
+      "edge_midpoint_err_um": 0.0
+    }
+  ],
+  "run_ads_rf": false,
+  "freq_start_ghz": 1.0,
+  "freq_stop_ghz": 60.0,
+  "freq_step_ghz": 1.0,
+  "bbox_um": [
+    196.506,
+    196,
+    315.038,
+    314.733
+  ],
+  "polygon_counts_by_mask": {
+    "3": 15
+  },
+  "total_polygons": 15,
+  "gds_bytes": 1070,
+  "resistance_dc_by_shape": {
+    "A": 0.27644373681703005
+  },
+  "max_pin_edge_err_um": 0.0,
+  "same_layer_non_adjacent_overlaps": 0
+}

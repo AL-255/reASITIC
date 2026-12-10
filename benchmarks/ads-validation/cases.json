@@ -1,0 +1,687 @@
+{
+  "schema_version": "1.0",
+  "study": "Out-of-Sample Generalization Validation: reASITIC Legacy vs Enhanced 3D Physics against Keysight ADS Momentum MW across 10 Unseen PDKs",
+  "reference_impedance_ohm": 50.0,
+  "default_sweep": {
+    "start_ghz": 0.5,
+    "stop_ghz": 40.0,
+    "step_ghz": 0.5,
+    "afs_max_samples": 35
+  },
+  "cases": [
+    {
+      "id": "V01_sky130a_sq",
+      "short_id": "V01",
+      "family": "Square",
+      "tech": "sky130A",
+      "stress_regime": "SkyWater 130nm CMOS (15 ohm-cm Si, met5 1.26 um / met4 0.845 um); baseline SQ + EDDY OFF/ON + sky130B sensitivity pair",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=MET5:EXIT=MET4:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 0]}
+      ]
+    },
+    {
+      "id": "V02_sky130a_symsq",
+      "short_id": "V02",
+      "family": "SymSquare",
+      "tech": "sky130A",
+      "stress_regime": "SkyWater 130nm symmetric differential square (met5/met4): Qd, crossover vias, SiN passivation",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 16,
+          "cmd": "SYMSQ",
+          "keywords": "NAME=A:LEN=180:ILEN=20:W=10:S=5:N=3:METAL=MET5:METAL2=MET4:XORG=166:YORG=156:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V03_sky130a_balun_n5",
+      "short_id": "V03",
+      "family": "Balun",
+      "tech": "sky130A",
+      "stress_regime": "SkyWater 130nm interleaved Balun N=5 (3T pri / 2T sec, met5/met4): 4-port L1/L2/M/k/Q",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 5,
+          "cmd": "BALUN",
+          "keywords": "NAME=B:LEN=200:W1=8:W2=8:S=4:N=5:METAL=MET5:METAL2=MET4:XORG=156:YORG=156:ORIENT=0",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "trans",
+      "primary_shape": "B-P",
+      "secondary_shape": "B-S",
+      "ports": 4,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V04_sky130b_sq",
+      "short_id": "V04",
+      "family": "Square",
+      "tech": "sky130B",
+      "stress_regime": "SkyWater 130nm ReRAM variant (+0.295 um elevation shift, eps=4.1 vs 4.0): exact V01 coil for stack-shift sensitivity",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=MET5:EXIT=MET4:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V05_ics55_sq",
+      "short_id": "V05",
+      "family": "Square",
+      "tech": "icsprout55",
+      "stress_regime": "55nm CMOS low-k BEOL (eps=3.68, 10 ohm-cm Si, rdl 1.45 um / tm 0.90 um, large 2.7 um RV via); EDDY OFF/ON",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=RDL:EXIT=TM:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 0]}
+      ]
+    },
+    {
+      "id": "V06_ics55_symsq",
+      "short_id": "V06",
+      "family": "SymSquare",
+      "tech": "icsprout55",
+      "stress_regime": "55nm CMOS symmetric differential square on lower-BEOL tm (0.90 um) / m5 (0.21 um) close to Si (d=2.905 um)",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 16,
+          "cmd": "SYMSQ",
+          "keywords": "NAME=A:LEN=160:ILEN=20:W=8:S=4:N=3:METAL=TM:METAL2=M5:XORG=176:YORG=166:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V07_ics55_trans",
+      "short_id": "V07",
+      "family": "PlanarTrans",
+      "tech": "icsprout55",
+      "stress_regime": "55nm CMOS planar interleaved 1:1 transformer on rdl/tm (low-k eps=3.68): 4-port L1/L2/M/k",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 3,
+          "cmd": "TRANS",
+          "keywords": "PNAME=P:SNAME=S:LEN=180:WID=180:W=8:S=4:NP=2:NS=2:METAL=RDL:EXIT=TM:XORG=166:YORG=166:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "trans",
+      "primary_shape": "P",
+      "secondary_shape": "S",
+      "ports": 4,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V08_sg13c5l_sq",
+      "short_id": "V08",
+      "family": "Square",
+      "tech": "ihp_sg13cmos5l",
+      "stress_regime": "IHP SG13CMOS5L 5M CMOS (50/20 ohm-cm 2-layer Si+EPI, tm1 2.0 um / m4 0.49 um); EDDY OFF + 2-layer ON",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=TM1:EXIT=M4:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 1]}
+      ]
+    },
+    {
+      "id": "V09_sg13c5l_symoct",
+      "short_id": "V09",
+      "family": "SymOctagon",
+      "tech": "ihp_sg13cmos5l",
+      "stress_regime": "IHP SG13CMOS5L symmetric differential octagon with clean ILEN=36 (zero crossover overlap/short)",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 17,
+          "cmd": "SYMPOLY",
+          "keywords": "NAME=A:RAD=105:ILEN=36:SIDES=8:W=10:S=7:N=3:METAL=TM1:METAL2=M4:XORG=256:YORG=256:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V10_openint_sq_wide",
+      "short_id": "V10",
+      "family": "WideTraceSQ",
+      "tech": "ihp_openint_m4tm2",
+      "stress_regime": "IHP Open Interposer (250 um 50 ohm-cm Si, tm2 3.0 um / tm1 2.0 um): large 240 um wide-trace W=15 um coil",
+      "chip_x": 1024,
+      "chip_y": 1024,
+      "fft_x": 256,
+      "fft_y": 256,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=240:WID=240:W=15:S=5:N=3:METAL=TM2:EXIT=TM1:XORG=392:YORG=392:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.5,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V11_openint_oct_sp",
+      "short_id": "V11",
+      "family": "OctagonSpiral",
+      "tech": "ihp_openint_m4tm2",
+      "stress_regime": "IHP Open Interposer 8-sided octagonal spiral on 3.0 um tm2 (single-layer, no via, 250 um Si)",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 1,
+          "cmd": "SPIRAL",
+          "keywords": "NAME=A:RAD=100:SIDES=8:W=12:S=5:N=3:METAL=TM2:XORG=156:YORG=156:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V12_gf180a_sq_tight",
+      "short_id": "V12",
+      "family": "TightGapSQ",
+      "tech": "gf180mcuA",
+      "stress_regime": "GF180MCU-A 3M ultra-thick 30kA (3.0 um, 8.3 mOhm/sq) TM: tight gap S=2.5 (t/S=1.2) + EDDY OFF/ON",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 256,
+      "fft_y": 256,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=8:S=2.5:N=4:METAL=TM:EXIT=M2:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 0]}
+      ]
+    },
+    {
+      "id": "V13_gf180a_ring_mmw",
+      "short_id": "V13",
+      "family": "mmWaveRing",
+      "tech": "gf180mcuA",
+      "stress_regime": "GF180MCU-A 30kA TM mmWave 16-sided ring (1-60 GHz): low-R 8.3 mOhm/sq, high-f skin & substrate C",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 22,
+          "cmd": "RING",
+          "keywords": "NAME=A:RAD=60:W=10:GAP=10:SIDES=16:METAL=TM:XORG=196:YORG=196:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 1.0,
+      "freq_stop_ghz": 60.0,
+      "freq_step_ghz": 1.0,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V14_gf180c_symsq",
+      "short_id": "V14",
+      "family": "SymSquare",
+      "tech": "gf180mcuC",
+      "stress_regime": "GF180MCU-C 5M thinner 9kA (1.00 um, 40 mOhm/sq) TM / M4 symmetric differential square",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 16,
+          "cmd": "SYMSQ",
+          "keywords": "NAME=A:LEN=170:ILEN=20:W=9:S=4:N=3:METAL=TM:METAL2=M4:XORG=171:YORG=161:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V15_fpdk45_sq",
+      "short_id": "V15",
+      "family": "Square",
+      "tech": "freepdk45",
+      "stress_regime": "FreePDK45 10M ultra-low-k porous SiOCH (eps=2.5, 14.09 um BEOL, M10/M9 2.0 um Cu, 30 mOhm/sq): high fSR SQ",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=M10:EXIT=M9:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V16_fpdk45_trans",
+      "short_id": "V16",
+      "family": "PlanarTrans",
+      "tech": "freepdk45",
+      "stress_regime": "FreePDK45 10M porous SiOCH (eps=2.5) interleaved 1:1 transformer (M10/M9): 4-port L1/L2/M/k",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 3,
+          "cmd": "TRANS",
+          "keywords": "PNAME=P:SNAME=S:LEN=180:WID=180:W=8:S=4:NP=2:NS=2:METAL=M10:EXIT=M9:XORG=166:YORG=166:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "trans",
+      "primary_shape": "P",
+      "secondary_shape": "S",
+      "ports": 4,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "V17_fpdk3d45_sq",
+      "short_id": "V17",
+      "family": "ThinSub3DSQ",
+      "tech": "freepdk3d45",
+      "stress_regime": "FreePDK3D45 40 um thinned 3D Si tier close to backside PEC ground (TM/M10, eps=2.5): thin-sub C + strong PEC image screening + EDDY OFF/ON",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=TM:EXIT=M10:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 0]}
+      ]
+    },
+    {
+      "id": "V18_asap7_sq",
+      "short_id": "V18",
+      "family": "UltraThin7nmSQ",
+      "tech": "asap7",
+      "stress_regime": "ASAP7 7nm FinFET ultra-thin 0.08 um M9/M8 (360 mOhm/sq, 1.64 um eps=2.9 BEOL): extreme thin-metal high-R & close-Si C regime",
+      "chip_x": 256,
+      "chip_y": 256,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=80:WID=80:W=6:S=2:N=2:METAL=M9:EXIT=M8:XORG=88:YORG=88:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 25.0,
+        "width": 1.5,
+        "thickness": 0.08,
+        "contact_length": 25.0,
+        "contact_width": 10.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "V14_gf180c_symsq",
+  "short_id": "V14",
+  "tech": "gf180mcuC",
+  "analysis_type": "pi2",
+  "ports": [
+    {
+      "name": "P1",
+      "role": "P1",
+      "x": 175.5,
+      "y": 266,
+      "layer": 5,
+      "edge_midpoint_err_um": 0.0
+    },
+    {
+      "name": "P2",
+      "role": "P2",
+      "x": 175.5,
+      "y": 246,
+      "layer": 5,
+      "edge_midpoint_err_um": 0.0
+    }
+  ],
+  "run_ads_rf": false,
+  "freq_start_ghz": 0.5,
+  "freq_stop_ghz": 40.0,
+  "freq_step_ghz": 0.5,
+  "bbox_um": [
+    171,
+    171,
+    341,
+    341
+  ],
+  "polygon_counts_by_mask": {
+    "5": 26,
+    "4": 6,
+    "103": 1156
+  },
+  "total_polygons": 1188,
+  "gds_bytes": 76142,
+  "resistance_dc_by_shape": {
+    "A": 7.50694678477709
+  },
+  "max_pin_edge_err_um": 0.0,
+  "same_layer_non_adjacent_overlaps": 0
+}

@@ -42,7 +42,10 @@ export function* geometryPrimitives(layout,technology,{visibleOnly=false}={}){
       const ex=[dx/length,dy/length],ey=[(a[0]-c[0])/height,(a[1]-c[1])/height];
       const array={kind:'via-array',layer:100+s.metal-n,base:c,offset:shape.origin,ex,ey,nx:s.nx,ny:s.ny,width:via.width,pitch:via.width+via.spacing};
       if(!Number.isInteger(s.nx)||!Number.isInteger(s.ny)||!Number.isFinite(array.width)||!Number.isFinite(array.pitch))throw Error('Invalid via grid');
-      for(const [metal,over] of [[via.bottom,via.over1],[via.top,via.over2]])yield {kind:'polygon',layer:metal+1,points:arrayRectangle(array,-over,-over,length+over,height+over)};
+      // Native ASITIC insets via arrays by max(over1, over2) inside the W×W junction,
+      // so both pads must use that enclosure to connect cleanly without an air gap.
+      const over=Math.max(via.over1,via.over2);
+      for(const metal of [via.bottom,via.top])yield {kind:'polygon',layer:metal+1,points:arrayRectangle(array,-over,-over,length+over,height+over)};
       if(s.nx>0&&s.ny>0)yield array;
     }
   }

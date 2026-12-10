@@ -1,0 +1,4495 @@
+{
+  "val_scorecard": {
+    "label": "Out-of-Sample Held-Out (V01-V18, 10 Unseen Stacks)",
+    "n_cases": 18,
+    "tol_pp": 0.5,
+    "metrics": {
+      "L_qs_pct": {
+        "title": "|L_qs|",
+        "n": 18,
+        "old_median": 0.48561333486800795,
+        "new_median": 1.3705248970337685,
+        "old_mean": 1.2752555695355277,
+        "new_mean": 1.938906931268216,
+        "old_p90": 2.1726298021069224,
+        "new_p90": 4.508866807239956,
+        "win_tol": 3,
+        "tie_tol": 2,
+        "reg_tol": 13,
+        "win_strict": 4,
+        "reg_strict": 14,
+        "worst_regression": {
+          "delta_pp": 4.94,
+          "short_id": "V13",
+          "tech": "gf180mcuA",
+          "old": -1.52,
+          "new": -6.46
+        },
+        "best_win": {
+          "delta_pp": -9.45,
+          "short_id": "V17",
+          "tech": "freepdk3d45",
+          "old": 10.02,
+          "new": 0.57
+        }
+      },
+      "R_qs_pct": {
+        "title": "|R_qs|",
+        "n": 18,
+        "old_median": 6.101168064007201,
+        "new_median": 5.198013557603479,
+        "old_mean": 6.5813955357898575,
+        "new_mean": 7.06319320368897,
+        "old_p90": 12.063949519715058,
+        "new_p90": 16.688402870598537,
+        "win_tol": 6,
+        "tie_tol": 4,
+        "reg_tol": 8,
+        "win_strict": 7,
+        "reg_strict": 11,
+        "worst_regression": {
+          "delta_pp": 8.51,
+          "short_id": "V11",
+          "tech": "ihp_openint_m4tm2",
+          "old": 7.34,
+          "new": 15.85
+        },
+        "best_win": {
+          "delta_pp": -6.14,
+          "short_id": "V13",
+          "tech": "gf180mcuA",
+          "old": -6.97,
+          "new": -0.83
+        }
+      },
+      "Cs1_or_k_pct": {
+        "title": "|Cs1/k|",
+        "n": 18,
+        "old_median": 8.677211127023398,
+        "new_median": 2.0955420097352313,
+        "old_mean": 8.215062785777997,
+        "new_mean": 2.5120770452837577,
+        "old_p90": 13.79717517695832,
+        "new_p90": 4.445651880077548,
+        "win_tol": 13,
+        "tie_tol": 1,
+        "reg_tol": 4,
+        "win_strict": 13,
+        "reg_strict": 5,
+        "worst_regression": {
+          "delta_pp": 2.17,
+          "short_id": "V16",
+          "tech": "freepdk45",
+          "old": 2.48,
+          "new": 4.66
+        },
+        "best_win": {
+          "delta_pp": -16.67,
+          "short_id": "V18",
+          "tech": "asap7",
+          "old": -17.64,
+          "new": 0.97
+        }
+      },
+      "Q1max_pct": {
+        "title": "|Q1max|",
+        "n": 18,
+        "old_median": 5.60090204469757,
+        "new_median": 11.710232658351874,
+        "old_mean": 11.629023454970431,
+        "new_mean": 11.807400298569135,
+        "old_p90": 22.357129516498347,
+        "new_p90": 19.970372711897944,
+        "win_tol": 4,
+        "tie_tol": 0,
+        "reg_tol": 14,
+        "win_strict": 4,
+        "reg_strict": 14,
+        "worst_regression": {
+          "delta_pp": 13.62,
+          "short_id": "V11",
+          "tech": "ihp_openint_m4tm2",
+          "old": 3.52,
+          "new": -17.14
+        },
+        "best_win": {
+          "delta_pp": -47.62,
+          "short_id": "V13",
+          "tech": "gf180mcuA",
+          "old": 75.07,
+          "new": 27.45
+        }
+      },
+      "Qdmax_pct": {
+        "title": "|Qdmax|",
+        "n": 18,
+        "old_median": 8.942799631673143,
+        "new_median": 11.448707180692876,
+        "old_mean": 16.432012996792675,
+        "new_mean": 15.39448863798877,
+        "old_p90": 38.998171592238016,
+        "new_p90": 27.03200740076276,
+        "win_tol": 5,
+        "tie_tol": 1,
+        "reg_tol": 12,
+        "win_strict": 5,
+        "reg_strict": 13,
+        "worst_regression": {
+          "delta_pp": 14.67,
+          "short_id": "V12",
+          "tech": "gf180mcuA",
+          "old": -1.97,
+          "new": -16.64
+        },
+        "best_win": {
+          "delta_pp": -33.5,
+          "short_id": "V13",
+          "tech": "gf180mcuA",
+          "old": 92.19,
+          "new": 58.69
+        }
+      },
+      "fSR1_pct": {
+        "title": "|fSR1|",
+        "n": 16,
+        "old_median": 13.226448820409118,
+        "new_median": 11.178495054175471,
+        "old_mean": 17.968626541289446,
+        "new_mean": 13.167825210236124,
+        "old_p90": 33.709345070388856,
+        "new_p90": 27.849384049727707,
+        "win_tol": 11,
+        "tie_tol": 0,
+        "reg_tol": 5,
+        "win_strict": 11,
+        "reg_strict": 5,
+        "worst_regression": {
+          "delta_pp": 3.85,
+          "short_id": "V16",
+          "tech": "freepdk45",
+          "old": -41.06,
+          "new": -44.91
+        },
+        "best_win": {
+          "delta_pp": -14.56,
+          "short_id": "V12",
+          "tech": "gf180mcuA",
+          "old": 28.46,
+          "new": 13.91
+        }
+      },
+      "E_S_below_fSR_pct": {
+        "title": "E_S<=fSR",
+        "n": 18,
+        "old_median": 5.743703253822934,
+        "new_median": 6.52618134532486,
+        "old_mean": 9.185612466856414,
+        "new_mean": 8.745077903777977,
+        "old_p90": 17.63301068634694,
+        "new_p90": 16.121277323522094,
+        "win_tol": 10,
+        "tie_tol": 2,
+        "reg_tol": 6,
+        "win_strict": 11,
+        "reg_strict": 7,
+        "worst_regression": {
+          "delta_pp": 4.08,
+          "short_id": "V16",
+          "tech": "freepdk45",
+          "old": 33.56,
+          "new": 37.64
+        },
+        "best_win": {
+          "delta_pp": -3.05,
+          "short_id": "V18",
+          "tech": "asap7",
+          "old": 12.48,
+          "new": 9.43
+        }
+      }
+    }
+  },
+  "orig17_scorecard": {
+    "label": "Original 17 Physical (T01-T18 excl. T06)",
+    "n_cases": 17,
+    "tol_pp": 0.5,
+    "metrics": {
+      "L_qs_pct": {
+        "title": "|L_qs|",
+        "n": 17,
+        "old_median": 1.1711255508926781,
+        "new_median": 2.695682216903892,
+        "old_mean": 3.3219011324686707,
+        "new_mean": 3.147753500499785,
+        "old_p90": 6.821202478745455,
+        "new_p90": 5.748998758060755,
+        "win_tol": 2,
+        "tie_tol": 4,
+        "reg_tol": 11,
+        "win_strict": 3,
+        "reg_strict": 14,
+        "worst_regression": {
+          "delta_pp": 4.89,
+          "short_id": "T11",
+          "tech": "ihp_sg13g2",
+          "old": -1.17,
+          "new": -6.06
+        },
+        "best_win": {
+          "delta_pp": -25.43,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 25.44,
+          "new": 0.0
+        }
+      },
+      "R_qs_pct": {
+        "title": "|R_qs|",
+        "n": 17,
+        "old_median": 5.360872356770004,
+        "new_median": 4.788213108385106,
+        "old_mean": 9.125155852343784,
+        "new_mean": 9.30526154683845,
+        "old_p90": 30.68612345419567,
+        "new_p90": 22.261383222752137,
+        "win_tol": 5,
+        "tie_tol": 1,
+        "reg_tol": 11,
+        "win_strict": 5,
+        "reg_strict": 12,
+        "worst_regression": {
+          "delta_pp": 8.7,
+          "short_id": "T07",
+          "tech": "ihp_sg13g2",
+          "old": 31.87,
+          "new": 40.57
+        },
+        "best_win": {
+          "delta_pp": -35.58,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": -38.87,
+          "new": 3.28
+        }
+      },
+      "Cs1_or_k_pct": {
+        "title": "|Cs1/k|",
+        "n": 17,
+        "old_median": 7.971021707463362,
+        "new_median": 1.1659546381743113,
+        "old_mean": 8.204701744776955,
+        "new_mean": 2.6695778731148425,
+        "old_p90": 13.924484251705847,
+        "new_p90": 7.207733901723636,
+        "win_tol": 13,
+        "tie_tol": 0,
+        "reg_tol": 4,
+        "win_strict": 13,
+        "reg_strict": 4,
+        "worst_regression": {
+          "delta_pp": 7.98,
+          "short_id": "T12",
+          "tech": "ihp_sg13g2",
+          "old": 1.94,
+          "new": 9.93
+        },
+        "best_win": {
+          "delta_pp": -16.15,
+          "short_id": "T10",
+          "tech": "ihp_sg13g2",
+          "old": -18.01,
+          "new": -1.86
+        }
+      },
+      "Q1max_pct": {
+        "title": "|Q1max|",
+        "n": 17,
+        "old_median": 15.700734020346314,
+        "new_median": 9.289914083561527,
+        "old_mean": 45.84065941978677,
+        "new_mean": 18.99064091527991,
+        "old_p90": 113.01905003613993,
+        "new_p90": 48.81982641402613,
+        "win_tol": 10,
+        "tie_tol": 0,
+        "reg_tol": 7,
+        "win_strict": 10,
+        "reg_strict": 7,
+        "worst_regression": {
+          "delta_pp": 11.24,
+          "short_id": "T07",
+          "tech": "ihp_sg13g2",
+          "old": -15.7,
+          "new": -26.94
+        },
+        "best_win": {
+          "delta_pp": -288.41,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 294.71,
+          "new": -6.29
+        }
+      },
+      "Qdmax_pct": {
+        "title": "|Qdmax|",
+        "n": 17,
+        "old_median": 21.963632221221662,
+        "new_median": 9.215223350542898,
+        "old_mean": 63.04854063674717,
+        "new_mean": 19.229123584857277,
+        "old_p90": 112.96962246741518,
+        "new_p90": 50.502563731256984,
+        "win_tol": 13,
+        "tie_tol": 0,
+        "reg_tol": 4,
+        "win_strict": 13,
+        "reg_strict": 4,
+        "worst_regression": {
+          "delta_pp": 15.75,
+          "short_id": "T07",
+          "tech": "ihp_sg13g2",
+          "old": -10.19,
+          "new": -25.95
+        },
+        "best_win": {
+          "delta_pp": -457.46,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 464.37,
+          "new": -6.91
+        }
+      },
+      "fSR1_pct": {
+        "title": "|fSR1|",
+        "n": 14,
+        "old_median": 19.349303257907874,
+        "new_median": 9.769380336334088,
+        "old_mean": 20.464564664883884,
+        "new_mean": 12.902245016565171,
+        "old_p90": 25.854205921926017,
+        "new_p90": 21.775613560272255,
+        "win_tol": 12,
+        "tie_tol": 0,
+        "reg_tol": 2,
+        "win_strict": 12,
+        "reg_strict": 2,
+        "worst_regression": {
+          "delta_pp": 5.13,
+          "short_id": "T14",
+          "tech": "ihp_sg13g2",
+          "old": -42.23,
+          "new": -47.36
+        },
+        "best_win": {
+          "delta_pp": -20.57,
+          "short_id": "T16",
+          "tech": "BiCMOS",
+          "old": 24.83,
+          "new": 4.26
+        }
+      },
+      "E_S_below_fSR_pct": {
+        "title": "E_S<=fSR",
+        "n": 17,
+        "old_median": 6.216546044106384,
+        "new_median": 5.124316412808041,
+        "old_mean": 10.423708876580228,
+        "new_mean": 8.569389553469309,
+        "old_p90": 20.46128454839956,
+        "new_p90": 11.479380359298341,
+        "win_tol": 6,
+        "tie_tol": 3,
+        "reg_tol": 8,
+        "win_strict": 6,
+        "reg_strict": 11,
+        "worst_regression": {
+          "delta_pp": 7.71,
+          "short_id": "T14",
+          "tech": "ihp_sg13g2",
+          "old": 46.76,
+          "new": 54.47
+        },
+        "best_win": {
+          "delta_pp": -25.15,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 28.9,
+          "new": 3.75
+        }
+      }
+    }
+  },
+  "combined35_scorecard": {
+    "label": "Combined 35 Physical (14 Stacks, T01-T18+V01-V18 excl. T06)",
+    "n_cases": 35,
+    "tol_pp": 0.5,
+    "metrics": {
+      "L_qs_pct": {
+        "title": "|L_qs|",
+        "n": 35,
+        "old_median": 0.7501147656557032,
+        "new_median": 1.9758637753038066,
+        "old_mean": 2.2693405572459113,
+        "new_mean": 2.526060979180692,
+        "old_p90": 3.4525375799750075,
+        "new_p90": 5.688981684949944,
+        "win_tol": 5,
+        "tie_tol": 6,
+        "reg_tol": 24,
+        "win_strict": 7,
+        "reg_strict": 28,
+        "worst_regression": {
+          "delta_pp": 4.94,
+          "short_id": "V13",
+          "tech": "gf180mcuA",
+          "old": -1.52,
+          "new": -6.46
+        },
+        "best_win": {
+          "delta_pp": -25.43,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 25.44,
+          "new": 0.0
+        }
+      },
+      "R_qs_pct": {
+        "title": "|R_qs|",
+        "n": 35,
+        "old_median": 5.59678275075082,
+        "new_median": 4.788213108385106,
+        "old_mean": 7.816936260973195,
+        "new_mean": 8.152197827504429,
+        "old_p90": 18.52067113671483,
+        "new_p90": 17.530883725767108,
+        "win_tol": 11,
+        "tie_tol": 5,
+        "reg_tol": 19,
+        "win_strict": 12,
+        "reg_strict": 23,
+        "worst_regression": {
+          "delta_pp": 8.7,
+          "short_id": "T07",
+          "tech": "ihp_sg13g2",
+          "old": 31.87,
+          "new": 40.57
+        },
+        "best_win": {
+          "delta_pp": -35.58,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": -38.87,
+          "new": 3.28
+        }
+      },
+      "Cs1_or_k_pct": {
+        "title": "|Cs1/k|",
+        "n": 35,
+        "old_median": 8.419164843315517,
+        "new_median": 1.856276263160766,
+        "old_mean": 8.210030280148919,
+        "new_mean": 2.588577447373142,
+        "old_p90": 14.265401850965846,
+        "new_p90": 5.622576206382866,
+        "win_tol": 26,
+        "tie_tol": 1,
+        "reg_tol": 8,
+        "win_strict": 26,
+        "reg_strict": 9,
+        "worst_regression": {
+          "delta_pp": 7.98,
+          "short_id": "T12",
+          "tech": "ihp_sg13g2",
+          "old": 1.94,
+          "new": 9.93
+        },
+        "best_win": {
+          "delta_pp": -16.67,
+          "short_id": "V18",
+          "tech": "asap7",
+          "old": -17.64,
+          "new": 0.97
+        }
+      },
+      "Q1max_pct": {
+        "title": "|Q1max|",
+        "n": 35,
+        "old_median": 7.956902897838939,
+        "new_median": 10.595537165125567,
+        "old_mean": 28.246103780738366,
+        "new_mean": 15.296402883828657,
+        "old_p90": 91.3905616211513,
+        "new_p90": 39.20834329304422,
+        "win_tol": 14,
+        "tie_tol": 0,
+        "reg_tol": 21,
+        "win_strict": 14,
+        "reg_strict": 21,
+        "worst_regression": {
+          "delta_pp": 13.62,
+          "short_id": "V11",
+          "tech": "ihp_openint_m4tm2",
+          "old": 3.52,
+          "new": -17.14
+        },
+        "best_win": {
+          "delta_pp": -288.41,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 294.71,
+          "new": -6.29
+        }
+      },
+      "Qdmax_pct": {
+        "title": "|Qdmax|",
+        "n": 35,
+        "old_median": 11.364184937907545,
+        "new_median": 11.286285356997427,
+        "old_mean": 39.074326421913426,
+        "new_mean": 17.257025612182044,
+        "old_p90": 94.95353101421378,
+        "new_p90": 48.48815724445405,
+        "win_tol": 18,
+        "tie_tol": 1,
+        "reg_tol": 16,
+        "win_strict": 18,
+        "reg_strict": 17,
+        "worst_regression": {
+          "delta_pp": 15.75,
+          "short_id": "T07",
+          "tech": "ihp_sg13g2",
+          "old": -10.19,
+          "new": -25.95
+        },
+        "best_win": {
+          "delta_pp": -457.46,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 464.37,
+          "new": -6.91
+        }
+      },
+      "fSR1_pct": {
+        "title": "|fSR1|",
+        "n": 30,
+        "old_median": 16.816184204348133,
+        "new_median": 10.151942156920798,
+        "old_mean": 19.13339766563352,
+        "new_mean": 13.043887786523012,
+        "old_p90": 32.40828107837641,
+        "new_p90": 24.86559020830526,
+        "win_tol": 23,
+        "tie_tol": 0,
+        "reg_tol": 7,
+        "win_strict": 23,
+        "reg_strict": 7,
+        "worst_regression": {
+          "delta_pp": 5.13,
+          "short_id": "T14",
+          "tech": "ihp_sg13g2",
+          "old": -42.23,
+          "new": -47.36
+        },
+        "best_win": {
+          "delta_pp": -20.57,
+          "short_id": "T16",
+          "tech": "BiCMOS",
+          "old": 24.83,
+          "new": 4.26
+        }
+      },
+      "E_S_below_fSR_pct": {
+        "title": "E_S<=fSR",
+        "n": 35,
+        "old_median": 5.8659941448933655,
+        "new_median": 5.609099715891031,
+        "old_mean": 9.786973580150837,
+        "new_mean": 8.659743562199482,
+        "old_p90": 23.275234301029926,
+        "new_p90": 11.991939644389767,
+        "win_tol": 16,
+        "tie_tol": 5,
+        "reg_tol": 14,
+        "win_strict": 17,
+        "reg_strict": 18,
+        "worst_regression": {
+          "delta_pp": 7.71,
+          "short_id": "T14",
+          "tech": "ihp_sg13g2",
+          "old": 46.76,
+          "new": 54.47
+        },
+        "best_win": {
+          "delta_pp": -25.15,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 28.9,
+          "new": 3.75
+        }
+      }
+    }
+  },
+  "combined36_scorecard": {
+    "label": "Combined All 36 Cases (14 Stacks, incl. T06 short)",
+    "n_cases": 36,
+    "tol_pp": 0.5,
+    "metrics": {
+      "L_qs_pct": {
+        "title": "|L_qs|",
+        "n": 36,
+        "old_median": 0.9122297885288422,
+        "new_median": 2.122717527963964,
+        "old_mean": 4.7408362228507235,
+        "new_mean": 4.853155284416666,
+        "old_p90": 6.852757595279233,
+        "new_p90": 5.924261662154263,
+        "win_tol": 6,
+        "tie_tol": 6,
+        "reg_tol": 24,
+        "win_strict": 8,
+        "reg_strict": 28,
+        "worst_regression": {
+          "delta_pp": 4.94,
+          "short_id": "V13",
+          "tech": "gf180mcuA",
+          "old": -1.52,
+          "new": -6.46
+        },
+        "best_win": {
+          "delta_pp": -25.43,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 25.44,
+          "new": 0.0
+        }
+      },
+      "R_qs_pct": {
+        "title": "|R_qs|",
+        "n": 36,
+        "old_median": 5.6323552841391535,
+        "new_median": 5.38377170662784,
+        "old_mean": 7.932719401918762,
+        "new_mean": 8.113237643780321,
+        "old_p90": 18.12306453254199,
+        "new_p90": 17.250056774044246,
+        "win_tol": 12,
+        "tie_tol": 5,
+        "reg_tol": 19,
+        "win_strict": 13,
+        "reg_strict": 23,
+        "worst_regression": {
+          "delta_pp": 8.7,
+          "short_id": "T07",
+          "tech": "ihp_sg13g2",
+          "old": 31.87,
+          "new": 40.57
+        },
+        "best_win": {
+          "delta_pp": -35.58,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": -38.87,
+          "new": 3.28
+        }
+      },
+      "Cs1_or_k_pct": {
+        "title": "|Cs1/k|",
+        "n": 36,
+        "old_median": 8.677211127023398,
+        "new_median": 1.768353654419963,
+        "old_mean": 8.241116031375954,
+        "new_mean": 2.5241019317917948,
+        "old_p90": 14.094943051335846,
+        "new_p90": 5.511348534143091,
+        "win_tol": 27,
+        "tie_tol": 1,
+        "reg_tol": 8,
+        "win_strict": 27,
+        "reg_strict": 9,
+        "worst_regression": {
+          "delta_pp": 7.98,
+          "short_id": "T12",
+          "tech": "ihp_sg13g2",
+          "old": 1.94,
+          "new": 9.93
+        },
+        "best_win": {
+          "delta_pp": -16.67,
+          "short_id": "V18",
+          "tech": "asap7",
+          "old": -17.64,
+          "new": 0.97
+        }
+      },
+      "Q1max_pct": {
+        "title": "|Q1max|",
+        "n": 36,
+        "old_median": 8.061040529349356,
+        "new_median": 11.088430476644536,
+        "old_mean": 30.01700264583687,
+        "new_mean": 16.48037079140939,
+        "old_p90": 97.13564463283484,
+        "new_p90": 47.49776342195794,
+        "win_tol": 15,
+        "tie_tol": 0,
+        "reg_tol": 21,
+        "win_strict": 15,
+        "reg_strict": 21,
+        "worst_regression": {
+          "delta_pp": 13.62,
+          "short_id": "V11",
+          "tech": "ihp_openint_m4tm2",
+          "old": 3.52,
+          "new": -17.14
+        },
+        "best_win": {
+          "delta_pp": -288.41,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 294.71,
+          "new": -6.29
+        }
+      },
+      "Qdmax_pct": {
+        "title": "|Qdmax|",
+        "n": 36,
+        "old_median": 12.194034904473462,
+        "new_median": 11.448707180692876,
+        "old_mean": 42.42498032860554,
+        "new_mean": 19.299378074291333,
+        "old_p90": 101.64593519267625,
+        "new_p90": 51.06674867043007,
+        "win_tol": 19,
+        "tie_tol": 1,
+        "reg_tol": 16,
+        "win_strict": 19,
+        "reg_strict": 17,
+        "worst_regression": {
+          "delta_pp": 15.75,
+          "short_id": "T07",
+          "tech": "ihp_sg13g2",
+          "old": -10.19,
+          "new": -25.95
+        },
+        "best_win": {
+          "delta_pp": -457.46,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 464.37,
+          "new": -6.91
+        }
+      },
+      "fSR1_pct": {
+        "title": "|fSR1|",
+        "n": 31,
+        "old_median": 16.919643296183814,
+        "new_median": 10.189764991339898,
+        "old_mean": 19.560206853647948,
+        "new_mean": 13.757013344609147,
+        "old_p90": 32.36448249408077,
+        "new_p90": 35.15078008719316,
+        "win_tol": 23,
+        "tie_tol": 0,
+        "reg_tol": 8,
+        "win_strict": 23,
+        "reg_strict": 8,
+        "worst_regression": {
+          "delta_pp": 5.13,
+          "short_id": "T14",
+          "tech": "ihp_sg13g2",
+          "old": -42.23,
+          "new": -47.36
+        },
+        "best_win": {
+          "delta_pp": -20.57,
+          "short_id": "T16",
+          "tech": "BiCMOS",
+          "old": 24.83,
+          "new": 4.26
+        }
+      },
+      "E_S_below_fSR_pct": {
+        "title": "E_S<=fSR",
+        "n": 36,
+        "old_median": 5.896232318898819,
+        "new_median": 5.9063753127741965,
+        "old_mean": 10.86729995709766,
+        "new_mean": 9.787390176302978,
+        "old_p90": 29.279752096066705,
+        "new_p90": 22.376784307919536,
+        "win_tol": 16,
+        "tie_tol": 5,
+        "reg_tol": 15,
+        "win_strict": 17,
+        "reg_strict": 19,
+        "worst_regression": {
+          "delta_pp": 7.71,
+          "short_id": "T14",
+          "tech": "ihp_sg13g2",
+          "old": 46.76,
+          "new": 54.47
+        },
+        "best_win": {
+          "delta_pp": -25.15,
+          "short_id": "T03",
+          "tech": "CMOS",
+          "old": 28.9,
+          "new": 3.75
+        }
+      }
+    }
+  },
+  "val_cases": [
+    {
+      "suite": "val",
+      "id": "V01_sky130a_sq",
+      "short_id": "V01",
+      "tech": "sky130A",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 217,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9957195796810143,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 0.15945809734235578,
+        "R_qs_pct": 8.88426084115489,
+        "Cs1_or_k_pct": -11.968722115914005,
+        "Q1max_pct": -3.8050383852174194,
+        "Qdmax_pct": -9.154727760553351,
+        "fSR1_pct": 31.47898650630762,
+        "E_S_below_fSR_pct": 9.630449958801638,
+        "E_S_full_pct": 20.884385489373436,
+        "max_sigma1": 0.9939186922497292,
+        "ref_vals": {
+          "L_qs_nh": 1.6634695080805944,
+          "R_qs_ohm": 4.379103726737794,
+          "Cs1_qs_ff": 61.201554103374306,
+          "Q1_max": 8.70503833434571,
+          "Qd_max": 13.343663039106527,
+          "fSR1_ghz": 20.53458383060607
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6660247007776359,
+          "R_qs_ohm": 4.761879712693477,
+          "Cs1_qs_ff": 54.64766057897342,
+          "Q1_max": 8.373808284275965,
+          "Qd_max": 12.122087014590745,
+          "fSR1_ghz": 26.998662703768982
+        }
+      },
+      "physics": {
+        "L_qs_pct": -0.4891756747554658,
+        "R_qs_pct": 7.341940465218703,
+        "Cs1_or_k_pct": 1.68043104567916,
+        "Q1max_pct": -11.729109831641916,
+        "Qdmax_pct": -11.286285356997427,
+        "fSR1_pct": 17.44375893695183,
+        "E_S_below_fSR_pct": 8.336274800096659,
+        "E_S_full_pct": 19.420434148422316,
+        "max_sigma1": 0.9960942838092749,
+        "ref_vals": {
+          "L_qs_nh": 1.6634695080805944,
+          "R_qs_ohm": 4.379103726737794,
+          "Cs1_qs_ff": 61.201554103374306,
+          "Q1_max": 8.70503833434571,
+          "Qd_max": 13.343663039106527,
+          "fSR1_ghz": 20.53458383060607
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6552038018333293,
+          "R_qs_ohm": 4.6959480403656695,
+          "Cs1_qs_ff": 62.18501238799418,
+          "Q1_max": 7.68401482722377,
+          "Qd_max": 11.83765915143677,
+          "fSR1_ghz": 24.116587132723282
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": 0.20394205823591688,
+          "R_qs_pct": 27.70841415535772,
+          "Cs1_or_k_pct": -14.741940379339766,
+          "Q1max_pct": -21.85186109931557,
+          "Qdmax_pct": -31.985581325487523,
+          "fSR1_pct": 31.46714603642745,
+          "E_S_below_fSR_pct": 9.740126520124035,
+          "E_S_full_pct": 20.926416942139127,
+          "max_sigma1": 0.9939182492744618,
+          "ref_vals": {
+            "L_qs_nh": 1.6634695080805944,
+            "R_qs_ohm": 4.379103726737794,
+            "Cs1_qs_ff": 61.201554103374306,
+            "Q1_max": 8.70503833434571,
+            "Qd_max": 13.343663039106527,
+            "fSR1_ghz": 20.53458383060607
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6667678386589504,
+            "R_qs_ohm": 5.577743745180023,
+            "Cs1_qs_ff": 52.96512717168766,
+            "Q1_max": 6.802825448882312,
+            "Qd_max": 9.075614845934089,
+            "fSR1_ghz": 26.9962313125555
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": -0.4891756747554658,
+          "R_qs_pct": 7.341940465218703,
+          "Cs1_or_k_pct": 1.68043104567916,
+          "Q1max_pct": -11.729109831641916,
+          "Qdmax_pct": -11.286285356997427,
+          "fSR1_pct": 17.44375893695183,
+          "E_S_below_fSR_pct": 8.336274800096659,
+          "E_S_full_pct": 19.420434148422316,
+          "max_sigma1": 0.9960942838092749,
+          "ref_vals": {
+            "L_qs_nh": 1.6634695080805944,
+            "R_qs_ohm": 4.379103726737794,
+            "Cs1_qs_ff": 61.201554103374306,
+            "Q1_max": 8.70503833434571,
+            "Qd_max": 13.343663039106527,
+            "fSR1_ghz": 20.53458383060607
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6552038018333293,
+            "R_qs_ohm": 4.6959480403656695,
+            "Cs1_qs_ff": 62.18501238799418,
+            "Q1_max": 7.68401482722377,
+            "Qd_max": 11.83765915143677,
+            "fSR1_ghz": 24.116587132723282
+          }
+        }
+      }
+    },
+    {
+      "suite": "val",
+      "id": "V02_sky130a_symsq",
+      "short_id": "V02",
+      "tech": "sky130A",
+      "family": "SymSquare",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 409,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 1.1181201175702842,
+        "passive": false,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.042089825889579935,
+        "R_qs_pct": 4.987684571903582,
+        "Cs1_or_k_pct": -16.757170089064807,
+        "Q1max_pct": -0.3122875354307236,
+        "Qdmax_pct": -14.339458734986824,
+        "fSR1_pct": -0.5250799598127192,
+        "E_S_below_fSR_pct": 5.8659941448933655,
+        "E_S_full_pct": 14.587454164468602,
+        "max_sigma1": 0.9932442834141193,
+        "ref_vals": {
+          "L_qs_nh": 1.9780837287913096,
+          "R_qs_ohm": 5.010082933489354,
+          "Cs1_qs_ff": 72.10141392325389,
+          "Q1_max": 8.070953550617508,
+          "Qd_max": 13.481785894431196,
+          "fSR1_ghz": 19.54694445729321
+        },
+        "test_vals": {
+          "L_qs_nh": 1.9772564139250919,
+          "R_qs_ohm": 5.242784950671643,
+          "Cs1_qs_ff": 60.64926452545943,
+          "Q1_max": 8.045748968688526,
+          "Qd_max": 11.54857076935996,
+          "fSR1_ghz": 19.44430736919224
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.4385125581746758,
+        "R_qs_pct": 2.430573720901629,
+        "Cs1_or_k_pct": -4.9552101729442235,
+        "Q1max_pct": -7.694139928314176,
+        "Qdmax_pct": -11.731522150947164,
+        "fSR1_pct": 4.238268836637079,
+        "E_S_below_fSR_pct": 3.6512564161355283,
+        "E_S_full_pct": 7.611117586833126,
+        "max_sigma1": 0.9958325957269029,
+        "ref_vals": {
+          "L_qs_nh": 1.9780837287913096,
+          "R_qs_ohm": 5.010082933489354,
+          "Cs1_qs_ff": 72.10141392325389,
+          "Q1_max": 8.070953550617508,
+          "Qd_max": 13.481785894431196,
+          "fSR1_ghz": 19.54694445729321
+        },
+        "test_vals": {
+          "L_qs_nh": 1.9495740967940403,
+          "R_qs_ohm": 5.1203154272868545,
+          "Cs1_qs_ff": 68.3754033118746,
+          "Q1_max": 7.449963090883756,
+          "Qd_max": 11.90016719588273,
+          "fSR1_ghz": 20.37539651274143
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V03_sky130a_balun_n5",
+      "short_id": "V03",
+      "tech": "sky130A",
+      "family": "Balun",
+      "analysis_type": "trans",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 441,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 1.02660213444728,
+        "passive": false,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -1.1152928475071575,
+        "R_qs_pct": -6.534408310486914,
+        "Cs1_or_k_pct": 2.1514240680002517,
+        "Q1max_pct": -0.09401134775428363,
+        "Qdmax_pct": -7.677698671225738,
+        "fSR1_pct": 10.368049127990329,
+        "E_S_below_fSR_pct": 5.0345726286203085,
+        "E_S_full_pct": 40.138256728546125,
+        "max_sigma1": 0.9445926523451198,
+        "ref_vals": {
+          "L_qs_nh": 1.8909735629272517,
+          "R_qs_ohm": 7.264109249570275,
+          "k_qs": 0.6956004290648933,
+          "Q1_max": 6.538299899784682,
+          "Qd_max": 7.0429511350393055,
+          "fSR1_ghz": 10.697012157194193
+        },
+        "test_vals": {
+          "L_qs_nh": 1.8697769554712074,
+          "R_qs_ohm": 6.790632806681299,
+          "k_qs": 0.7105578018813115,
+          "Q1_max": 6.532153155928677,
+          "Qd_max": 6.502214569329315,
+          "fSR1_ghz": 11.806083632879185
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.9040385328698453,
+        "R_qs_pct": -6.538950043856491,
+        "Cs1_or_k_pct": 2.9529784934194745,
+        "Q1max_pct": -2.0549870362947535,
+        "Qdmax_pct": -9.501301677270451,
+        "fSR1_pct": 13.032046127319457,
+        "E_S_below_fSR_pct": 6.2036509096573615,
+        "E_S_full_pct": 39.735082382635426,
+        "max_sigma1": 0.9414543083243312,
+        "ref_vals": {
+          "L_qs_nh": 1.8909735629272517,
+          "R_qs_ohm": 7.264109249570275,
+          "k_qs": 0.6956004290648933,
+          "Q1_max": 6.538299899784682,
+          "Qd_max": 7.0429511350393055,
+          "fSR1_ghz": 10.697012157194193
+        },
+        "test_vals": {
+          "L_qs_nh": 1.8548505619579512,
+          "R_qs_ohm": 6.790350221914714,
+          "k_qs": 0.7161319283231731,
+          "Q1_max": 6.403938684450034,
+          "Qd_max": 6.373779100716478,
+          "fSR1_ghz": 12.09105171576471
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V04_sky130b_sq",
+      "short_id": "V04",
+      "tech": "sky130B",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 233,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.995906878900985,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 0.06602341052453738,
+        "R_qs_pct": 8.738228476373823,
+        "Cs1_or_k_pct": -10.431708193033895,
+        "Q1max_pct": -3.8299966641284384,
+        "Qdmax_pct": -8.730871502792937,
+        "fSR1_pct": 32.08301508037329,
+        "E_S_below_fSR_pct": 9.492381957204383,
+        "E_S_full_pct": 21.371069791939824,
+        "max_sigma1": 0.9941602737868285,
+        "ref_vals": {
+          "L_qs_nh": 1.6648785992007038,
+          "R_qs_ohm": 4.384006294711142,
+          "Cs1_qs_ff": 59.32961046838388,
+          "Q1_max": 8.746709706079312,
+          "Qd_max": 13.40937880949665,
+          "fSR1_ghz": 20.41947187907096
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6658920052057098,
+          "R_qs_ohm": 4.760897769637674,
+          "Cs1_qs_ff": 53.91510991900966,
+          "Q1_max": 8.411711016115476,
+          "Qd_max": 12.238623176316752,
+          "fSR1_ghz": 26.970654121365882
+        }
+      },
+      "physics": {
+        "L_qs_pct": -0.5802763368338691,
+        "R_qs_pct": 7.270485372258802,
+        "Cs1_or_k_pct": 3.1174257531780905,
+        "Q1max_pct": -11.69135548506183,
+        "Qdmax_pct": -10.922202671756153,
+        "fSR1_pct": 18.026099555232797,
+        "E_S_below_fSR_pct": 8.231989311959925,
+        "E_S_full_pct": 19.944003262378178,
+        "max_sigma1": 0.9962689149406263,
+        "ref_vals": {
+          "L_qs_nh": 1.6648785992007038,
+          "R_qs_ohm": 4.384006294711142,
+          "Cs1_qs_ff": 59.32961046838388,
+          "Q1_max": 8.746709706079312,
+          "Qd_max": 13.40937880949665,
+          "fSR1_ghz": 20.41947187907096
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6551031530137426,
+          "R_qs_ohm": 4.698103628544797,
+          "Cs1_qs_ff": 61.248385468975016,
+          "Q1_max": 7.7241007810951725,
+          "Qd_max": 11.944779278899903,
+          "fSR1_ghz": 24.10030620864506
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V05_ics55_sq",
+      "short_id": "V05",
+      "tech": "icsprout55",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 201,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.996565977832393,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.24161026179699183,
+        "R_qs_pct": 20.111097553406175,
+        "Cs1_or_k_pct": -9.85824362341798,
+        "Q1max_pct": -9.444130766620617,
+        "Qdmax_pct": -14.293994863782517,
+        "fSR1_pct": 24.427105866877664,
+        "E_S_below_fSR_pct": 8.467437142264236,
+        "E_S_full_pct": 15.782599051622828,
+        "max_sigma1": 0.9948121673016169,
+        "ref_vals": {
+          "L_qs_nh": 1.6527803088466193,
+          "R_qs_ohm": 2.2531091314472826,
+          "Cs1_qs_ff": 72.43969725950137,
+          "Q1_max": 11.844523890175035,
+          "Qd_max": 18.921205467984752,
+          "fSR1_ghz": 21.653497835283087
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6487495951145115,
+          "R_qs_ohm": 2.670142037503221,
+          "Cs1_qs_ff": 65.731663384819,
+          "Q1_max": 10.725911565303285,
+          "Qd_max": 16.216609330225275,
+          "fSR1_ghz": 26.94282067538975
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.2715387275329295,
+        "R_qs_pct": 18.65419153265853,
+        "Cs1_or_k_pct": 0.9812434164397384,
+        "Q1max_pct": -16.095800203427164,
+        "Qdmax_pct": -17.820536592814413,
+        "fSR1_pct": 10.114119322501699,
+        "E_S_below_fSR_pct": 6.750147537160277,
+        "E_S_full_pct": 13.423631175865268,
+        "max_sigma1": 0.9968252485178493,
+        "ref_vals": {
+          "L_qs_nh": 1.6527803088466193,
+          "R_qs_ohm": 2.2531091314472826,
+          "Cs1_qs_ff": 72.43969725950137,
+          "Q1_max": 11.844523890175035,
+          "Qd_max": 18.921205467984752,
+          "fSR1_ghz": 21.653497835283087
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6317023174236702,
+          "R_qs_ohm": 2.64441762351272,
+          "Cs1_qs_ff": 73.07716845340087,
+          "Q1_max": 9.938052989765263,
+          "Qd_max": 15.549345123760927,
+          "fSR1_ghz": 23.84355844383894
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": -0.18701305391573692,
+          "R_qs_pct": 58.865972806601086,
+          "Cs1_or_k_pct": -12.507800966739207,
+          "Q1max_pct": -30.703812896578295,
+          "Qdmax_pct": -41.718512415565186,
+          "fSR1_pct": 24.40437873311901,
+          "E_S_below_fSR_pct": 8.597168035389542,
+          "E_S_full_pct": 15.874484698236694,
+          "max_sigma1": 0.9948116043967739,
+          "ref_vals": {
+            "L_qs_nh": 1.6527803088466193,
+            "R_qs_ohm": 2.2531091314472826,
+            "Cs1_qs_ff": 72.43969725950137,
+            "Q1_max": 11.844523890175035,
+            "Qd_max": 18.921205467984752,
+            "fSR1_ghz": 21.653497835283087
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6496542019201503,
+            "R_qs_ohm": 3.4881190732976064,
+            "Cs1_qs_ff": 63.84947077955544,
+            "Q1_max": 8.207803436445175,
+            "Qd_max": 11.027560015648934,
+            "fSR1_ghz": 26.937899455973298
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": -1.2715387275329295,
+          "R_qs_pct": 18.65419153265853,
+          "Cs1_or_k_pct": 0.9812434164397384,
+          "Q1max_pct": -16.095800203427164,
+          "Qdmax_pct": -17.820536592814413,
+          "fSR1_pct": 10.114119322501699,
+          "E_S_below_fSR_pct": 6.750147537160277,
+          "E_S_full_pct": 13.423631175865268,
+          "max_sigma1": 0.9968252485178493,
+          "ref_vals": {
+            "L_qs_nh": 1.6527803088466193,
+            "R_qs_ohm": 2.2531091314472826,
+            "Cs1_qs_ff": 72.43969725950137,
+            "Q1_max": 11.844523890175035,
+            "Qd_max": 18.921205467984752,
+            "fSR1_ghz": 21.653497835283087
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6317023174236702,
+            "R_qs_ohm": 2.64441762351272,
+            "Cs1_qs_ff": 73.07716845340087,
+            "Q1_max": 9.938052989765263,
+            "Qd_max": 15.549345123760927,
+            "fSR1_ghz": 23.84355844383894
+          }
+        }
+      }
+    },
+    {
+      "suite": "val",
+      "id": "V06_ics55_symsq",
+      "short_id": "V06",
+      "tech": "icsprout55",
+      "family": "SymSquare",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 197,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9944142907398572,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.47798318109116994,
+        "R_qs_pct": 5.667927817527486,
+        "Cs1_or_k_pct": -12.528605928912677,
+        "Q1max_pct": 3.7078756356880698,
+        "Qdmax_pct": -6.680515240519002,
+        "fSR1_pct": 6.558486392184709,
+        "E_S_below_fSR_pct": 5.621412362752504,
+        "E_S_full_pct": 8.124231554452695,
+        "max_sigma1": 0.9921723617118234,
+        "ref_vals": {
+          "L_qs_nh": 1.921629569097784,
+          "R_qs_ohm": 4.875821491264712,
+          "Cs1_qs_ff": 89.20779554962006,
+          "Q1_max": 7.042008034592257,
+          "Qd_max": 11.79676527029743,
+          "fSR1_ghz": 20.346663000951995
+        },
+        "test_vals": {
+          "L_qs_nh": 1.9124473622367852,
+          "R_qs_ohm": 5.10629226709087,
+          "Cs1_qs_ff": 78.68133204770724,
+          "Q1_max": 7.3031169347701,
+          "Qd_max": 11.008680568526957,
+          "fSR1_ghz": 21.681096125133113
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.372702451654117,
+        "R_qs_pct": 1.9713730008412398,
+        "Cs1_or_k_pct": -1.8823243866960524,
+        "Q1max_pct": -6.089168217019273,
+        "Qdmax_pct": -9.161860990951244,
+        "fSR1_pct": 1.6207541021130722,
+        "E_S_below_fSR_pct": 2.9530195959038372,
+        "E_S_full_pct": 5.225890038699889,
+        "max_sigma1": 0.9950540880559613,
+        "ref_vals": {
+          "L_qs_nh": 1.921629569097784,
+          "R_qs_ohm": 4.875821491264712,
+          "Cs1_qs_ff": 89.20779554962006,
+          "Q1_max": 7.042008034592257,
+          "Qd_max": 11.79676527029743,
+          "fSR1_ghz": 20.346663000951995
+        },
+        "test_vals": {
+          "L_qs_nh": 1.8952061746294095,
+          "R_qs_ohm": 4.944641561308574,
+          "Cs1_qs_ff": 87.49474232930977,
+          "Q1_max": 6.613208319509922,
+          "Qd_max": 10.715962034803965,
+          "fSR1_ghz": 20.676432376183048
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V07_ics55_trans",
+      "short_id": "V07",
+      "tech": "icsprout55",
+      "family": "PlanarTrans",
+      "analysis_type": "trans",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 261,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9997946230752707,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 0.37990258059161575,
+        "R_qs_pct": 1.1115929254964758,
+        "Cs1_or_k_pct": 3.230919824309818,
+        "Q1max_pct": 8.168762765820965,
+        "Qdmax_pct": 11.364184937907545,
+        "fSR1_pct": -35.33567506040442,
+        "E_S_below_fSR_pct": 29.656370385842802,
+        "E_S_full_pct": 75.52269391730451,
+        "max_sigma1": 0.95252868652361,
+        "ref_vals": {
+          "L_qs_nh": 1.195496026142065,
+          "R_qs_ohm": 3.026651968911877,
+          "k_qs": 0.6527358136288104,
+          "Q1_max": 10.411590920474001,
+          "Qd_max": 10.414270806426762,
+          "fSR1_ghz": 24.304298271212534
+        },
+        "test_vals": {
+          "L_qs_nh": 1.2001699516195108,
+          "R_qs_ohm": 3.059839530594681,
+          "k_qs": 0.6738609434445653,
+          "Q1_max": 11.262089082915278,
+          "Qd_max": 11.597767800803615,
+          "fSR1_ghz": 15.716210408385384
+        }
+      },
+      "physics": {
+        "L_qs_pct": -0.05801121967810556,
+        "R_qs_pct": 2.7821370979262348,
+        "Cs1_or_k_pct": 4.249999226138037,
+        "Q1max_pct": 1.6053619489349085,
+        "Qdmax_pct": 4.45637978239454,
+        "fSR1_pct": -37.67266854422262,
+        "E_S_below_fSR_pct": 31.73651040126646,
+        "E_S_full_pct": 78.64397302456811,
+        "max_sigma1": 0.9490184233634407,
+        "ref_vals": {
+          "L_qs_nh": 1.195496026142065,
+          "R_qs_ohm": 3.026651968911877,
+          "k_qs": 0.6527358136288104,
+          "Q1_max": 10.411590920474001,
+          "Qd_max": 10.414270806426762,
+          "fSR1_ghz": 24.304298271212534
+        },
+        "test_vals": {
+          "L_qs_nh": 1.1949762170536093,
+          "R_qs_ohm": 3.1164344014395047,
+          "k_qs": 0.680514487373321,
+          "Q1_max": 10.578734639390053,
+          "Qd_max": 10.878370265128181,
+          "fSR1_ghz": 15.148220541499409
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V08_sg13c5l_sq",
+      "short_id": "V08",
+      "tech": "ihp_sg13cmos5l",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 209,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9909880598694679,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.01477178605067082,
+        "R_qs_pct": 8.53494595115967,
+        "Cs1_or_k_pct": -6.80555731807776,
+        "Q1max_pct": -8.165178160859773,
+        "Qdmax_pct": -4.785535958153011,
+        "fSR1_pct": 16.712725112512455,
+        "E_S_below_fSR_pct": 5.926470492904272,
+        "E_S_full_pct": 14.201174329057793,
+        "max_sigma1": 0.9911500452974158,
+        "ref_vals": {
+          "L_qs_nh": 1.6520812459930856,
+          "R_qs_ohm": 3.4026441668526646,
+          "Cs1_qs_ff": 42.56937769147461,
+          "Q1_max": 13.25538127904651,
+          "Qd_max": 18.48356699586875,
+          "fSR1_ghz": 20.82826668936208
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6517490694158325,
+          "R_qs_ohm": 3.697290121675453,
+          "Cs1_qs_ff": 40.06129095787024,
+          "Q1_max": 12.17305578171111,
+          "Qd_max": 17.599029250932148,
+          "fSR1_ghz": 24.309237646856165
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.3683473424134198,
+        "R_qs_pct": 9.993959278237933,
+        "Cs1_or_k_pct": 3.9196849415875556,
+        "Q1max_pct": -15.774133033888205,
+        "Qdmax_pct": -13.601787488862335,
+        "fSR1_pct": 12.242870785849245,
+        "E_S_below_fSR_pct": 6.347249681977648,
+        "E_S_full_pct": 13.781865920641774,
+        "max_sigma1": 0.9915357318088323,
+        "ref_vals": {
+          "L_qs_nh": 1.6520812459930856,
+          "R_qs_ohm": 3.4026441668526646,
+          "Cs1_qs_ff": 42.56937769147461,
+          "Q1_max": 13.25538127904651,
+          "Qd_max": 18.48356699586875,
+          "fSR1_ghz": 20.82826668936208
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6293775240830342,
+          "R_qs_ohm": 3.7479270796791453,
+          "Cs1_qs_ff": 44.06504538191395,
+          "Q1_max": 11.164459801940602,
+          "Qd_max": 15.969471492729186,
+          "fSR1_ghz": 23.37824446707276
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": 0.010021506012462966,
+          "R_qs_pct": 31.928698019013076,
+          "Cs1_or_k_pct": -9.017036504483329,
+          "Q1max_pct": -30.01099945275415,
+          "Qdmax_pct": -34.51556368448207,
+          "fSR1_pct": 16.723494250587066,
+          "E_S_below_fSR_pct": 6.240236410490102,
+          "E_S_full_pct": 14.332130606489779,
+          "max_sigma1": 0.9911496988645433,
+          "ref_vals": {
+            "L_qs_nh": 1.6520812459930856,
+            "R_qs_ohm": 3.4026441668526646,
+            "Cs1_qs_ff": 42.56937769147461,
+            "Q1_max": 13.25538127904651,
+            "Qd_max": 18.48356699586875,
+            "fSR1_ghz": 20.82826668936208
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6521598590129503,
+            "R_qs_ohm": 4.503167076312362,
+            "Cs1_qs_ff": 39.05129431321176,
+            "Q1_max": 9.277308875931386,
+            "Qd_max": 12.103859658245762,
+            "fSR1_ghz": 24.31148067165449
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": -1.3683473424134198,
+          "R_qs_pct": 9.993959278237933,
+          "Cs1_or_k_pct": 3.9196849415875556,
+          "Q1max_pct": -15.774133033888205,
+          "Qdmax_pct": -13.601787488862335,
+          "fSR1_pct": 12.242870785849245,
+          "E_S_below_fSR_pct": 6.347249681977648,
+          "E_S_full_pct": 13.781865920641774,
+          "max_sigma1": 0.9915357318088323,
+          "ref_vals": {
+            "L_qs_nh": 1.6520812459930856,
+            "R_qs_ohm": 3.4026441668526646,
+            "Cs1_qs_ff": 42.56937769147461,
+            "Q1_max": 13.25538127904651,
+            "Qd_max": 18.48356699586875,
+            "fSR1_ghz": 20.82826668936208
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6293775240830342,
+            "R_qs_ohm": 3.7479270796791453,
+            "Cs1_qs_ff": 44.06504538191395,
+            "Q1_max": 11.164459801940602,
+            "Qd_max": 15.969471492729186,
+            "fSR1_ghz": 23.37824446707276
+          }
+        }
+      }
+    },
+    {
+      "suite": "val",
+      "id": "V09_sg13c5l_symoct",
+      "short_id": "V09",
+      "tech": "ihp_sg13cmos5l",
+      "family": "SymOctagon",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 233,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9889818884275302,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.4044902207566027,
+        "R_qs_pct": -4.7587500762903385,
+        "Cs1_or_k_pct": -8.419164843315517,
+        "Q1max_pct": 1.302686465543736,
+        "Qdmax_pct": 4.191702387366909,
+        "fSR1_pct": -5.164857706105809,
+        "E_S_below_fSR_pct": 3.8417764028140375,
+        "E_S_full_pct": 23.87763491396715,
+        "max_sigma1": 0.989778233010522,
+        "ref_vals": {
+          "L_qs_nh": 2.1955996854801745,
+          "R_qs_ohm": 4.192807037318419,
+          "Cs1_qs_ff": 53.269850620446704,
+          "Q1_max": 11.88015027047833,
+          "Qd_max": 16.990031465969704,
+          "fSR1_ghz": 17.503151771348726
+        },
+        "test_vals": {
+          "L_qs_nh": 2.186704735444043,
+          "R_qs_ohm": 3.994771756757853,
+          "Cs1_qs_ff": 49.00764642672429,
+          "Q1_max": 12.034911380138109,
+          "Qd_max": 17.702203020543145,
+          "fSR1_ghz": 16.599138888274826
+        }
+      },
+      "physics": {
+        "L_qs_pct": -2.2695712806241213,
+        "R_qs_pct": -4.3388588222466336,
+        "Cs1_or_k_pct": 1.6407276508104813,
+        "Q1max_pct": -6.590301226464095,
+        "Qdmax_pct": -6.414300391644307,
+        "fSR1_pct": 1.3873157297898875,
+        "E_S_below_fSR_pct": 2.370370694224597,
+        "E_S_full_pct": 3.5114199381683533,
+        "max_sigma1": 0.9902589125257332,
+        "ref_vals": {
+          "L_qs_nh": 2.1955996854801745,
+          "R_qs_ohm": 4.192807037318419,
+          "Cs1_qs_ff": 53.269850620446704,
+          "Q1_max": 11.88015027047833,
+          "Qd_max": 16.990031465969704,
+          "fSR1_ghz": 17.503151771348726
+        },
+        "test_vals": {
+          "L_qs_nh": 2.1457206623678293,
+          "R_qs_ohm": 4.012542362093953,
+          "Cs1_qs_ff": 53.680934238057056,
+          "Q1_max": 11.09721258149722,
+          "Qd_max": 15.900239811107518,
+          "fSR1_ghz": 17.745975749081644
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V10_openint_sq_wide",
+      "short_id": "V10",
+      "tech": "ihp_openint_m4tm2",
+      "family": "WideTraceSQ",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 277,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9858114411951441,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.6334182987734405,
+        "R_qs_pct": 10.319200094588163,
+        "Cs1_or_k_pct": -0.9308823628411648,
+        "Q1max_pct": -7.956902897838939,
+        "Qdmax_pct": 2.1482493588941733,
+        "fSR1_pct": 13.809444406712858,
+        "E_S_below_fSR_pct": 5.5738636272899305,
+        "E_S_full_pct": 25.47714655190335,
+        "max_sigma1": 0.9878493618552618,
+        "ref_vals": {
+          "L_qs_nh": 2.6583269296939953,
+          "R_qs_ohm": 1.9642126580021018,
+          "Cs1_qs_ff": 72.88291464926304,
+          "Q1_max": 17.139642392107724,
+          "Qd_max": 24.579778059850412,
+          "fSR1_ghz": 13.646478793862292
+        },
+        "test_vals": {
+          "L_qs_nh": 2.641430169335108,
+          "R_qs_ohm": 2.1697174227823703,
+          "Cs1_qs_ff": 71.8659474006471,
+          "Q1_max": 15.775857689930874,
+          "Qd_max": 25.10781298443876,
+          "fSR1_ghz": 15.530981696374564
+        }
+      },
+      "physics": {
+        "L_qs_pct": -2.7615520984136244,
+        "R_qs_pct": 15.427946462676296,
+        "Cs1_or_k_pct": 2.184206954465933,
+        "Q1max_pct": -15.880457302145809,
+        "Qdmax_pct": -12.09223320533554,
+        "fSR1_pct": 12.476538654290014,
+        "E_S_below_fSR_pct": 6.705113008672072,
+        "E_S_full_pct": 24.98555849407991,
+        "max_sigma1": 0.9873000744402589,
+        "ref_vals": {
+          "L_qs_nh": 2.6583269296939953,
+          "R_qs_ohm": 1.9642126580021018,
+          "Cs1_qs_ff": 72.88291464926304,
+          "Q1_max": 17.139642392107724,
+          "Qd_max": 24.579778059850412,
+          "fSR1_ghz": 13.646478793862292
+        },
+        "test_vals": {
+          "L_qs_nh": 2.584852372837339,
+          "R_qs_ohm": 2.2721944654266975,
+          "Cs1_qs_ff": 74.1347092126588,
+          "Q1_max": 14.417788800288575,
+          "Qd_max": 21.6075339754994,
+          "fSR1_ghz": 15.34908699552801
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V11_openint_oct_sp",
+      "short_id": "V11",
+      "tech": "ihp_openint_m4tm2",
+      "family": "OctagonSpiral",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 201,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.994647065955442,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -3.1024563586373737,
+        "R_qs_pct": 7.338547411469165,
+        "Cs1_or_k_pct": -4.006999501587752,
+        "Q1max_pct": 3.522837209702874,
+        "Qdmax_pct": 34.96989486569199,
+        "fSR1_pct": 12.643453234105376,
+        "E_S_below_fSR_pct": 5.383521527499885,
+        "E_S_full_pct": 7.798435362018535,
+        "max_sigma1": 0.995029982690689,
+        "ref_vals": {
+          "L_qs_nh": 1.3056340930342591,
+          "R_qs_ohm": 1.3953395188094997,
+          "Cs1_qs_ff": 32.68880900438352,
+          "Q1_max": 24.29770064999486,
+          "Qd_max": 32.56257144284566,
+          "fSR1_ghz": 27.935286034915197
+        },
+        "test_vals": {
+          "L_qs_nh": 1.2651387910719178,
+          "R_qs_ohm": 1.5006346881863393,
+          "Cs1_qs_ff": 31.511377886938504,
+          "Q1_max": 25.153669089595095,
+          "Qd_max": 43.94966844197463,
+          "fSR1_ghz": 31.46727086055327
+        }
+      },
+      "physics": {
+        "L_qs_pct": -5.787602383913516,
+        "R_qs_pct": 15.845922015429966,
+        "Cs1_or_k_pct": 4.3551464290286415,
+        "Q1max_pct": -17.137959610421177,
+        "Qdmax_pct": -7.118146258826539,
+        "fSR1_pct": 9.159253576812745,
+        "E_S_below_fSR_pct": 6.785431037581422,
+        "E_S_full_pct": 8.525496012701355,
+        "max_sigma1": 0.9950947741774141,
+        "ref_vals": {
+          "L_qs_nh": 1.3056340930342591,
+          "R_qs_ohm": 1.3953395188094997,
+          "Cs1_qs_ff": 32.68880900438352,
+          "Q1_max": 24.29770064999486,
+          "Qd_max": 32.56257144284566,
+          "fSR1_ghz": 27.935286034915197
+        },
+        "test_vals": {
+          "L_qs_nh": 1.2300905793034727,
+          "R_qs_ohm": 1.6256964370395988,
+          "Cs1_qs_ff": 34.05987977134398,
+          "Q1_max": 20.133570526337696,
+          "Qd_max": 30.24471998190902,
+          "fSR1_ghz": 30.49394972026104
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V12_gf180a_sq_tight",
+      "short_id": "V12",
+      "tech": "gf180mcuA",
+      "family": "TightGapSQ",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 237,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9944153140845695,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.4932434886448459,
+        "R_qs_pct": 16.1350315116778,
+        "Cs1_or_k_pct": -9.734368571102797,
+        "Q1max_pct": -4.776601479299932,
+        "Qdmax_pct": -1.9744069277080403,
+        "fSR1_pct": 28.461037721438878,
+        "E_S_below_fSR_pct": 7.7891404231272325,
+        "E_S_full_pct": 20.531564716336455,
+        "max_sigma1": 0.9922836439350177,
+        "ref_vals": {
+          "L_qs_nh": 2.9072646563812357,
+          "R_qs_ohm": 2.5993325408473567,
+          "Cs1_qs_ff": 99.76042942446206,
+          "Q1_max": 10.8379309157261,
+          "Qd_max": 16.76338464274282,
+          "fSR1_ghz": 14.774829139168059
+        },
+        "test_vals": {
+          "L_qs_nh": 2.8928719430989958,
+          "R_qs_ohm": 2.979429813766502,
+          "Cs1_qs_ff": 90.38929501940162,
+          "Q1_max": 10.320246147280022,
+          "Qd_max": 16.43240721503816,
+          "fSR1_ghz": 18.979898833744823
+        }
+      },
+      "physics": {
+        "L_qs_pct": -3.133548609672161,
+        "R_qs_pct": 22.02109654172545,
+        "Cs1_or_k_pct": 0.02199184151171585,
+        "Q1max_pct": -15.754682751178049,
+        "Qdmax_pct": -16.642732371037,
+        "fSR1_pct": 13.905637524003506,
+        "E_S_below_fSR_pct": 7.338319547555668,
+        "E_S_full_pct": 18.188951470120706,
+        "max_sigma1": 0.99487534833858,
+        "ref_vals": {
+          "L_qs_nh": 2.9072646563812357,
+          "R_qs_ohm": 2.5993325408473567,
+          "Cs1_qs_ff": 99.76042942446206,
+          "Q1_max": 10.8379309157261,
+          "Qd_max": 16.76338464274282,
+          "fSR1_ghz": 14.774829139168059
+        },
+        "test_vals": {
+          "L_qs_nh": 2.8160617247306527,
+          "R_qs_ohm": 3.121884956241157,
+          "Cs1_qs_ff": 99.75522256738455,
+          "Q1_max": 9.130449283161607,
+          "Qd_max": 13.973499400323616,
+          "fSR1_ghz": 16.829363324051617
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": -0.4507305349227803,
+          "R_qs_pct": 41.401798339125776,
+          "Cs1_or_k_pct": -11.337580993524993,
+          "Q1max_pct": -18.781060229482865,
+          "Qdmax_pct": -23.357813429818957,
+          "fSR1_pct": 28.52174377160623,
+          "E_S_below_fSR_pct": 7.757188897787502,
+          "E_S_full_pct": 20.674981374203234,
+          "max_sigma1": 0.9922823710028872,
+          "ref_vals": {
+            "L_qs_nh": 2.9072646563812357,
+            "R_qs_ohm": 2.5993325408473567,
+            "Cs1_qs_ff": 99.76042942446206,
+            "Q1_max": 10.8379309157261,
+            "Qd_max": 16.76338464274282,
+            "fSR1_ghz": 14.774829139168059
+          },
+          "test_vals": {
+            "L_qs_nh": 2.8941106646288985,
+            "R_qs_ohm": 3.5867607070373593,
+            "Cs1_qs_ff": 88.81949628492973,
+            "Q1_max": 8.802452582813837,
+            "Qd_max": 12.84782453336803,
+            "fSR1_ghz": 18.988868048934187
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": -3.133548609672161,
+          "R_qs_pct": 22.02109654172545,
+          "Cs1_or_k_pct": 0.02199184151171585,
+          "Q1max_pct": -15.754682751178049,
+          "Qdmax_pct": -16.642732371037,
+          "fSR1_pct": 13.905637524003506,
+          "E_S_below_fSR_pct": 7.338319547555668,
+          "E_S_full_pct": 18.188951470120706,
+          "max_sigma1": 0.99487534833858,
+          "ref_vals": {
+            "L_qs_nh": 2.9072646563812357,
+            "R_qs_ohm": 2.5993325408473567,
+            "Cs1_qs_ff": 99.76042942446206,
+            "Q1_max": 10.8379309157261,
+            "Qd_max": 16.76338464274282,
+            "fSR1_ghz": 14.774829139168059
+          },
+          "test_vals": {
+            "L_qs_nh": 2.8160617247306527,
+            "R_qs_ohm": 3.121884956241157,
+            "Cs1_qs_ff": 99.75522256738455,
+            "Q1_max": 9.130449283161607,
+            "Qd_max": 13.973499400323616,
+            "fSR1_ghz": 16.829363324051617
+          }
+        }
+      }
+    },
+    {
+      "suite": "val",
+      "id": "V13_gf180a_ring_mmw",
+      "short_id": "V13",
+      "tech": "gf180mcuA",
+      "family": "mmWaveRing",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 137,
+        "f_min_ghz": 1.0,
+        "f_max_ghz": 60.00000000000001,
+        "max_singular_value": 0.997554156466678,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -1.5230302975752537,
+        "R_qs_pct": -6.970066048448851,
+        "Cs1_or_k_pct": -7.747506231324534,
+        "Q1max_pct": 75.06716454080036,
+        "Qdmax_pct": 92.19169369215386,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 4.372158389559766,
+        "E_S_full_pct": 4.372158389559766,
+        "max_sigma1": 0.9971973583530285,
+        "ref_vals": {
+          "L_qs_nh": 0.20380789458327303,
+          "R_qs_ohm": 0.35596101446157435,
+          "Cs1_qs_ff": 26.903287846507652,
+          "Q1_max": 20.403315966247696,
+          "Qd_max": 27.681309998058477,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.20070528514933458,
+          "R_qs_ohm": 0.3286288286037881,
+          "Cs1_qs_ff": 24.84920488753693,
+          "Q1_max": 35.719506734410245,
+          "Qd_max": 53.20117852144411,
+          "fSR1_ghz": null
+        }
+      },
+      "physics": {
+        "L_qs_pct": -6.461560104294447,
+        "R_qs_pct": -0.8286338128868493,
+        "Cs1_or_k_pct": 2.00687706500453,
+        "Q1max_pct": 27.450242111055434,
+        "Qdmax_pct": 58.69395643581151,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 3.387736722338025,
+        "E_S_full_pct": 3.387736722338025,
+        "max_sigma1": 0.9977624929206321,
+        "ref_vals": {
+          "L_qs_nh": 0.20380789458327303,
+          "R_qs_ohm": 0.35596101446157435,
+          "Cs1_qs_ff": 26.903287846507652,
+          "Q1_max": 20.403315966247696,
+          "Qd_max": 27.681309998058477,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.1906410116434871,
+          "R_qs_ohm": 0.3524092333368505,
+          "Cs1_qs_ff": 27.44237810639973,
+          "Q1_max": 26.00407559766632,
+          "Qd_max": 43.92856602918086,
+          "fSR1_ghz": null
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V14_gf180c_symsq",
+      "short_id": "V14",
+      "tech": "gf180mcuC",
+      "family": "SymSquare",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 201,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9977705309920227,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.15539565844342826,
+        "R_qs_pct": -0.3789641338261481,
+        "Cs1_or_k_pct": -10.440977028331506,
+        "Q1max_pct": 1.8445871494550432,
+        "Qdmax_pct": -10.806238641680366,
+        "fSR1_pct": 10.889769049039119,
+        "E_S_below_fSR_pct": 5.358312533038552,
+        "E_S_full_pct": 8.33027914136727,
+        "max_sigma1": 0.9965585314956161,
+        "ref_vals": {
+          "L_qs_nh": 1.989236393787499,
+          "R_qs_ohm": 7.70514186375163,
+          "Cs1_qs_ff": 62.56292607319782,
+          "Q1_max": 6.044748071690727,
+          "Qd_max": 10.387389671604911,
+          "fSR1_ghz": 20.16531716087946
+        },
+        "test_vals": {
+          "L_qs_nh": 1.986148392240226,
+          "R_qs_ohm": 7.658150944782614,
+          "Cs1_qs_ff": 56.266083695889634,
+          "Q1_max": 6.156248717838066,
+          "Qd_max": 9.264903555050026,
+          "fSR1_ghz": 22.361273627705486
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.035295700586177,
+        "R_qs_pct": -1.4633841857061074,
+        "Cs1_or_k_pct": -2.6622027010019322,
+        "Q1max_pct": -4.589616772032183,
+        "Qdmax_pct": -11.611129004388326,
+        "fSR1_pct": 4.904911713955399,
+        "E_S_below_fSR_pct": 3.3872806832635343,
+        "E_S_full_pct": 7.338008773275588,
+        "max_sigma1": 0.9979593897030995,
+        "ref_vals": {
+          "L_qs_nh": 1.989236393787499,
+          "R_qs_ohm": 7.70514186375163,
+          "Cs1_qs_ff": 62.56292607319782,
+          "Q1_max": 6.044748071690727,
+          "Qd_max": 10.387389671604911,
+          "fSR1_ghz": 20.16531716087946
+        },
+        "test_vals": {
+          "L_qs_nh": 1.968612081491904,
+          "R_qs_ohm": 7.57929495681001,
+          "Cs1_qs_ff": 60.90359715674947,
+          "Q1_max": 5.767317300365318,
+          "Qd_max": 9.181296456646356,
+          "fSR1_ghz": 21.154408164459696
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V15_fpdk45_sq",
+      "short_id": "V15",
+      "tech": "freepdk45",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 177,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9995543963524125,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 1.0743448114019811,
+        "R_qs_pct": 4.854220087946894,
+        "Cs1_or_k_pct": -8.93525741073128,
+        "Q1max_pct": -9.030267712975126,
+        "Qdmax_pct": -5.906552425420719,
+        "fSR1_pct": 11.803503055540018,
+        "E_S_below_fSR_pct": 3.940536450756397,
+        "E_S_full_pct": 5.183786942957805,
+        "max_sigma1": 0.9993059138029083,
+        "ref_vals": {
+          "L_qs_nh": 1.6345884498347396,
+          "R_qs_ohm": 4.639020500649776,
+          "Cs1_qs_ff": 31.19871299340902,
+          "Q1_max": 10.852044321386543,
+          "Qd_max": 18.01096104967008,
+          "fSR1_ghz": 29.338460500387352
+        },
+        "test_vals": {
+          "L_qs_nh": 1.652163561754343,
+          "R_qs_ohm": 4.865524361712846,
+          "Cs1_qs_ff": 28.441761079861074,
+          "Q1_max": 9.872075666834624,
+          "Qd_max": 16.94713419294921,
+          "fSR1_ghz": 32.801426581998975
+        }
+      },
+      "physics": {
+        "L_qs_pct": -0.25020898725154367,
+        "R_qs_pct": 6.057168292960325,
+        "Cs1_or_k_pct": -1.9081261469874558,
+        "Q1max_pct": -12.335881649593656,
+        "Qdmax_pct": -15.516560113139427,
+        "fSR1_pct": -0.21272657388020666,
+        "E_S_below_fSR_pct": 2.0889068632698984,
+        "E_S_full_pct": 2.5085907010057293,
+        "max_sigma1": 0.9995867770174041,
+        "ref_vals": {
+          "L_qs_nh": 1.6345884498347396,
+          "R_qs_ohm": 4.639020500649776,
+          "Cs1_qs_ff": 31.19871299340902,
+          "Q1_max": 10.852044321386543,
+          "Qd_max": 18.01096104967008,
+          "fSR1_ghz": 29.338460500387352
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6305169433695679,
+          "R_qs_ohm": 4.921642655022067,
+          "Cs1_qs_ff": 30.602789940153837,
+          "Q1_max": 9.51334897733885,
+          "Qd_max": 15.216279451443894,
+          "fSR1_ghz": 29.27604979853568
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V16_fpdk45_trans",
+      "short_id": "V16",
+      "tech": "freepdk45",
+      "family": "PlanarTrans",
+      "analysis_type": "trans",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 261,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999671868539821,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 1.277366290469778,
+        "R_qs_pct": 1.053422393716265,
+        "Cs1_or_k_pct": 2.484184343967151,
+        "Q1max_pct": 9.381430929356641,
+        "Qdmax_pct": 13.023884871039378,
+        "fSR1_pct": -41.058738077746476,
+        "E_S_below_fSR_pct": 33.55739694202479,
+        "E_S_full_pct": 50.61767360352739,
+        "max_sigma1": 0.9791313800366708,
+        "ref_vals": {
+          "L_qs_nh": 1.17508171027832,
+          "R_qs_ohm": 5.050205060176632,
+          "k_qs": 0.6511883349719854,
+          "Q1_max": 9.461147854566113,
+          "Qd_max": 9.458349349210485,
+          "fSR1_ghz": 33.251694262748494
+        },
+        "test_vals": {
+          "L_qs_nh": 1.1901459245708892,
+          "R_qs_ohm": 5.106115319136898,
+          "k_qs": 0.6673768634260783,
+          "Q1_max": 10.34873890566654,
+          "Qd_max": 10.69019387915236,
+          "fSR1_ghz": 19.598968208993536
+        }
+      },
+      "physics": {
+        "L_qs_pct": -0.18820251367329266,
+        "R_qs_pct": 1.8863908530364308,
+        "Cs1_or_k_pct": 4.656831265858331,
+        "Q1max_pct": -1.8993478632645766,
+        "Qdmax_pct": 0.7523047114936504,
+        "fSR1_pct": -44.91163033667541,
+        "E_S_below_fSR_pct": 37.641448997675525,
+        "E_S_full_pct": 55.15986032542985,
+        "max_sigma1": 0.9746467206655963,
+        "ref_vals": {
+          "L_qs_nh": 1.17508171027832,
+          "R_qs_ohm": 5.050205060176632,
+          "k_qs": 0.6511883349719854,
+          "Q1_max": 9.461147854566113,
+          "Qd_max": 9.458349349210485,
+          "fSR1_ghz": 33.251694262748494
+        },
+        "test_vals": {
+          "L_qs_nh": 1.1729492106684858,
+          "R_qs_ohm": 5.150496180975399,
+          "k_qs": 0.6815257985885541,
+          "Q1_max": 9.281447744950109,
+          "Qd_max": 9.529504956994124,
+          "fSR1_ghz": 18.317816254781384
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "val",
+      "id": "V17_fpdk3d45_sq",
+      "short_id": "V17",
+      "tech": "freepdk3d45",
+      "family": "ThinSub3DSQ",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 181,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9998967047681169,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 10.019590129691702,
+        "R_qs_pct": 2.0470580170391615,
+        "Cs1_or_k_pct": -3.800231615742755,
+        "Q1max_pct": -6.425202610095209,
+        "Qdmax_pct": -5.1391391482131175,
+        "fSR1_pct": 6.1780983034793735,
+        "E_S_below_fSR_pct": 3.3490867903154977,
+        "E_S_full_pct": 5.320263729253637,
+        "max_sigma1": 0.9999074980819359,
+        "ref_vals": {
+          "L_qs_nh": 1.5114851284075992,
+          "R_qs_ohm": 8.878755711086644,
+          "Cs1_qs_ff": 25.766584262543155,
+          "Q1_max": 8.103246072670807,
+          "Qd_max": 12.460752552433858,
+          "fSR1_ghz": 26.637447128298327
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6629327637534392,
+          "R_qs_ohm": 9.061511029859707,
+          "Cs1_qs_ff": 24.7854847983764,
+          "Q1_max": 7.5825960945071245,
+          "Qd_max": 11.820377139849764,
+          "fSR1_ghz": 28.28313479742194
+        }
+      },
+      "physics": {
+        "L_qs_pct": 0.5693429661067142,
+        "R_qs_pct": 2.129780036299688,
+        "Cs1_or_k_pct": -1.0762875638782508,
+        "Q1max_pct": -11.581323788163504,
+        "Qdmax_pct": -11.252116994152344,
+        "fSR1_pct": 9.336603043543011,
+        "E_S_below_fSR_pct": 4.067661483347807,
+        "E_S_full_pct": 6.809777613919545,
+        "max_sigma1": 0.9999064052157806,
+        "ref_vals": {
+          "L_qs_nh": 1.5114851284075992,
+          "R_qs_ohm": 8.878755711086644,
+          "Cs1_qs_ff": 25.766584262543155,
+          "Q1_max": 8.103246072670807,
+          "Qd_max": 12.460752552433858,
+          "fSR1_ghz": 26.637447128298327
+        },
+        "test_vals": {
+          "L_qs_nh": 1.5200935256010097,
+          "R_qs_ohm": 9.0688994275907,
+          "Cs1_qs_ff": 25.48700472054618,
+          "Q1_max": 7.164782907643158,
+          "Qd_max": 11.058654096882176,
+          "fSR1_ghz": 29.12447982760119
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": 10.034701147747707,
+          "R_qs_pct": 11.164004946069971,
+          "Cs1_or_k_pct": -4.898721591853702,
+          "Q1max_pct": -21.392771788829233,
+          "Qdmax_pct": -28.140690434318483,
+          "fSR1_pct": 6.186183056688899,
+          "E_S_below_fSR_pct": 3.8172464750316335,
+          "E_S_full_pct": 5.650665722827098,
+          "max_sigma1": 0.9999074404919134,
+          "ref_vals": {
+            "L_qs_nh": 1.5114851284075992,
+            "R_qs_ohm": 8.878755711086644,
+            "Cs1_qs_ff": 25.766584262543155,
+            "Q1_max": 8.103246072670807,
+            "Qd_max": 12.460752552433858,
+            "fSR1_ghz": 26.637447128298327
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6631610962275603,
+            "R_qs_ohm": 9.87375050012748,
+            "Cs1_qs_ff": 24.50178033665451,
+            "Q1_max": 6.3697371328570735,
+            "Qd_max": 8.954210750867007,
+            "fSR1_ghz": 28.28528836928358
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": 0.5693429661067142,
+          "R_qs_pct": 2.129780036299688,
+          "Cs1_or_k_pct": -1.0762875638782508,
+          "Q1max_pct": -11.581323788163504,
+          "Qdmax_pct": -11.252116994152344,
+          "fSR1_pct": 9.336603043543011,
+          "E_S_below_fSR_pct": 4.067661483347807,
+          "E_S_full_pct": 6.809777613919545,
+          "max_sigma1": 0.9999064052157806,
+          "ref_vals": {
+            "L_qs_nh": 1.5114851284075992,
+            "R_qs_ohm": 8.878755711086644,
+            "Cs1_qs_ff": 25.766584262543155,
+            "Q1_max": 8.103246072670807,
+            "Qd_max": 12.460752552433858,
+            "fSR1_ghz": 26.637447128298327
+          },
+          "test_vals": {
+            "L_qs_nh": 1.5200935256010097,
+            "R_qs_ohm": 9.0688994275907,
+            "Cs1_qs_ff": 25.48700472054618,
+            "Q1_max": 7.164782907643158,
+            "Qd_max": 11.058654096882176,
+            "fSR1_ghz": 29.12447982760119
+          }
+        }
+      }
+    },
+    {
+      "suite": "val",
+      "id": "V18_asap7_sq",
+      "short_id": "V18",
+      "tech": "asap7",
+      "family": "UltraThin7nmSQ",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 153,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9980511457005761,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 1.774132706451013,
+        "R_qs_pct": 0.03971342170563418,
+        "Cs1_or_k_pct": -17.639207074328304,
+        "Q1max_pct": 52.48745993287962,
+        "Qdmax_pct": 48.39748395417872,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 12.480142243705838,
+        "E_S_full_pct": 12.480142243705838,
+        "max_sigma1": 0.9957330742300895,
+        "ref_vals": {
+          "L_qs_nh": 0.4981582479934136,
+          "R_qs_ohm": 33.329563053595756,
+          "Cs1_qs_ff": 37.4654056355492,
+          "Q1_max": 1.4088189760706367,
+          "Qd_max": 1.7067579710160963,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.5070028749675825,
+          "R_qs_ohm": 33.34236046141323,
+          "Cs1_qs_ff": 31.37127224525783,
+          "Q1_max": 2.148272271662517,
+          "Qd_max": 2.5327858861752777,
+          "fSR1_ghz": null
+        }
+      },
+      "physics": {
+        "L_qs_pct": 3.9608372743798577,
+        "R_qs_pct": -0.15468613153415073,
+        "Cs1_or_k_pct": 0.9656917604780331,
+        "Q1max_pct": 26.579336615343713,
+        "Qdmax_pct": 48.5254392859755,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 9.429034575917342,
+        "E_S_full_pct": 9.429034575917342,
+        "max_sigma1": 0.9982629446926641,
+        "ref_vals": {
+          "L_qs_nh": 0.4981582479934136,
+          "R_qs_ohm": 33.329563053595756,
+          "Cs1_qs_ff": 37.4654056355492,
+          "Q1_max": 1.4088189760706367,
+          "Qd_max": 1.7067579710160963,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.5178901032737913,
+          "R_qs_ohm": 33.27742888476239,
+          "Cs1_qs_ff": 37.78680542034944,
+          "Q1_max": 1.7832737140212898,
+          "Qd_max": 2.5349697740000594,
+          "fSR1_ghz": null
+        }
+      },
+      "eddy": null
+    }
+  ],
+  "orig_cases": [
+    {
+      "suite": "orig",
+      "id": "T01_sg13_sq_base",
+      "short_id": "T01",
+      "tech": "ihp_sg13g2",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 189,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9965477328584323,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.3271934802036271,
+        "R_qs_pct": 6.645363660114524,
+        "Cs1_or_k_pct": -9.671745696059912,
+        "Q1max_pct": 5.790784412894144,
+        "Qdmax_pct": 24.260139056374772,
+        "fSR1_pct": 10.109635881456216,
+        "E_S_below_fSR_pct": 3.3504102639407907,
+        "E_S_full_pct": 6.535188743102071,
+        "max_sigma1": 0.9964973351905547,
+        "ref_vals": {
+          "L_qs_nh": 1.629827894170988,
+          "R_qs_ohm": 2.0536997982692573,
+          "Cs1_qs_ff": 31.652819276185927,
+          "Q1_max": 18.975929782692035,
+          "Qd_max": 24.77656574908672,
+          "fSR1_ghz": 23.894389257131646
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6244916173035402,
+          "R_qs_ohm": 2.193119940651258,
+          "Cs1_qs_ff": 28.69931103966552,
+          "Q1_max": 20.074784966749903,
+          "Qd_max": 30.787395053209284,
+          "fSR1_ghz": 26.310025007125446
+        }
+      },
+      "physics": {
+        "L_qs_pct": -2.695682216903892,
+        "R_qs_pct": 12.213310641476994,
+        "Cs1_or_k_pct": 0.25405172120102587,
+        "Q1max_pct": -10.595537165125567,
+        "Qdmax_pct": -5.078291019299328,
+        "fSR1_pct": 5.815554277955509,
+        "E_S_below_fSR_pct": 3.928640715993618,
+        "E_S_full_pct": 5.783296460731728,
+        "max_sigma1": 0.996748732493668,
+        "ref_vals": {
+          "L_qs_nh": 1.629827894170988,
+          "R_qs_ohm": 2.0536997982692573,
+          "Cs1_qs_ff": 31.652819276185927,
+          "Q1_max": 18.975929782692035,
+          "Qd_max": 24.77656574908672,
+          "fSR1_ghz": 23.894389257131646
+        },
+        "test_vals": {
+          "L_qs_nh": 1.585887447143823,
+          "R_qs_ohm": 2.313776943679584,
+          "Cs1_qs_ff": 31.616710964054413,
+          "Q1_max": 16.96532809013877,
+          "Qd_max": 23.518339635760057,
+          "fSR1_ghz": 25.283980433766107
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": -0.3114435348472499,
+          "R_qs_pct": 44.48728150627387,
+          "Cs1_or_k_pct": -11.18161583754722,
+          "Q1max_pct": -30.159847022659914,
+          "Qdmax_pct": -29.55354254243093,
+          "fSR1_pct": 10.123524720083644,
+          "E_S_below_fSR_pct": 3.6259677638565924,
+          "E_S_full_pct": 6.673705175055417,
+          "max_sigma1": 0.9964971876093955,
+          "ref_vals": {
+            "L_qs_nh": 1.629827894170988,
+            "R_qs_ohm": 2.0536997982692573,
+            "Cs1_qs_ff": 31.652819276185927,
+            "Q1_max": 18.975929782692035,
+            "Qd_max": 24.77656574908672,
+            "fSR1_ghz": 23.894389257131646
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6247484038024145,
+            "R_qs_ohm": 2.997999480728841,
+            "Cs1_qs_ff": 28.205012650457974,
+            "Q1_max": 13.252818389104755,
+            "Qd_max": 17.454212849877006,
+            "fSR1_ghz": 26.31334366029038
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": -2.695682216903892,
+          "R_qs_pct": 12.213310641476994,
+          "Cs1_or_k_pct": 0.25405172120102587,
+          "Q1max_pct": -10.595537165125567,
+          "Qdmax_pct": -5.078291019299328,
+          "fSR1_pct": 5.815554277955509,
+          "E_S_below_fSR_pct": 3.928640715993618,
+          "E_S_full_pct": 5.783296460731728,
+          "max_sigma1": 0.996748732493668,
+          "ref_vals": {
+            "L_qs_nh": 1.629827894170988,
+            "R_qs_ohm": 2.0536997982692573,
+            "Cs1_qs_ff": 31.652819276185927,
+            "Q1_max": 18.975929782692035,
+            "Qd_max": 24.77656574908672,
+            "fSR1_ghz": 23.894389257131646
+          },
+          "test_vals": {
+            "L_qs_nh": 1.585887447143823,
+            "R_qs_ohm": 2.313776943679584,
+            "Cs1_qs_ff": 31.616710964054413,
+            "Q1_max": 16.96532809013877,
+            "Qd_max": 23.518339635760057,
+            "fSR1_ghz": 25.283980433766107
+          }
+        }
+      }
+    },
+    {
+      "suite": "orig",
+      "id": "T02_gf180_sq_base",
+      "short_id": "T02",
+      "tech": "gf180mcuD",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 201,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9976281949363378,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 0.561374663314242,
+        "R_qs_pct": 5.59678275075082,
+        "Cs1_or_k_pct": -7.971021707463362,
+        "Q1max_pct": -3.9594053938698406,
+        "Qdmax_pct": -10.970293418942335,
+        "fSR1_pct": 22.764584268910745,
+        "E_S_below_fSR_pct": 7.531410727269572,
+        "E_S_full_pct": 14.264986961418836,
+        "max_sigma1": 0.9964720168084935,
+        "ref_vals": {
+          "L_qs_nh": 1.6584682996489495,
+          "R_qs_ohm": 6.238765240390429,
+          "Cs1_qs_ff": 63.78594951188579,
+          "Q1_max": 6.625070775089777,
+          "Qd_max": 10.793938822776871,
+          "fSR1_ghz": 21.992449788035746
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6677550264335033,
+          "R_qs_ohm": 6.578240626644674,
+          "Cs1_qs_ff": 58.984598178370575,
+          "Q1_max": 6.362757365473178,
+          "Qd_max": 9.609812062457118,
+          "fSR1_ghz": 26.998939552831025
+        }
+      },
+      "physics": {
+        "L_qs_pct": -0.0710705154776941,
+        "R_qs_pct": 4.788213108385106,
+        "Cs1_or_k_pct": 0.5245922253265742,
+        "Q1max_pct": -10.36163644753597,
+        "Qdmax_pct": -12.832925755591056,
+        "fSR1_pct": 9.134360674688635,
+        "E_S_below_fSR_pct": 5.609099715891031,
+        "E_S_full_pct": 11.98747138137054,
+        "max_sigma1": 0.9978357858936878,
+        "ref_vals": {
+          "L_qs_nh": 1.6584682996489495,
+          "R_qs_ohm": 6.238765240390429,
+          "Cs1_qs_ff": 63.78594951188579,
+          "Q1_max": 6.625070775089777,
+          "Qd_max": 10.793938822776871,
+          "fSR1_ghz": 21.992449788035746
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6572462533544319,
+          "R_qs_ohm": 6.529879623205896,
+          "Cs1_qs_ff": 64.079093322533,
+          "Q1_max": 5.938605026983021,
+          "Qd_max": 9.408760667545996,
+          "fSR1_ghz": 24.001319472874727
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": 0.6179801410928659,
+          "R_qs_pct": 18.911575807629003,
+          "Cs1_or_k_pct": -10.571480627175177,
+          "Q1max_pct": -18.370426670492048,
+          "Qdmax_pct": -29.894386082279883,
+          "fSR1_pct": 22.73798373653346,
+          "E_S_below_fSR_pct": 7.723818613283918,
+          "E_S_full_pct": 14.38762113967031,
+          "max_sigma1": 0.9964715670833714,
+          "ref_vals": {
+            "L_qs_nh": 1.6584682996489495,
+            "R_qs_ohm": 6.238765240390429,
+            "Cs1_qs_ff": 63.78594951188579,
+            "Q1_max": 6.625070775089777,
+            "Qd_max": 10.793938822776871,
+            "fSR1_ghz": 21.992449788035746
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6686960557962756,
+            "R_qs_ohm": 7.395632521015807,
+            "Cs1_qs_ff": 57.34873483549914,
+            "Q1_max": 5.4080170064837105,
+            "Qd_max": 7.567157077610857,
+            "fSR1_ghz": 26.9930894441046
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": -0.0710705154776941,
+          "R_qs_pct": 4.788213108385106,
+          "Cs1_or_k_pct": 0.5245922253265742,
+          "Q1max_pct": -10.36163644753597,
+          "Qdmax_pct": -12.832925755591056,
+          "fSR1_pct": 9.134360674688635,
+          "E_S_below_fSR_pct": 5.609099715891031,
+          "E_S_full_pct": 11.98747138137054,
+          "max_sigma1": 0.9978357858936878,
+          "ref_vals": {
+            "L_qs_nh": 1.6584682996489495,
+            "R_qs_ohm": 6.238765240390429,
+            "Cs1_qs_ff": 63.78594951188579,
+            "Q1_max": 6.625070775089777,
+            "Qd_max": 10.793938822776871,
+            "fSR1_ghz": 21.992449788035746
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6572462533544319,
+            "R_qs_ohm": 6.529879623205896,
+            "Cs1_qs_ff": 64.079093322533,
+            "Q1_max": 5.938605026983021,
+            "Qd_max": 9.408760667545996,
+            "fSR1_ghz": 24.001319472874727
+          }
+        }
+      }
+    },
+    {
+      "suite": "orig",
+      "id": "T03_cmos_sq_eddy",
+      "short_id": "T03",
+      "tech": "CMOS",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 249,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999904162623773,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 25.43646207245084,
+        "R_qs_pct": -38.866164022073875,
+        "Cs1_or_k_pct": -3.632363168912422,
+        "Q1max_pct": 294.70573881608124,
+        "Qdmax_pct": 464.3694263639024,
+        "fSR1_pct": -16.919643296183814,
+        "E_S_below_fSR_pct": 28.903133806290608,
+        "E_S_full_pct": 30.806728916471705,
+        "max_sigma1": 0.9999954396775969,
+        "ref_vals": {
+          "L_qs_nh": 1.32138304636962,
+          "R_qs_ohm": 8.924462647178471,
+          "Cs1_qs_ff": 79.35624396155809,
+          "Q1_max": 2.4396953291250068,
+          "Qd_max": 2.7053286047959944,
+          "fSR1_ghz": 18.78105752248463
+        },
+        "test_vals": {
+          "L_qs_nh": 1.645508005337601,
+          "R_qs_ohm": 5.118081466695997,
+          "Cs1_qs_ff": 76.47425764386165,
+          "Q1_max": 9.629617473684283,
+          "Qd_max": 15.268047528145717,
+          "fSR1_ghz": 15.603369582429133
+        }
+      },
+      "physics": {
+        "L_qs_pct": 0.004235204940192238,
+        "R_qs_pct": 3.282979652531259,
+        "Cs1_or_k_pct": 0.6046074729810919,
+        "Q1max_pct": -6.292896367349182,
+        "Qdmax_pct": -6.909798957451881,
+        "fSR1_pct": 3.590388148428618,
+        "E_S_below_fSR_pct": 3.753931790337754,
+        "E_S_full_pct": 11.426349647705598,
+        "max_sigma1": 0.9999952192385209,
+        "ref_vals": {
+          "L_qs_nh": 1.32138304636962,
+          "R_qs_ohm": 8.924462647178471,
+          "Cs1_qs_ff": 79.35624396155809,
+          "Q1_max": 2.4396953291250068,
+          "Qd_max": 2.7053286047959944,
+          "fSR1_ghz": 18.78105752248463
+        },
+        "test_vals": {
+          "L_qs_nh": 1.3223377541067065,
+          "R_qs_ohm": 9.256169940251773,
+          "Cs1_qs_ff": 79.83560776507957,
+          "Q1_max": 2.2861678303841115,
+          "Qd_max": 2.518395837066153,
+          "fSR1_ghz": 19.45537038592148
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": 25.487562035072273,
+          "R_qs_pct": -14.515878502367729,
+          "Cs1_or_k_pct": -5.294613598516818,
+          "Q1max_pct": 130.79635774444313,
+          "Qdmax_pct": 164.9468103153449,
+          "fSR1_pct": -17.21004855557667,
+          "E_S_below_fSR_pct": 26.594022192301964,
+          "E_S_full_pct": 28.891397095050557,
+          "max_sigma1": 0.999994606618194,
+          "ref_vals": {
+            "L_qs_nh": 1.32138304636962,
+            "R_qs_ohm": 8.924462647178471,
+            "Cs1_qs_ff": 79.35624396155809,
+            "Q1_max": 2.4396953291250068,
+            "Qd_max": 2.7053286047959944,
+            "fSR1_ghz": 18.78105752248463
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6461492739730648,
+            "R_qs_ohm": 7.423394721736751,
+            "Cs1_qs_ff": 75.1533396448363,
+            "Q1_max": 5.63072795968182,
+            "Qd_max": 7.16768184695561,
+            "fSR1_ghz": 15.548828403614241
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": 0.004235204940192238,
+          "R_qs_pct": 3.282979652531259,
+          "Cs1_or_k_pct": 0.6046074729810919,
+          "Q1max_pct": -6.292896367349182,
+          "Qdmax_pct": -6.909798957451881,
+          "fSR1_pct": 3.590388148428618,
+          "E_S_below_fSR_pct": 3.753931790337754,
+          "E_S_full_pct": 11.426349647705598,
+          "max_sigma1": 0.9999952192385209,
+          "ref_vals": {
+            "L_qs_nh": 1.32138304636962,
+            "R_qs_ohm": 8.924462647178471,
+            "Cs1_qs_ff": 79.35624396155809,
+            "Q1_max": 2.4396953291250068,
+            "Qd_max": 2.7053286047959944,
+            "fSR1_ghz": 18.78105752248463
+          },
+          "test_vals": {
+            "L_qs_nh": 1.3223377541067065,
+            "R_qs_ohm": 9.256169940251773,
+            "Cs1_qs_ff": 79.83560776507957,
+            "Q1_max": 2.2861678303841115,
+            "Qd_max": 2.518395837066153,
+            "fSR1_ghz": 19.45537038592148
+          }
+        }
+      }
+    },
+    {
+      "suite": "orig",
+      "id": "T04_sg13_oct_sp",
+      "short_id": "T04",
+      "tech": "ihp_sg13g2",
+      "family": "OctagonSpiral",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 185,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.997663763850217,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -2.6712187210328913,
+        "R_qs_pct": 5.360872356770004,
+        "Cs1_or_k_pct": -10.33609767632753,
+        "Q1max_pct": 19.18953112140352,
+        "Qdmax_pct": 61.17135368924535,
+        "fSR1_pct": 13.274874637219995,
+        "E_S_below_fSR_pct": 4.948823005928292,
+        "E_S_full_pct": 6.303116470776594,
+        "max_sigma1": 0.9977472098618569,
+        "ref_vals": {
+          "L_qs_nh": 1.2250996008095845,
+          "R_qs_ohm": 1.484533333721369,
+          "Cs1_qs_ff": 25.82988483221706,
+          "Q1_max": 23.43853426259394,
+          "Qd_max": 30.169117406090805,
+          "fSR1_ghz": 31.765225497104172
+        },
+        "test_vals": {
+          "L_qs_nh": 1.1923810900717753,
+          "R_qs_ohm": 1.5645143224068394,
+          "Cs1_qs_ff": 23.28051194732695,
+          "Q1_max": 27.93627908931523,
+          "Qd_max": 48.623974919494295,
+          "fSR1_ghz": 35.98201936007499
+        }
+      },
+      "physics": {
+        "L_qs_pct": -5.5063056424869785,
+        "R_qs_pct": 12.48065307597148,
+        "Cs1_or_k_pct": -1.1659546381743113,
+        "Q1max_pct": -7.896375166832341,
+        "Qdmax_pct": 5.649221767895074,
+        "fSR1_pct": 9.160379176946295,
+        "E_S_below_fSR_pct": 6.271843897837595,
+        "E_S_full_pct": 7.1752820612875015,
+        "max_sigma1": 0.9978681943533457,
+        "ref_vals": {
+          "L_qs_nh": 1.2250996008095845,
+          "R_qs_ohm": 1.484533333721369,
+          "Cs1_qs_ff": 25.82988483221706,
+          "Q1_max": 23.43853426259394,
+          "Qd_max": 30.169117406090805,
+          "fSR1_ghz": 31.765225497104172
+        },
+        "test_vals": {
+          "L_qs_nh": 1.157656081653604,
+          "R_qs_ohm": 1.6772292854805535,
+          "Cs1_qs_ff": 25.539712904666015,
+          "Q1_max": 21.587739663612982,
+          "Qd_max": 31.87343775377751,
+          "fSR1_ghz": 34.67504059905094
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T05_sg13_symsq",
+      "short_id": "T05",
+      "tech": "ihp_sg13g2",
+      "family": "SymSquare",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 205,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.995902432118578,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -1.5186506657866956,
+        "R_qs_pct": -1.036685439858409,
+        "Cs1_or_k_pct": -11.331788640380122,
+        "Q1max_pct": 13.025332192199949,
+        "Qdmax_pct": 40.67020043159146,
+        "fSR1_pct": 17.21577551655838,
+        "E_S_below_fSR_pct": 6.216546044106384,
+        "E_S_full_pct": 16.739877870910753,
+        "max_sigma1": 0.9960855285601724,
+        "ref_vals": {
+          "L_qs_nh": 1.9548125367364042,
+          "R_qs_ohm": 2.4960057013835852,
+          "Cs1_qs_ff": 35.475714818033715,
+          "Q1_max": 17.25790939169777,
+          "Qd_max": 22.78507956959595,
+          "fSR1_ghz": 19.226172128537222
+        },
+        "test_vals": {
+          "L_qs_nh": 1.9250407612345688,
+          "R_qs_ohm": 2.471913615480199,
+          "Cs1_qs_ff": 31.566567435219667,
+          "Q1_max": 19.505809419395277,
+          "Qd_max": 32.05181709904822,
+          "fSR1_ghz": 22.536106762613304
+        }
+      },
+      "physics": {
+        "L_qs_pct": -4.162298019893716,
+        "R_qs_pct": 4.204229326564355,
+        "Cs1_or_k_pct": -1.174465184665987,
+        "Q1max_pct": -5.699981797824944,
+        "Qdmax_pct": 5.200996090339424,
+        "fSR1_pct": 12.271221216653052,
+        "E_S_below_fSR_pct": 6.838138795176784,
+        "E_S_full_pct": 14.865453169848891,
+        "max_sigma1": 0.9963716093496715,
+        "ref_vals": {
+          "L_qs_nh": 1.9548125367364042,
+          "R_qs_ohm": 2.4960057013835852,
+          "Cs1_qs_ff": 35.475714818033715,
+          "Q1_max": 17.25790939169777,
+          "Qd_max": 22.78507956959595,
+          "fSR1_ghz": 19.226172128537222
+        },
+        "test_vals": {
+          "L_qs_nh": 1.87335017773105,
+          "R_qs_ohm": 2.6086125410572834,
+          "Cs1_qs_ff": 34.919816806223025,
+          "Q1_max": 16.274211697685875,
+          "Qd_max": 23.970130667191363,
+          "fSR1_ghz": 21.585458241924517
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T06_sg13_symoct",
+      "short_id": "T06",
+      "tech": "ihp_sg13g2",
+      "family": "SymOctagon",
+      "analysis_type": "pi2",
+      "is_layout_short": true,
+      "ads_diag": {
+        "n_freqs": 169,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9967750707456032,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 91.24318451901915,
+        "R_qs_pct": -11.985129335013609,
+        "Cs1_or_k_pct": -9.329117324322203,
+        "Q1max_pct": 91.99846292428447,
+        "Qdmax_pct": 159.69786706282966,
+        "fSR1_pct": -32.36448249408077,
+        "E_S_below_fSR_pct": 48.678723150236515,
+        "E_S_full_pct": 49.409322681456864,
+        "max_sigma1": 0.9968979892159854,
+        "ref_vals": {
+          "L_qs_nh": 0.8584848344318845,
+          "R_qs_ohm": 2.398811900824065,
+          "Cs1_qs_ff": 28.58254907864487,
+          "Q1_max": 11.942395855168147,
+          "Qd_max": 14.15046951976334,
+          "fSR1_ghz": 37.14239205667227
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6406244651143755,
+          "R_qs_ohm": 2.1063021804528073,
+          "Cs1_qs_ff": 26.03328516371974,
+          "Q1_max": 22.9292164782563,
+          "Qd_max": 36.74846752220123,
+          "fSR1_ghz": 25.12144908160773
+        }
+      },
+      "physics": {
+        "L_qs_pct": 86.30145596767575,
+        "R_qs_pct": -6.749631213436535,
+        "Cs1_or_k_pct": 0.2674588864446547,
+        "Q1max_pct": 57.919247556734994,
+        "Qdmax_pct": 90.78171424811634,
+        "fSR1_pct": -35.15078008719316,
+        "E_S_below_fSR_pct": 49.25502166992535,
+        "E_S_full_pct": 50.27797876691788,
+        "max_sigma1": 0.9970780553239874,
+        "ref_vals": {
+          "L_qs_nh": 0.8584848344318845,
+          "R_qs_ohm": 2.398811900824065,
+          "Cs1_qs_ff": 28.58254907864487,
+          "Q1_max": 11.942395855168147,
+          "Qd_max": 14.15046951976334,
+          "fSR1_ghz": 37.14239205667227
+        },
+        "test_vals": {
+          "L_qs_nh": 1.5982808456006061,
+          "R_qs_ohm": 2.2403383781441,
+          "Cs1_qs_ff": 28.602964315032988,
+          "Q1_max": 18.859341674728245,
+          "Qd_max": 26.996508323961695,
+          "fSR1_ghz": 24.0865515057083
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T07_sg13_sq_wide",
+      "short_id": "T07",
+      "tech": "ihp_sg13g2",
+      "family": "WideTraceSQ",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 229,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9919438213215516,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -2.183887120196435,
+        "R_qs_pct": 31.869739734210334,
+        "Cs1_or_k_pct": -12.044235098006286,
+        "Q1max_pct": -15.700734020346314,
+        "Qdmax_pct": -10.193257746487207,
+        "fSR1_pct": 21.482830999257366,
+        "E_S_below_fSR_pct": 8.08147526102816,
+        "E_S_full_pct": 24.578231312099977,
+        "max_sigma1": 0.9917327010515086,
+        "ref_vals": {
+          "L_qs_nh": 2.0047353487289223,
+          "R_qs_ohm": 1.4129109835074423,
+          "Cs1_qs_ff": 54.356923090403896,
+          "Q1_max": 21.37513007253706,
+          "Qd_max": 29.85878914015425,
+          "fSR1_ghz": 16.287856735416508
+        },
+        "test_vals": {
+          "L_qs_nh": 1.9608132281417001,
+          "R_qs_ohm": 1.8688484441755218,
+          "Cs1_qs_ff": 48.24911129087731,
+          "Q1_max": 18.01907775334496,
+          "Qd_max": 26.815205803118197,
+          "fSR1_ghz": 19.786949471287194
+        }
+      },
+      "physics": {
+        "L_qs_pct": -4.165868647010747,
+        "R_qs_pct": 40.5672920080696,
+        "Cs1_or_k_pct": -0.43909835146954646,
+        "Q1max_pct": -26.93678984970275,
+        "Qdmax_pct": -25.947978574351648,
+        "fSR1_pct": 15.776121824233915,
+        "E_S_below_fSR_pct": 8.944774327222362,
+        "E_S_full_pct": 23.33523205380557,
+        "max_sigma1": 0.9926537355637373,
+        "ref_vals": {
+          "L_qs_nh": 2.0047353487289223,
+          "R_qs_ohm": 1.4129109835074423,
+          "Cs1_qs_ff": 54.356923090403896,
+          "Q1_max": 21.37513007253706,
+          "Qd_max": 29.85878914015425,
+          "fSR1_ghz": 16.287856735416508
+        },
+        "test_vals": {
+          "L_qs_nh": 1.921053928080132,
+          "R_qs_ohm": 1.9945034499791903,
+          "Cs1_qs_ff": 53.95029614819036,
+          "Q1_max": 15.617356204797138,
+          "Qd_max": 22.111036931506188,
+          "fSR1_ghz": 18.857448856552505
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T08_sg13_sq_tight",
+      "short_id": "T08",
+      "tech": "ihp_sg13g2",
+      "family": "TightGapSQ",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 321,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.996073615713354,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 0.1959366604397314,
+        "R_qs_pct": 0.15371064376504942,
+        "Cs1_or_k_pct": -9.147065053052936,
+        "Q1max_pct": -0.050656087654488605,
+        "Qdmax_pct": 6.059090526588801,
+        "fSR1_pct": 16.432807334640838,
+        "E_S_below_fSR_pct": 3.3517484445790804,
+        "E_S_full_pct": 22.116467771481332,
+        "max_sigma1": 0.9959026852650259,
+        "ref_vals": {
+          "L_qs_nh": 5.853659434812652,
+          "R_qs_ohm": 5.88765501611295,
+          "Cs1_qs_ff": 44.32271543121956,
+          "Q1_max": 12.461660159473922,
+          "Qd_max": 18.088414772031566,
+          "fSR1_ghz": 11.083532456755407
+        },
+        "test_vals": {
+          "L_qs_nh": 5.865018931324924,
+          "R_qs_ohm": 5.899062745272934,
+          "Cs1_qs_ff": 40.387318758452466,
+          "Q1_max": 12.455347569980335,
+          "Qd_max": 19.18440819789382,
+          "fSR1_ghz": 12.904867991246407
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.9758637753038066,
+        "R_qs_pct": 1.7769084710877063,
+        "Cs1_or_k_pct": -0.7460167356148997,
+        "Q1max_pct": -9.289914083561527,
+        "Qdmax_pct": -12.593005761026436,
+        "fSR1_pct": 10.272576089211968,
+        "E_S_below_fSR_pct": 3.7257256324343984,
+        "E_S_full_pct": 20.760363841041816,
+        "max_sigma1": 0.9962586835719829,
+        "ref_vals": {
+          "L_qs_nh": 5.853659434812652,
+          "R_qs_ohm": 5.88765501611295,
+          "Cs1_qs_ff": 44.32271543121956,
+          "Q1_max": 12.461660159473922,
+          "Qd_max": 18.088414772031566,
+          "fSR1_ghz": 11.083532456755407
+        },
+        "test_vals": {
+          "L_qs_nh": 5.737893418080385,
+          "R_qs_ohm": 5.996508313732377,
+          "Cs1_qs_ff": 43.949746564292845,
+          "Q1_max": 11.303982637273378,
+          "Qd_max": 15.810539657711274,
+          "fSR1_ghz": 12.22209676174811
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T09_gf180_sq_tight",
+      "short_id": "T09",
+      "tech": "gf180mcuD",
+      "family": "TightGapSQ",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 229,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9982656634422514,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 0.2950113690067264,
+        "R_qs_pct": -0.3294894878678743,
+        "Cs1_or_k_pct": -6.226513470564853,
+        "Q1max_pct": 3.42704948803416,
+        "Qdmax_pct": 1.6235275787229864,
+        "fSR1_pct": 25.24333537443012,
+        "E_S_below_fSR_pct": 4.3516654107600825,
+        "E_S_full_pct": 16.00580447000351,
+        "max_sigma1": 0.9974525921323302,
+        "ref_vals": {
+          "L_qs_nh": 4.997978641286985,
+          "R_qs_ohm": 19.568436123533118,
+          "Cs1_qs_ff": 58.43327557329409,
+          "Q1_max": 4.305781748672075,
+          "Qd_max": 7.184051623993743,
+          "fSR1_ghz": 12.539533465178701
+        },
+        "test_vals": {
+          "L_qs_nh": 5.012722853175146,
+          "R_qs_ohm": 19.50357014277094,
+          "Cs1_qs_ff": 54.83734835912333,
+          "Q1_max": 4.45334302004581,
+          "Qd_max": 7.300686683378978,
+          "fSR1_ghz": 15.70492995218266
+        }
+      },
+      "physics": {
+        "L_qs_pct": -0.42692183551942975,
+        "R_qs_pct": -0.38360230070093637,
+        "Cs1_or_k_pct": -0.9992876676601696,
+        "Q1max_pct": -0.14058246667430477,
+        "Qdmax_pct": -0.9352111198056016,
+        "fSR1_pct": 10.189764991339898,
+        "E_S_below_fSR_pct": 2.9439355443984425,
+        "E_S_full_pct": 12.561870211037302,
+        "max_sigma1": 0.9983994219647011,
+        "ref_vals": {
+          "L_qs_nh": 4.997978641286985,
+          "R_qs_ohm": 19.568436123533118,
+          "Cs1_qs_ff": 58.43327557329409,
+          "Q1_max": 4.305781748672075,
+          "Qd_max": 7.184051623993743,
+          "fSR1_ghz": 12.539533465178701
+        },
+        "test_vals": {
+          "L_qs_nh": 4.976607795125825,
+          "R_qs_ohm": 19.4934833080588,
+          "Cs1_qs_ff": 57.84305827568368,
+          "Q1_max": 4.29972857448018,
+          "Qd_max": 7.116865574353579,
+          "fSR1_ghz": 13.817282456290831
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T10_sg13_mmsq",
+      "short_id": "T10",
+      "tech": "ihp_sg13g2",
+      "family": "StackedMMSQ",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 289,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 1.068210512578233,
+        "passive": false,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -11.524118605563489,
+        "R_qs_pct": 29.897045934185893,
+        "Cs1_or_k_pct": -18.00978853004359,
+        "Q1max_pct": -48.687274558197096,
+        "Qdmax_pct": -50.873302844456845,
+        "fSR1_pct": 22.4169059691327,
+        "E_S_below_fSR_pct": 14.833385043138856,
+        "E_S_full_pct": 38.337911738033185,
+        "max_sigma1": 0.9966957740641014,
+        "ref_vals": {
+          "L_qs_nh": 3.226155018276808,
+          "R_qs_ohm": 4.094591146562692,
+          "Cs1_qs_ff": 18.167693780526957,
+          "Q1_max": 15.597841318043063,
+          "Qd_max": 16.89465481791051,
+          "fSR1_ghz": 12.32720548103844
+        },
+        "test_vals": {
+          "L_qs_nh": 2.853583195641979,
+          "R_qs_ohm": 5.385770354924649,
+          "Cs1_qs_ff": 14.938648890875234,
+          "Q1_max": 8.003677490375528,
+          "Qd_max": 8.299785907869277,
+          "fSR1_ghz": 15.0905835423446
+        }
+      },
+      "physics": {
+        "L_qs_pct": -6.06092094039501,
+        "R_qs_pct": 36.9324784429231,
+        "Cs1_or_k_pct": -1.856276263160766,
+        "Q1max_pct": -47.04707741437004,
+        "Qdmax_pct": -48.0466539662602,
+        "fSR1_pct": 23.442581504314422,
+        "E_S_below_fSR_pct": 13.017058214572609,
+        "E_S_full_pct": 43.572832426081064,
+        "max_sigma1": 0.9966783941995908,
+        "ref_vals": {
+          "L_qs_nh": 3.226155018276808,
+          "R_qs_ohm": 4.094591146562692,
+          "Cs1_qs_ff": 18.167693780526957,
+          "Q1_max": 15.597841318043063,
+          "Qd_max": 16.89465481791051,
+          "fSR1_ghz": 12.32720548103844
+        },
+        "test_vals": {
+          "L_qs_nh": 3.0295913740814697,
+          "R_qs_ohm": 5.685547080473813,
+          "Cs1_qs_ff": 17.839504171917156,
+          "Q1_max": 8.259512838172748,
+          "Qd_max": 8.77733847875494,
+          "fSR1_ghz": 15.217020673135192
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T11_sg13_ring_mmw",
+      "short_id": "T11",
+      "tech": "ihp_sg13g2",
+      "family": "mmWaveRing",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 105,
+        "f_min_ghz": 1.0,
+        "f_max_ghz": 60.00000000000001,
+        "max_singular_value": 0.9980455745589153,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -1.1711255508926781,
+        "R_qs_pct": -6.136692460504688,
+        "Cs1_or_k_pct": -5.572154062400633,
+        "Q1max_pct": 111.74211697732296,
+        "Qdmax_pct": 96.79475589558704,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 2.581995669372804,
+        "E_S_full_pct": 2.581995669372804,
+        "max_sigma1": 0.9981970959928866,
+        "ref_vals": {
+          "L_qs_nh": 0.20380231329574747,
+          "R_qs_ohm": 0.4511195978866911,
+          "Cs1_qs_ff": 12.489538415991676,
+          "Q1_max": 24.048560720327433,
+          "Qd_max": 33.04373644385627,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.2014166842789824,
+          "R_qs_ohm": 0.42234682379073796,
+          "Cs1_qs_ff": 11.807530669734666,
+          "Q1_max": 50.920931571798256,
+          "Qd_max": 65.02834047346808,
+          "fSR1_ghz": null
+        }
+      },
+      "physics": {
+        "L_qs_pct": -6.062958304185589,
+        "R_qs_pct": -2.3459952846695717,
+        "Cs1_or_k_pct": 3.671003524841121,
+        "Q1max_pct": 62.73419249176486,
+        "Qdmax_pct": 64.77728815354571,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 3.5662846574746694,
+        "E_S_full_pct": 3.5662846574746694,
+        "max_sigma1": 0.9981673656557486,
+        "ref_vals": {
+          "L_qs_nh": 0.20380231329574747,
+          "R_qs_ohm": 0.4511195978866911,
+          "Cs1_qs_ff": 12.489538415991676,
+          "Q1_max": 24.048560720327433,
+          "Qd_max": 33.04373644385627,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.19144791003686415,
+          "R_qs_ohm": 0.4407450107230021,
+          "Cs1_qs_ff": 12.947210274263293,
+          "Q1_max": 39.1352310941166,
+          "Qd_max": 54.44857281679124,
+          "fSR1_ghz": null
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T12_sg13_wire",
+      "short_id": "T12",
+      "tech": "ihp_sg13g2",
+      "family": "StraightWire",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 75,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9997146341922364,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 3.6859250608667624,
+        "R_qs_pct": -4.652458027188174,
+        "Cs1_or_k_pct": 1.9439675874539817,
+        "Q1max_pct": 114.93444962436539,
+        "Qdmax_pct": 122.67838443388976,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 1.217424868780681,
+        "E_S_full_pct": 1.217424868780681,
+        "max_sigma1": 0.9997148189871008,
+        "ref_vals": {
+          "L_qs_nh": 0.15619714021139383,
+          "R_qs_ohm": 0.262797781830711,
+          "Cs1_qs_ff": 8.585711306130534,
+          "Q1_max": 32.02446428603883,
+          "Qd_max": 35.032890446603396,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.16195502478369841,
+          "R_qs_ohm": 0.2501473569788199,
+          "Cs1_qs_ff": 8.759663301406485,
+          "Q1_max": 68.83160605834901,
+          "Qd_max": 78.01067446699095,
+          "fSR1_ghz": null
+        }
+      },
+      "physics": {
+        "L_qs_pct": -4.230240291949643,
+        "R_qs_pct": -1.8007793029559263,
+        "Cs1_or_k_pct": 9.92535106312877,
+        "Q1max_pct": 47.94844942954584,
+        "Qdmax_pct": 48.432234182171875,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 1.505052085782769,
+        "E_S_full_pct": 1.505052085782769,
+        "max_sigma1": 0.9997158941087235,
+        "ref_vals": {
+          "L_qs_nh": 0.15619714021139383,
+          "R_qs_ohm": 0.262797781830711,
+          "Cs1_qs_ff": 8.585711306130534,
+          "Q1_max": 32.02446428603883,
+          "Qd_max": 35.032890446603396,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.14959044973732913,
+          "R_qs_ohm": 0.2582581423782646,
+          "Cs1_qs_ff": 9.437020930119095,
+          "Q1_max": 47.379698349313124,
+          "Qd_max": 52.00010198848607,
+          "fSR1_ghz": null
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T13_sg13_coupled",
+      "short_id": "T13",
+      "tech": "ihp_sg13g2",
+      "family": "CoupledWires",
+      "analysis_type": "trans",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 95,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999616246526838,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 2.3582918753137556,
+        "R_qs_pct": 2.384849099805001,
+        "Cs1_or_k_pct": 5.945400345691968,
+        "Q1max_pct": 102.2728263413852,
+        "Qdmax_pct": 106.49711448976545,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 4.6327107806218395,
+        "E_S_full_pct": 4.6327107806218395,
+        "max_sigma1": 0.991074618788854,
+        "ref_vals": {
+          "L_qs_nh": 0.1564854642229633,
+          "R_qs_ohm": 0.2650845012225923,
+          "k_qs": 0.5851449916116968,
+          "Q1_max": 31.844749798128404,
+          "Qd_max": 31.844749798128877,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.1601780362544021,
+          "R_qs_ohm": 0.27124618180872273,
+          "k_qs": 0.6199499487691513,
+          "Q1_max": 64.41327545801688,
+          "Qd_max": 65.75848944962154,
+          "fSR1_ghz": null
+        }
+      },
+      "physics": {
+        "L_qs_pct": -5.541050636504584,
+        "R_qs_pct": 5.979330304870575,
+        "Cs1_or_k_pct": 6.853891408890521,
+        "Q1max_pct": 50.12689189074656,
+        "Qdmax_pct": 53.608058054884644,
+        "fSR1_pct": null,
+        "E_S_below_fSR_pct": 4.915559783630677,
+        "E_S_full_pct": 4.915559783630677,
+        "max_sigma1": 0.9910803033332697,
+        "ref_vals": {
+          "L_qs_nh": 0.1564854642229633,
+          "R_qs_ohm": 0.2650845012225923,
+          "k_qs": 0.5851449916116968,
+          "Q1_max": 31.844749798128404,
+          "Qd_max": 31.844749798128877,
+          "fSR1_ghz": null
+        },
+        "test_vals": {
+          "L_qs_nh": 0.14781711417086185,
+          "R_qs_ohm": 0.2815990155269142,
+          "k_qs": 0.6252697437272315,
+          "Q1_max": 47.80753310231496,
+          "Qd_max": 48.91610175734257,
+          "fSR1_ghz": null
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T14_sg13_trans",
+      "short_id": "T14",
+      "tech": "ihp_sg13g2",
+      "family": "PlanarTrans",
+      "analysis_type": "trans",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 269,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9997907301522138,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 1.1574023774117808,
+        "R_qs_pct": -0.5159142998222233,
+        "Cs1_or_k_pct": 4.301022910925026,
+        "Q1max_pct": 16.16471654340361,
+        "Qdmax_pct": 21.963632221221662,
+        "fSR1_pct": -42.22909253231789,
+        "E_S_below_fSR_pct": 46.76227131569064,
+        "E_S_full_pct": 82.78047595851616,
+        "max_sigma1": 0.9850364958598453,
+        "ref_vals": {
+          "L_qs_nh": 1.1678537306582208,
+          "R_qs_ohm": 2.334389465290671,
+          "k_qs": 0.6509529423646373,
+          "Q1_max": 15.11238798815228,
+          "Qd_max": 15.096827189002326,
+          "fSR1_ghz": 27.07370484698489
+        },
+        "test_vals": {
+          "L_qs_nh": 1.1814893176168588,
+          "R_qs_ohm": 2.322995478228603,
+          "k_qs": 0.6789727823924271,
+          "Q1_max": 17.55526266937647,
+          "Qd_max": 18.412638789868193,
+          "fSR1_ghz": 15.640724975225005
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.4002134063856562,
+        "R_qs_pct": 4.291549932492285,
+        "Cs1_or_k_pct": 7.738497640973307,
+        "Q1max_pct": -8.72920419381727,
+        "Qdmax_pct": -5.757430927433454,
+        "fSR1_pct": -47.36261486387126,
+        "E_S_below_fSR_pct": 54.47076927158659,
+        "E_S_full_pct": 90.47725935768032,
+        "max_sigma1": 0.9779943662664806,
+        "ref_vals": {
+          "L_qs_nh": 1.1678537306582208,
+          "R_qs_ohm": 2.334389465290671,
+          "k_qs": 0.6509529423646373,
+          "Q1_max": 15.11238798815228,
+          "Qd_max": 15.096827189002326,
+          "fSR1_ghz": 27.07370484698489
+        },
+        "test_vals": {
+          "L_qs_nh": 1.151666446214762,
+          "R_qs_ohm": 2.4481911377924304,
+          "k_qs": 0.7013506806876317,
+          "Q1_max": 13.793196782104554,
+          "Qd_max": 14.227637791361524,
+          "fSR1_ghz": 14.250890290926192
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T15_sg13_balun_n5",
+      "short_id": "T15",
+      "tech": "ihp_sg13g2",
+      "family": "Balun",
+      "analysis_type": "trans",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 325,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999076261731815,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -1.8718553146115942,
+        "R_qs_pct": -8.64057086692904,
+        "Cs1_or_k_pct": 2.6943871092653278,
+        "Q1max_pct": 22.317405905027908,
+        "Qdmax_pct": 20.20011182672033,
+        "fSR1_pct": 26.116007585138544,
+        "E_S_below_fSR_pct": 9.62079147387592,
+        "E_S_full_pct": 60.8482688287079,
+        "max_sigma1": 0.9827402071173407,
+        "ref_vals": {
+          "L_qs_nh": 1.8716753487887177,
+          "R_qs_ohm": 3.2517915776874213,
+          "k_qs": 0.695720253373944,
+          "Q1_max": 11.984538055613685,
+          "Qd_max": 12.389629142337794,
+          "fSR1_ghz": 9.729881383658741
+        },
+        "test_vals": {
+          "L_qs_nh": 1.8364659558411485,
+          "R_qs_ohm": 2.970853376218199,
+          "k_qs": 0.714455968405991,
+          "Q1_max": 14.65917605932753,
+          "Qd_max": 14.89234808400596,
+          "fSR1_ghz": 12.27093794384004
+        }
+      },
+      "physics": {
+        "L_qs_pct": -4.926350109576967,
+        "R_qs_pct": -7.864644995748385,
+        "Cs1_or_k_pct": 6.067486895341958,
+        "Q1max_pct": -1.1682377697117696,
+        "Qdmax_pct": -9.215223350542898,
+        "fSR1_pct": 17.886021690840515,
+        "E_S_below_fSR_pct": 10.454261789115494,
+        "E_S_full_pct": 50.01149400512611,
+        "max_sigma1": 0.9738135640043192,
+        "ref_vals": {
+          "L_qs_nh": 1.8716753487887177,
+          "R_qs_ohm": 3.2517915776874213,
+          "k_qs": 0.695720253373944,
+          "Q1_max": 11.984538055613685,
+          "Qd_max": 12.389629142337794,
+          "fSR1_ghz": 9.729881383658741
+        },
+        "test_vals": {
+          "L_qs_nh": 1.7793411313660819,
+          "R_qs_ohm": 2.9974441596647017,
+          "k_qs": 0.7379222686327734,
+          "Q1_max": 11.844530155522525,
+          "Qd_max": 11.247897144567414,
+          "fSR1_ghz": 11.470170078432997
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T16_bicmos_sq_eddy",
+      "short_id": "T16",
+      "tech": "BiCMOS",
+      "family": "Square",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 237,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.998427732968217,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 0.7111470014345271,
+        "R_qs_pct": 9.286082066438867,
+        "Cs1_or_k_pct": -14.947237049485839,
+        "Q1max_pct": -2.354488924538853,
+        "Qdmax_pct": -5.84658290221108,
+        "fSR1_pct": 24.83498824941236,
+        "E_S_below_fSR_pct": 13.407033474405583,
+        "E_S_full_pct": 23.637737625180115,
+        "max_sigma1": 0.9953248370349982,
+        "ref_vals": {
+          "L_qs_nh": 1.6346291982665373,
+          "R_qs_ohm": 3.249567713642686,
+          "Cs1_qs_ff": 91.34327895064825,
+          "Q1_max": 8.892913196802388,
+          "Qd_max": 16.532714833856396,
+          "fSR1_ghz": 18.208578776469437
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6462527741724853,
+          "R_qs_ohm": 3.536872327879513,
+          "Cs1_qs_ff": 77.89359247261052,
+          "Q1_max": 8.683530540514822,
+          "Qd_max": 15.566115955108833,
+          "fSR1_ghz": 22.730677175990614
+        }
+      },
+      "physics": {
+        "L_qs_pct": -1.1579752724744705,
+        "R_qs_pct": 10.45503715055741,
+        "Cs1_or_k_pct": 0.8863596477527748,
+        "Q1max_pct": -12.153818051613127,
+        "Qdmax_pct": -15.960468732128655,
+        "fSR1_pct": 4.260513117476827,
+        "E_S_below_fSR_pct": 5.080076417137887,
+        "E_S_full_pct": 11.832129050144129,
+        "max_sigma1": 0.9985482001165707,
+        "ref_vals": {
+          "L_qs_nh": 1.6346291982665373,
+          "R_qs_ohm": 3.249567713642686,
+          "Cs1_qs_ff": 91.34327895064825,
+          "Q1_max": 8.892913196802388,
+          "Qd_max": 16.532714833856396,
+          "fSR1_ghz": 18.208578776469437
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6157489463538754,
+          "R_qs_ohm": 3.5757649598447205,
+          "Cs1_qs_ff": 92.14990675867533,
+          "Q1_max": 7.812084707375133,
+          "Qd_max": 13.89401605222675,
+          "fSR1_ghz": 18.98435766374702
+        }
+      },
+      "eddy": {
+        "legacy_eddy_on_m1": {
+          "L_qs_pct": 0.7776337606675015,
+          "R_qs_pct": 36.11334400097968,
+          "Cs1_or_k_pct": -17.540596747482915,
+          "Q1max_pct": -24.570087578298633,
+          "Qdmax_pct": -39.29176465271594,
+          "fSR1_pct": 24.759554998781844,
+          "E_S_below_fSR_pct": 13.527908213470747,
+          "E_S_full_pct": 23.87581811627296,
+          "max_sigma1": 0.995324038216113,
+          "ref_vals": {
+            "L_qs_nh": 1.6346291982665373,
+            "R_qs_ohm": 3.249567713642686,
+            "Cs1_qs_ff": 91.34327895064825,
+            "Q1_max": 8.892913196802388,
+            "Qd_max": 16.532714833856396,
+            "fSR1_ghz": 18.208578776469437
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6473367401245527,
+            "R_qs_ohm": 4.378995371764726,
+            "Cs1_qs_ff": 75.53418500359662,
+            "Q1_max": 6.707916636085964,
+            "Qd_max": 10.036719430632884,
+            "fSR1_ghz": 22.716941853125906
+          }
+        },
+        "physics_eddy_on_m1": {
+          "L_qs_pct": -1.1579752724744705,
+          "R_qs_pct": 10.45503715055741,
+          "Cs1_or_k_pct": 0.8863596477527748,
+          "Q1max_pct": -12.153818051613127,
+          "Qdmax_pct": -15.960468732128655,
+          "fSR1_pct": 4.260513117476827,
+          "E_S_below_fSR_pct": 5.080076417137887,
+          "E_S_full_pct": 11.832129050144129,
+          "max_sigma1": 0.9985482001165707,
+          "ref_vals": {
+            "L_qs_nh": 1.6346291982665373,
+            "R_qs_ohm": 3.249567713642686,
+            "Cs1_qs_ff": 91.34327895064825,
+            "Q1_max": 8.892913196802388,
+            "Qd_max": 16.532714833856396,
+            "fSR1_ghz": 18.208578776469437
+          },
+          "test_vals": {
+            "L_qs_nh": 1.6157489463538754,
+            "R_qs_ohm": 3.5757649598447205,
+            "Cs1_qs_ff": 92.14990675867533,
+            "Q1_max": 7.812084707375133,
+            "Qd_max": 13.89401605222675,
+            "fSR1_ghz": 18.98435766374702
+          }
+        }
+      }
+    },
+    {
+      "suite": "orig",
+      "id": "T17_bicmos_symsq_eddy",
+      "short_id": "T17",
+      "tech": "BiCMOS",
+      "family": "SymSquare",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 186,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9990736554376012,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": -0.7501147656557032,
+        "R_qs_pct": 0.4435468367117649,
+        "Cs1_or_k_pct": -13.242649053185852,
+        "Q1max_pct": 4.144470829804132,
+        "Qdmax_pct": 10.854647463318305,
+        "fSR1_pct": 15.907214067212086,
+        "E_S_below_fSR_pct": 13.051052551702377,
+        "E_S_full_pct": 16.5207609945193,
+        "max_sigma1": 0.9973605202481288,
+        "ref_vals": {
+          "L_qs_nh": 1.0131879112818019,
+          "R_qs_ohm": 2.6448775830266995,
+          "Cs1_qs_ff": 70.82350118830539,
+          "Q1_max": 9.619709593361199,
+          "Qd_max": 16.935154380262656,
+          "fSR1_ghz": 27.566589438990004
+        },
+        "test_vals": {
+          "L_qs_nh": 1.00559440028891,
+          "R_qs_ohm": 2.6560827381144203,
+          "Cs1_qs_ff": 61.525331149344666,
+          "Q1_max": 10.018395651369923,
+          "Qd_max": 18.773405685608875,
+          "fSR1_ghz": 31.951665832079623
+        }
+      },
+      "physics": {
+        "L_qs_pct": -2.6515298547660047,
+        "R_qs_pct": 1.9614215039966005,
+        "Cs1_or_k_pct": 0.898771023387806,
+        "Q1max_pct": -7.8688003098276695,
+        "Qdmax_pct": -3.526871279370292,
+        "fSR1_pct": 2.1203369746232124,
+        "E_S_below_fSR_pct": 5.530153357577521,
+        "E_S_full_pct": 7.706801487969168,
+        "max_sigma1": 0.9991942318607702,
+        "ref_vals": {
+          "L_qs_nh": 1.0131879112818019,
+          "R_qs_ohm": 2.6448775830266995,
+          "Cs1_qs_ff": 70.82350118830539,
+          "Q1_max": 9.619709593361199,
+          "Qd_max": 16.935154380262656,
+          "fSR1_ghz": 27.566589438990004
+        },
+        "test_vals": {
+          "L_qs_nh": 0.9863494728902247,
+          "R_qs_ohm": 2.6961525468019025,
+          "Cs1_qs_ff": 71.45944677389637,
+          "Q1_max": 8.86275385507427,
+          "Qd_max": 16.337873284308152,
+          "fSR1_ghz": 28.151094027507487
+        }
+      },
+      "eddy": null
+    },
+    {
+      "suite": "orig",
+      "id": "T18_sg13_large_40g",
+      "short_id": "T18",
+      "tech": "ihp_sg13g2",
+      "family": "LargeCoil",
+      "analysis_type": "pi2",
+      "is_layout_short": false,
+      "ads_diag": {
+        "n_freqs": 257,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9937919928559263,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "legacy": {
+        "L_qs_pct": 0.05260394778591858,
+        "R_qs_pct": 3.3116818028477923,
+        "Cs1_or_k_pct": -2.4624925019885757,
+        "Q1max_pct": 0.8242288998463034,
+        "Qdmax_pct": 16.799369935675884,
+        "fSR1_pct": 11.556209596503363,
+        "E_S_below_fSR_pct": 4.361172760372208,
+        "E_S_full_pct": 21.02424426021455,
+        "max_sigma1": 0.9946074778232731,
+        "ref_vals": {
+          "L_qs_nh": 2.5101517505595994,
+          "R_qs_ohm": 2.2484011160658754,
+          "Cs1_qs_ff": 61.06521362594372,
+          "Q1_max": 16.48180232635156,
+          "Qd_max": 24.273409647435205,
+          "fSR1_ghz": 14.371791403976184
+        },
+        "test_vals": {
+          "L_qs_nh": 2.511437430120609,
+          "R_qs_ohm": 2.3235533804634945,
+          "Cs1_qs_ff": 59.613670312712614,
+          "Q1_max": 16.61765010434089,
+          "Qd_max": 28.351189530109885,
+          "fSR1_ghz": 16.032625741391925
+        }
+      },
+      "physics": {
+        "L_qs_pct": -2.472324834721957,
+        "R_qs_pct": 6.861020793252331,
+        "Cs1_or_k_pct": 1.5771123783816854,
+        "Q1max_pct": -7.850510663754838,
+        "Qdmax_pct": -2.4234432504755348,
+        "fSR1_pct": 9.34899568132828,
+        "E_S_below_fSR_pct": 5.124316412808041,
+        "E_S_full_pct": 18.97328573567133,
+        "max_sigma1": 0.9944102295872965,
+        "ref_vals": {
+          "L_qs_nh": 2.5101517505595994,
+          "R_qs_ohm": 2.2484011160658754,
+          "Cs1_qs_ff": 61.06521362594372,
+          "Q1_max": 16.48180232635156,
+          "Qd_max": 24.273409647435205,
+          "fSR1_ghz": 14.371791403976184
+        },
+        "test_vals": {
+          "L_qs_nh": 2.448057277652461,
+          "R_qs_ohm": 2.404476725818615,
+          "Cs1_qs_ff": 62.06186134339468,
+          "Q1_max": 15.187896677142337,
+          "Qd_max": 23.68515733967416,
+          "fSR1_ghz": 15.715409561663426
+        }
+      },
+      "eddy": null
+    }
+  ],
+  "eddy_validation": [
+    {
+      "short_id": "V01",
+      "tech": "sky130A",
+      "legacy_off": {
+        "L_qs_pct": 0.15945809734235578,
+        "R_qs_pct": 8.88426084115489,
+        "Cs1_or_k_pct": -11.968722115914005,
+        "Q1max_pct": -3.8050383852174194,
+        "Qdmax_pct": -9.154727760553351,
+        "fSR1_pct": 31.47898650630762,
+        "E_S_below_fSR_pct": 9.630449958801638,
+        "E_S_full_pct": 20.884385489373436,
+        "max_sigma1": 0.9939186922497292,
+        "ref_vals": {
+          "L_qs_nh": 1.6634695080805944,
+          "R_qs_ohm": 4.379103726737794,
+          "Cs1_qs_ff": 61.201554103374306,
+          "Q1_max": 8.70503833434571,
+          "Qd_max": 13.343663039106527,
+          "fSR1_ghz": 20.53458383060607
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6660247007776359,
+          "R_qs_ohm": 4.761879712693477,
+          "Cs1_qs_ff": 54.64766057897342,
+          "Q1_max": 8.373808284275965,
+          "Qd_max": 12.122087014590745,
+          "fSR1_ghz": 26.998662703768982
+        }
+      },
+      "legacy_m1": {
+        "L_qs_pct": 0.20394205823591688,
+        "R_qs_pct": 27.70841415535772,
+        "Cs1_or_k_pct": -14.741940379339766,
+        "Q1max_pct": -21.85186109931557,
+        "Qdmax_pct": -31.985581325487523,
+        "fSR1_pct": 31.46714603642745,
+        "E_S_below_fSR_pct": 9.740126520124035,
+        "E_S_full_pct": 20.926416942139127,
+        "max_sigma1": 0.9939182492744618,
+        "ref_vals": {
+          "L_qs_nh": 1.6634695080805944,
+          "R_qs_ohm": 4.379103726737794,
+          "Cs1_qs_ff": 61.201554103374306,
+          "Q1_max": 8.70503833434571,
+          "Qd_max": 13.343663039106527,
+          "fSR1_ghz": 20.53458383060607
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6667678386589504,
+          "R_qs_ohm": 5.577743745180023,
+          "Cs1_qs_ff": 52.96512717168766,
+          "Q1_max": 6.802825448882312,
+          "Qd_max": 9.075614845934089,
+          "fSR1_ghz": 26.9962313125555
+        }
+      },
+      "physics_off": {
+        "L_qs_pct": -0.4891756747554658,
+        "R_qs_pct": 7.341940465218703,
+        "Cs1_or_k_pct": 1.68043104567916,
+        "Q1max_pct": -11.729109831641916,
+        "Qdmax_pct": -11.286285356997427,
+        "fSR1_pct": 17.44375893695183,
+        "E_S_below_fSR_pct": 8.336274800096659,
+        "E_S_full_pct": 19.420434148422316,
+        "max_sigma1": 0.9960942838092749,
+        "ref_vals": {
+          "L_qs_nh": 1.6634695080805944,
+          "R_qs_ohm": 4.379103726737794,
+          "Cs1_qs_ff": 61.201554103374306,
+          "Q1_max": 8.70503833434571,
+          "Qd_max": 13.343663039106527,
+          "fSR1_ghz": 20.53458383060607
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6552038018333293,
+          "R_qs_ohm": 4.6959480403656695,
+          "Cs1_qs_ff": 62.18501238799418,
+          "Q1_max": 7.68401482722377,
+          "Qd_max": 11.83765915143677,
+          "fSR1_ghz": 24.116587132723282
+        }
+      },
+      "physics_m1": {
+        "L_qs_pct": -0.4891756747554658,
+        "R_qs_pct": 7.341940465218703,
+        "Cs1_or_k_pct": 1.68043104567916,
+        "Q1max_pct": -11.729109831641916,
+        "Qdmax_pct": -11.286285356997427,
+        "fSR1_pct": 17.44375893695183,
+        "E_S_below_fSR_pct": 8.336274800096659,
+        "E_S_full_pct": 19.420434148422316,
+        "max_sigma1": 0.9960942838092749,
+        "ref_vals": {
+          "L_qs_nh": 1.6634695080805944,
+          "R_qs_ohm": 4.379103726737794,
+          "Cs1_qs_ff": 61.201554103374306,
+          "Q1_max": 8.70503833434571,
+          "Qd_max": 13.343663039106527,
+          "fSR1_ghz": 20.53458383060607
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6552038018333293,
+          "R_qs_ohm": 4.6959480403656695,
+          "Cs1_qs_ff": 62.18501238799418,
+          "Q1_max": 7.68401482722377,
+          "Qd_max": 11.83765915143677,
+          "fSR1_ghz": 24.116587132723282
+        }
+      }
+    },
+    {
+      "short_id": "V05",
+      "tech": "icsprout55",
+      "legacy_off": {
+        "L_qs_pct": -0.24161026179699183,
+        "R_qs_pct": 20.111097553406175,
+        "Cs1_or_k_pct": -9.85824362341798,
+        "Q1max_pct": -9.444130766620617,
+        "Qdmax_pct": -14.293994863782517,
+        "fSR1_pct": 24.427105866877664,
+        "E_S_below_fSR_pct": 8.467437142264236,
+        "E_S_full_pct": 15.782599051622828,
+        "max_sigma1": 0.9948121673016169,
+        "ref_vals": {
+          "L_qs_nh": 1.6527803088466193,
+          "R_qs_ohm": 2.2531091314472826,
+          "Cs1_qs_ff": 72.43969725950137,
+          "Q1_max": 11.844523890175035,
+          "Qd_max": 18.921205467984752,
+          "fSR1_ghz": 21.653497835283087
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6487495951145115,
+          "R_qs_ohm": 2.670142037503221,
+          "Cs1_qs_ff": 65.731663384819,
+          "Q1_max": 10.725911565303285,
+          "Qd_max": 16.216609330225275,
+          "fSR1_ghz": 26.94282067538975
+        }
+      },
+      "legacy_m1": {
+        "L_qs_pct": -0.18701305391573692,
+        "R_qs_pct": 58.865972806601086,
+        "Cs1_or_k_pct": -12.507800966739207,
+        "Q1max_pct": -30.703812896578295,
+        "Qdmax_pct": -41.718512415565186,
+        "fSR1_pct": 24.40437873311901,
+        "E_S_below_fSR_pct": 8.597168035389542,
+        "E_S_full_pct": 15.874484698236694,
+        "max_sigma1": 0.9948116043967739,
+        "ref_vals": {
+          "L_qs_nh": 1.6527803088466193,
+          "R_qs_ohm": 2.2531091314472826,
+          "Cs1_qs_ff": 72.43969725950137,
+          "Q1_max": 11.844523890175035,
+          "Qd_max": 18.921205467984752,
+          "fSR1_ghz": 21.653497835283087
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6496542019201503,
+          "R_qs_ohm": 3.4881190732976064,
+          "Cs1_qs_ff": 63.84947077955544,
+          "Q1_max": 8.207803436445175,
+          "Qd_max": 11.027560015648934,
+          "fSR1_ghz": 26.937899455973298
+        }
+      },
+      "physics_off": {
+        "L_qs_pct": -1.2715387275329295,
+        "R_qs_pct": 18.65419153265853,
+        "Cs1_or_k_pct": 0.9812434164397384,
+        "Q1max_pct": -16.095800203427164,
+        "Qdmax_pct": -17.820536592814413,
+        "fSR1_pct": 10.114119322501699,
+        "E_S_below_fSR_pct": 6.750147537160277,
+        "E_S_full_pct": 13.423631175865268,
+        "max_sigma1": 0.9968252485178493,
+        "ref_vals": {
+          "L_qs_nh": 1.6527803088466193,
+          "R_qs_ohm": 2.2531091314472826,
+          "Cs1_qs_ff": 72.43969725950137,
+          "Q1_max": 11.844523890175035,
+          "Qd_max": 18.921205467984752,
+          "fSR1_ghz": 21.653497835283087
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6317023174236702,
+          "R_qs_ohm": 2.64441762351272,
+          "Cs1_qs_ff": 73.07716845340087,
+          "Q1_max": 9.938052989765263,
+          "Qd_max": 15.549345123760927,
+          "fSR1_ghz": 23.84355844383894
+        }
+      },
+      "physics_m1": {
+        "L_qs_pct": -1.2715387275329295,
+        "R_qs_pct": 18.65419153265853,
+        "Cs1_or_k_pct": 0.9812434164397384,
+        "Q1max_pct": -16.095800203427164,
+        "Qdmax_pct": -17.820536592814413,
+        "fSR1_pct": 10.114119322501699,
+        "E_S_below_fSR_pct": 6.750147537160277,
+        "E_S_full_pct": 13.423631175865268,
+        "max_sigma1": 0.9968252485178493,
+        "ref_vals": {
+          "L_qs_nh": 1.6527803088466193,
+          "R_qs_ohm": 2.2531091314472826,
+          "Cs1_qs_ff": 72.43969725950137,
+          "Q1_max": 11.844523890175035,
+          "Qd_max": 18.921205467984752,
+          "fSR1_ghz": 21.653497835283087
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6317023174236702,
+          "R_qs_ohm": 2.64441762351272,
+          "Cs1_qs_ff": 73.07716845340087,
+          "Q1_max": 9.938052989765263,
+          "Qd_max": 15.549345123760927,
+          "fSR1_ghz": 23.84355844383894
+        }
+      }
+    },
+    {
+      "short_id": "V08",
+      "tech": "ihp_sg13cmos5l",
+      "legacy_off": {
+        "L_qs_pct": -0.01477178605067082,
+        "R_qs_pct": 8.53494595115967,
+        "Cs1_or_k_pct": -6.80555731807776,
+        "Q1max_pct": -8.165178160859773,
+        "Qdmax_pct": -4.785535958153011,
+        "fSR1_pct": 16.712725112512455,
+        "E_S_below_fSR_pct": 5.926470492904272,
+        "E_S_full_pct": 14.201174329057793,
+        "max_sigma1": 0.9911500452974158,
+        "ref_vals": {
+          "L_qs_nh": 1.6520812459930856,
+          "R_qs_ohm": 3.4026441668526646,
+          "Cs1_qs_ff": 42.56937769147461,
+          "Q1_max": 13.25538127904651,
+          "Qd_max": 18.48356699586875,
+          "fSR1_ghz": 20.82826668936208
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6517490694158325,
+          "R_qs_ohm": 3.697290121675453,
+          "Cs1_qs_ff": 40.06129095787024,
+          "Q1_max": 12.17305578171111,
+          "Qd_max": 17.599029250932148,
+          "fSR1_ghz": 24.309237646856165
+        }
+      },
+      "legacy_m1": {
+        "L_qs_pct": 0.010021506012462966,
+        "R_qs_pct": 31.928698019013076,
+        "Cs1_or_k_pct": -9.017036504483329,
+        "Q1max_pct": -30.01099945275415,
+        "Qdmax_pct": -34.51556368448207,
+        "fSR1_pct": 16.723494250587066,
+        "E_S_below_fSR_pct": 6.240236410490102,
+        "E_S_full_pct": 14.332130606489779,
+        "max_sigma1": 0.9911496988645433,
+        "ref_vals": {
+          "L_qs_nh": 1.6520812459930856,
+          "R_qs_ohm": 3.4026441668526646,
+          "Cs1_qs_ff": 42.56937769147461,
+          "Q1_max": 13.25538127904651,
+          "Qd_max": 18.48356699586875,
+          "fSR1_ghz": 20.82826668936208
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6521598590129503,
+          "R_qs_ohm": 4.503167076312362,
+          "Cs1_qs_ff": 39.05129431321176,
+          "Q1_max": 9.277308875931386,
+          "Qd_max": 12.103859658245762,
+          "fSR1_ghz": 24.31148067165449
+        }
+      },
+      "physics_off": {
+        "L_qs_pct": -1.3683473424134198,
+        "R_qs_pct": 9.993959278237933,
+        "Cs1_or_k_pct": 3.9196849415875556,
+        "Q1max_pct": -15.774133033888205,
+        "Qdmax_pct": -13.601787488862335,
+        "fSR1_pct": 12.242870785849245,
+        "E_S_below_fSR_pct": 6.347249681977648,
+        "E_S_full_pct": 13.781865920641774,
+        "max_sigma1": 0.9915357318088323,
+        "ref_vals": {
+          "L_qs_nh": 1.6520812459930856,
+          "R_qs_ohm": 3.4026441668526646,
+          "Cs1_qs_ff": 42.56937769147461,
+          "Q1_max": 13.25538127904651,
+          "Qd_max": 18.48356699586875,
+          "fSR1_ghz": 20.82826668936208
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6293775240830342,
+          "R_qs_ohm": 3.7479270796791453,
+          "Cs1_qs_ff": 44.06504538191395,
+          "Q1_max": 11.164459801940602,
+          "Qd_max": 15.969471492729186,
+          "fSR1_ghz": 23.37824446707276
+        }
+      },
+      "physics_m1": {
+        "L_qs_pct": -1.3683473424134198,
+        "R_qs_pct": 9.993959278237933,
+        "Cs1_or_k_pct": 3.9196849415875556,
+        "Q1max_pct": -15.774133033888205,
+        "Qdmax_pct": -13.601787488862335,
+        "fSR1_pct": 12.242870785849245,
+        "E_S_below_fSR_pct": 6.347249681977648,
+        "E_S_full_pct": 13.781865920641774,
+        "max_sigma1": 0.9915357318088323,
+        "ref_vals": {
+          "L_qs_nh": 1.6520812459930856,
+          "R_qs_ohm": 3.4026441668526646,
+          "Cs1_qs_ff": 42.56937769147461,
+          "Q1_max": 13.25538127904651,
+          "Qd_max": 18.48356699586875,
+          "fSR1_ghz": 20.82826668936208
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6293775240830342,
+          "R_qs_ohm": 3.7479270796791453,
+          "Cs1_qs_ff": 44.06504538191395,
+          "Q1_max": 11.164459801940602,
+          "Qd_max": 15.969471492729186,
+          "fSR1_ghz": 23.37824446707276
+        }
+      }
+    },
+    {
+      "short_id": "V12",
+      "tech": "gf180mcuA",
+      "legacy_off": {
+        "L_qs_pct": -0.4932434886448459,
+        "R_qs_pct": 16.1350315116778,
+        "Cs1_or_k_pct": -9.734368571102797,
+        "Q1max_pct": -4.776601479299932,
+        "Qdmax_pct": -1.9744069277080403,
+        "fSR1_pct": 28.461037721438878,
+        "E_S_below_fSR_pct": 7.7891404231272325,
+        "E_S_full_pct": 20.531564716336455,
+        "max_sigma1": 0.9922836439350177,
+        "ref_vals": {
+          "L_qs_nh": 2.9072646563812357,
+          "R_qs_ohm": 2.5993325408473567,
+          "Cs1_qs_ff": 99.76042942446206,
+          "Q1_max": 10.8379309157261,
+          "Qd_max": 16.76338464274282,
+          "fSR1_ghz": 14.774829139168059
+        },
+        "test_vals": {
+          "L_qs_nh": 2.8928719430989958,
+          "R_qs_ohm": 2.979429813766502,
+          "Cs1_qs_ff": 90.38929501940162,
+          "Q1_max": 10.320246147280022,
+          "Qd_max": 16.43240721503816,
+          "fSR1_ghz": 18.979898833744823
+        }
+      },
+      "legacy_m1": {
+        "L_qs_pct": -0.4507305349227803,
+        "R_qs_pct": 41.401798339125776,
+        "Cs1_or_k_pct": -11.337580993524993,
+        "Q1max_pct": -18.781060229482865,
+        "Qdmax_pct": -23.357813429818957,
+        "fSR1_pct": 28.52174377160623,
+        "E_S_below_fSR_pct": 7.757188897787502,
+        "E_S_full_pct": 20.674981374203234,
+        "max_sigma1": 0.9922823710028872,
+        "ref_vals": {
+          "L_qs_nh": 2.9072646563812357,
+          "R_qs_ohm": 2.5993325408473567,
+          "Cs1_qs_ff": 99.76042942446206,
+          "Q1_max": 10.8379309157261,
+          "Qd_max": 16.76338464274282,
+          "fSR1_ghz": 14.774829139168059
+        },
+        "test_vals": {
+          "L_qs_nh": 2.8941106646288985,
+          "R_qs_ohm": 3.5867607070373593,
+          "Cs1_qs_ff": 88.81949628492973,
+          "Q1_max": 8.802452582813837,
+          "Qd_max": 12.84782453336803,
+          "fSR1_ghz": 18.988868048934187
+        }
+      },
+      "physics_off": {
+        "L_qs_pct": -3.133548609672161,
+        "R_qs_pct": 22.02109654172545,
+        "Cs1_or_k_pct": 0.02199184151171585,
+        "Q1max_pct": -15.754682751178049,
+        "Qdmax_pct": -16.642732371037,
+        "fSR1_pct": 13.905637524003506,
+        "E_S_below_fSR_pct": 7.338319547555668,
+        "E_S_full_pct": 18.188951470120706,
+        "max_sigma1": 0.99487534833858,
+        "ref_vals": {
+          "L_qs_nh": 2.9072646563812357,
+          "R_qs_ohm": 2.5993325408473567,
+          "Cs1_qs_ff": 99.76042942446206,
+          "Q1_max": 10.8379309157261,
+          "Qd_max": 16.76338464274282,
+          "fSR1_ghz": 14.774829139168059
+        },
+        "test_vals": {
+          "L_qs_nh": 2.8160617247306527,
+          "R_qs_ohm": 3.121884956241157,
+          "Cs1_qs_ff": 99.75522256738455,
+          "Q1_max": 9.130449283161607,
+          "Qd_max": 13.973499400323616,
+          "fSR1_ghz": 16.829363324051617
+        }
+      },
+      "physics_m1": {
+        "L_qs_pct": -3.133548609672161,
+        "R_qs_pct": 22.02109654172545,
+        "Cs1_or_k_pct": 0.02199184151171585,
+        "Q1max_pct": -15.754682751178049,
+        "Qdmax_pct": -16.642732371037,
+        "fSR1_pct": 13.905637524003506,
+        "E_S_below_fSR_pct": 7.338319547555668,
+        "E_S_full_pct": 18.188951470120706,
+        "max_sigma1": 0.99487534833858,
+        "ref_vals": {
+          "L_qs_nh": 2.9072646563812357,
+          "R_qs_ohm": 2.5993325408473567,
+          "Cs1_qs_ff": 99.76042942446206,
+          "Q1_max": 10.8379309157261,
+          "Qd_max": 16.76338464274282,
+          "fSR1_ghz": 14.774829139168059
+        },
+        "test_vals": {
+          "L_qs_nh": 2.8160617247306527,
+          "R_qs_ohm": 3.121884956241157,
+          "Cs1_qs_ff": 99.75522256738455,
+          "Q1_max": 9.130449283161607,
+          "Qd_max": 13.973499400323616,
+          "fSR1_ghz": 16.829363324051617
+        }
+      }
+    },
+    {
+      "short_id": "V17",
+      "tech": "freepdk3d45",
+      "legacy_off": {
+        "L_qs_pct": 10.019590129691702,
+        "R_qs_pct": 2.0470580170391615,
+        "Cs1_or_k_pct": -3.800231615742755,
+        "Q1max_pct": -6.425202610095209,
+        "Qdmax_pct": -5.1391391482131175,
+        "fSR1_pct": 6.1780983034793735,
+        "E_S_below_fSR_pct": 3.3490867903154977,
+        "E_S_full_pct": 5.320263729253637,
+        "max_sigma1": 0.9999074980819359,
+        "ref_vals": {
+          "L_qs_nh": 1.5114851284075992,
+          "R_qs_ohm": 8.878755711086644,
+          "Cs1_qs_ff": 25.766584262543155,
+          "Q1_max": 8.103246072670807,
+          "Qd_max": 12.460752552433858,
+          "fSR1_ghz": 26.637447128298327
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6629327637534392,
+          "R_qs_ohm": 9.061511029859707,
+          "Cs1_qs_ff": 24.7854847983764,
+          "Q1_max": 7.5825960945071245,
+          "Qd_max": 11.820377139849764,
+          "fSR1_ghz": 28.28313479742194
+        }
+      },
+      "legacy_m1": {
+        "L_qs_pct": 10.034701147747707,
+        "R_qs_pct": 11.164004946069971,
+        "Cs1_or_k_pct": -4.898721591853702,
+        "Q1max_pct": -21.392771788829233,
+        "Qdmax_pct": -28.140690434318483,
+        "fSR1_pct": 6.186183056688899,
+        "E_S_below_fSR_pct": 3.8172464750316335,
+        "E_S_full_pct": 5.650665722827098,
+        "max_sigma1": 0.9999074404919134,
+        "ref_vals": {
+          "L_qs_nh": 1.5114851284075992,
+          "R_qs_ohm": 8.878755711086644,
+          "Cs1_qs_ff": 25.766584262543155,
+          "Q1_max": 8.103246072670807,
+          "Qd_max": 12.460752552433858,
+          "fSR1_ghz": 26.637447128298327
+        },
+        "test_vals": {
+          "L_qs_nh": 1.6631610962275603,
+          "R_qs_ohm": 9.87375050012748,
+          "Cs1_qs_ff": 24.50178033665451,
+          "Q1_max": 6.3697371328570735,
+          "Qd_max": 8.954210750867007,
+          "fSR1_ghz": 28.28528836928358
+        }
+      },
+      "physics_off": {
+        "L_qs_pct": 0.5693429661067142,
+        "R_qs_pct": 2.129780036299688,
+        "Cs1_or_k_pct": -1.0762875638782508,
+        "Q1max_pct": -11.581323788163504,
+        "Qdmax_pct": -11.252116994152344,
+        "fSR1_pct": 9.336603043543011,
+        "E_S_below_fSR_pct": 4.067661483347807,
+        "E_S_full_pct": 6.809777613919545,
+        "max_sigma1": 0.9999064052157806,
+        "ref_vals": {
+          "L_qs_nh": 1.5114851284075992,
+          "R_qs_ohm": 8.878755711086644,
+          "Cs1_qs_ff": 25.766584262543155,
+          "Q1_max": 8.103246072670807,
+          "Qd_max": 12.460752552433858,
+          "fSR1_ghz": 26.637447128298327
+        },
+        "test_vals": {
+          "L_qs_nh": 1.5200935256010097,
+          "R_qs_ohm": 9.0688994275907,
+          "Cs1_qs_ff": 25.48700472054618,
+          "Q1_max": 7.164782907643158,
+          "Qd_max": 11.058654096882176,
+          "fSR1_ghz": 29.12447982760119
+        }
+      },
+      "physics_m1": {
+        "L_qs_pct": 0.5693429661067142,
+        "R_qs_pct": 2.129780036299688,
+        "Cs1_or_k_pct": -1.0762875638782508,
+        "Q1max_pct": -11.581323788163504,
+        "Qdmax_pct": -11.252116994152344,
+        "fSR1_pct": 9.336603043543011,
+        "E_S_below_fSR_pct": 4.067661483347807,
+        "E_S_full_pct": 6.809777613919545,
+        "max_sigma1": 0.9999064052157806,
+        "ref_vals": {
+          "L_qs_nh": 1.5114851284075992,
+          "R_qs_ohm": 8.878755711086644,
+          "Cs1_qs_ff": 25.766584262543155,
+          "Q1_max": 8.103246072670807,
+          "Qd_max": 12.460752552433858,
+          "fSR1_ghz": 26.637447128298327
+        },
+        "test_vals": {
+          "L_qs_nh": 1.5200935256010097,
+          "R_qs_ohm": 9.0688994275907,
+          "Cs1_qs_ff": 25.48700472054618,
+          "Q1_max": 7.164782907643158,
+          "Qd_max": 11.058654096882176,
+          "fSR1_ghz": 29.12447982760119
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "V18_asap7_sq",
+  "short_id": "V18",
+  "tech": "asap7",
+  "analysis_type": "pi2",
+  "ports": [
+    {
+      "name": "P1",
+      "role": "P1",
+      "x": 88,
+      "y": 165,
+      "layer": 9,
+      "edge_midpoint_err_um": 0.0
+    },
+    {
+      "name": "P2",
+      "role": "P2",
+      "x": 99,
+      "y": 174,
+      "layer": 8,
+      "edge_midpoint_err_um": 0.0
+    }
+  ],
+  "run_ads_rf": false,
+  "freq_start_ghz": 0.5,
+  "freq_stop_ghz": 40.0,
+  "freq_step_ghz": 0.5,
+  "bbox_um": [
+    88,
+    88,
+    168,
+    174
+  ],
+  "polygon_counts_by_mask": {
+    "9": 9,
+    "8": 2,
+    "107": 3844
+  },
+  "total_polygons": 3855,
+  "gds_bytes": 246830,
+  "resistance_dc_by_shape": {
+    "A": 32.881638917793964
+  },
+  "max_pin_edge_err_um": 0.0,
+  "same_layer_non_adjacent_overlaps": 0
+}

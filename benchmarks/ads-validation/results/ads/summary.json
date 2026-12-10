@@ -1,0 +1,548 @@
+{
+  "generated_at": "2026-12-10 08:32:31 UTC",
+  "n_cases": 18,
+  "n_passed": 18,
+  "failed": [],
+  "mw": {
+    "V01_sky130a_sq": {
+      "case_id": "V01_sky130a_sq",
+      "stack": "sky130A",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 395.837,
+        "t_ltd2legacy": 0.809,
+        "t_mesh": 4.606,
+        "t_solve": 388.107
+      },
+      "solver_meta": {
+        "matrix_size": 1816,
+        "matrix_size_reduced": 1076,
+        "em_sample_count": 10,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 36,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 217,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9957195796810143,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V01_sky130a_sq_mw.s2p"
+    },
+    "V02_sky130a_symsq": {
+      "case_id": "V02_sky130a_symsq",
+      "stack": "sky130A",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 268.533,
+        "t_ltd2legacy": 0.891,
+        "t_mesh": 2.532,
+        "t_solve": 263.032
+      },
+      "solver_meta": {
+        "matrix_size": 490,
+        "matrix_size_reduced": 360,
+        "em_sample_count": 35,
+        "adaptive_100pct": false,
+        "substrate_reused": false,
+        "via_poly_count": 144,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 409,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 1.1181201175702842,
+        "passive": false,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V02_sky130a_symsq_mw.s2p"
+    },
+    "V03_sky130a_balun_n5": {
+      "case_id": "V03_sky130a_balun_n5",
+      "stack": "sky130A",
+      "n_ports": 4,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 119.524,
+        "t_ltd2legacy": 0.661,
+        "t_mesh": 2.097,
+        "t_solve": 114.68
+      },
+      "solver_meta": {
+        "matrix_size": 768,
+        "matrix_size_reduced": 602,
+        "em_sample_count": 19,
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "via_poly_count": 150,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 441,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 1.02660213444728,
+        "passive": false,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V03_sky130a_balun_n5_mw.s4p"
+    },
+    "V04_sky130b_sq": {
+      "case_id": "V04_sky130b_sq",
+      "stack": "sky130B",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 374.669,
+        "t_ltd2legacy": 0.723,
+        "t_mesh": 4.534,
+        "t_solve": 367.315
+      },
+      "solver_meta": {
+        "matrix_size": 1816,
+        "matrix_size_reduced": 1076,
+        "em_sample_count": 9,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 36,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 233,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.995906878900985,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V04_sky130b_sq_mw.s2p"
+    },
+    "V05_ics55_sq": {
+      "case_id": "V05_ics55_sq",
+      "stack": "icsprout55",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 249.099,
+        "t_ltd2legacy": 0.884,
+        "t_mesh": 2.681,
+        "t_solve": 243.335
+      },
+      "solver_meta": {
+        "matrix_size": 226,
+        "matrix_size_reduced": 195,
+        "em_sample_count": 8,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 1,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 201,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.996565977832393,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V05_ics55_sq_mw.s2p"
+    },
+    "V06_ics55_symsq": {
+      "case_id": "V06_ics55_symsq",
+      "stack": "icsprout55",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 56.39,
+        "t_ltd2legacy": 0.346,
+        "t_mesh": 1.359,
+        "t_solve": 53.035
+      },
+      "solver_meta": {
+        "matrix_size": 494,
+        "matrix_size_reduced": 374,
+        "em_sample_count": 8,
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "via_poly_count": 676,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 197,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9944142907398572,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V06_ics55_symsq_mw.s2p"
+    },
+    "V07_ics55_trans": {
+      "case_id": "V07_ics55_trans",
+      "stack": "icsprout55",
+      "n_ports": 4,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 47.746,
+        "t_ltd2legacy": 1.361,
+        "t_mesh": 3.471,
+        "t_solve": 40.115
+      },
+      "solver_meta": {
+        "matrix_size": 496,
+        "matrix_size_reduced": 431,
+        "em_sample_count": 8,
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "via_poly_count": 2,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 261,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9997946230752707,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V07_ics55_trans_mw.s4p"
+    },
+    "V08_sg13c5l_sq": {
+      "case_id": "V08_sg13c5l_sq",
+      "stack": "ihp_sg13cmos5l",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 63.271,
+        "t_ltd2legacy": 0.86,
+        "t_mesh": 2.612,
+        "t_solve": 57.254
+      },
+      "solver_meta": {
+        "matrix_size": 232,
+        "matrix_size_reduced": 203,
+        "em_sample_count": 9,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 121,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 209,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9909880598694679,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V08_sg13c5l_sq_mw.s2p"
+    },
+    "V09_sg13c5l_symoct": {
+      "case_id": "V09_sg13c5l_symoct",
+      "stack": "ihp_sg13cmos5l",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 137.551,
+        "t_ltd2legacy": 0.911,
+        "t_mesh": 2.487,
+        "t_solve": 132.128
+      },
+      "solver_meta": {
+        "matrix_size": 674,
+        "matrix_size_reduced": 449,
+        "em_sample_count": 9,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 484,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 233,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9889818884275302,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V09_sg13c5l_symoct_mw.s2p"
+    },
+    "V10_openint_sq_wide": {
+      "case_id": "V10_openint_sq_wide",
+      "stack": "ihp_openint_m4tm2",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 339.29,
+        "t_ltd2legacy": 1.335,
+        "t_mesh": 3.808,
+        "t_solve": 331.793
+      },
+      "solver_meta": {
+        "matrix_size": 2394,
+        "matrix_size_reduced": 1480,
+        "em_sample_count": 9,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 49,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 277,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9858114411951441,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V10_openint_sq_wide_mw.s2p"
+    },
+    "V11_openint_oct_sp": {
+      "case_id": "V11_openint_oct_sp",
+      "stack": "ihp_openint_m4tm2",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 17.894,
+        "t_ltd2legacy": 1.037,
+        "t_mesh": 1.752,
+        "t_solve": 12.308
+      },
+      "solver_meta": {
+        "matrix_size": 148,
+        "matrix_size_reduced": 120,
+        "em_sample_count": 5,
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "via_poly_count": 0,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 201,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.994647065955442,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V11_openint_oct_sp_mw.s2p"
+    },
+    "V12_gf180a_sq_tight": {
+      "case_id": "V12_gf180a_sq_tight",
+      "stack": "gf180mcuA",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 151.339,
+        "t_ltd2legacy": 1.236,
+        "t_mesh": 2.41,
+        "t_solve": 144.938
+      },
+      "solver_meta": {
+        "matrix_size": 304,
+        "matrix_size_reduced": 266,
+        "em_sample_count": 15,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 225,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 237,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9944153140845695,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V12_gf180a_sq_tight_mw.s2p"
+    },
+    "V13_gf180a_ring_mmw": {
+      "case_id": "V13_gf180a_ring_mmw",
+      "stack": "gf180mcuA",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 116.783,
+        "t_ltd2legacy": 1.487,
+        "t_mesh": 1.905,
+        "t_solve": 110.275
+      },
+      "solver_meta": {
+        "matrix_size": 94,
+        "matrix_size_reduced": 74,
+        "em_sample_count": 6,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 0,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 137,
+        "f_min_ghz": 1.0,
+        "f_max_ghz": 60.00000000000001,
+        "max_singular_value": 0.997554156466678,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V13_gf180a_ring_mmw_mw.s2p"
+    },
+    "V14_gf180c_symsq": {
+      "case_id": "V14_gf180c_symsq",
+      "stack": "gf180mcuC",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 115.689,
+        "t_ltd2legacy": 0.907,
+        "t_mesh": 2.181,
+        "t_solve": 110.299
+      },
+      "solver_meta": {
+        "matrix_size": 502,
+        "matrix_size_reduced": 374,
+        "em_sample_count": 8,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 1156,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 201,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9977705309920227,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V14_gf180c_symsq_mw.s2p"
+    },
+    "V15_fpdk45_sq": {
+      "case_id": "V15_fpdk45_sq",
+      "stack": "freepdk45",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 224.664,
+        "t_ltd2legacy": 1.584,
+        "t_mesh": 4.096,
+        "t_solve": 216.362
+      },
+      "solver_meta": {
+        "matrix_size": 1758,
+        "matrix_size_reduced": 1097,
+        "em_sample_count": 9,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 36,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 177,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9995543963524125,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V15_fpdk45_sq_mw.s2p"
+    },
+    "V16_fpdk45_trans": {
+      "case_id": "V16_fpdk45_trans",
+      "stack": "freepdk45",
+      "n_ports": 4,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 156.28,
+        "t_ltd2legacy": 1.135,
+        "t_mesh": 4.871,
+        "t_solve": 147.573
+      },
+      "solver_meta": {
+        "matrix_size": 2544,
+        "matrix_size_reduced": 1580,
+        "em_sample_count": 7,
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "via_poly_count": 50,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 261,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999671868539821,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V16_fpdk45_trans_mw.s4p"
+    },
+    "V17_fpdk3d45_sq": {
+      "case_id": "V17_fpdk3d45_sq",
+      "stack": "freepdk3d45",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 124.843,
+        "t_ltd2legacy": 0.943,
+        "t_mesh": 2.147,
+        "t_solve": 119.263
+      },
+      "solver_meta": {
+        "matrix_size": 1294,
+        "matrix_size_reduced": 756,
+        "em_sample_count": 7,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 25,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 181,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9998967047681169,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V17_fpdk3d45_sq_mw.s2p"
+    },
+    "V18_asap7_sq": {
+      "case_id": "V18_asap7_sq",
+      "stack": "asap7",
+      "n_ports": 2,
+      "citi_mode": "MW",
+      "timing_sec": {
+        "wall_total": 93.22,
+        "t_ltd2legacy": 1.523,
+        "t_mesh": 3.719,
+        "t_solve": 85.431
+      },
+      "solver_meta": {
+        "matrix_size": 166,
+        "matrix_size_reduced": 139,
+        "em_sample_count": 4,
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "via_poly_count": 3844,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 153,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9980511457005761,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      },
+      "touchstone": "benchmarks/ads-validation/results/ads/V18_asap7_sq_mw.s2p"
+    }
+  }
+}
