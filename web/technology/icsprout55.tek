@@ -1,0 +1,191 @@
+; ICsprout 55nm LLULP CMOS (ICS55) technology file: 1P6M_5Ic_V1p1_TYP (+ RDL)
+; Authoritative upstream references (openecos-projects/icsprout55-pdk @ a90410c7261ea93774ec3fe680356db5f46cb151):
+; - StarRC ITF:  https://github.com/openecos-projects/icsprout55-pdk/blob/a90410c7261ea93774ec3fe680356db5f46cb151/techfile/ICsprout55_TYP.itf
+; - Tech stack:  https://github.com/openecos-projects/icsprout55-pdk/blob/a90410c7261ea93774ec3fe680356db5f46cb151/techfile/ICsprout55_TYP.tech
+; - Tech LEF:    https://github.com/openecos-projects/icsprout55-pdk/blob/a90410c7261ea93774ec3fe680356db5f46cb151/prtech/techLEF/N551P6M.lef
+;
+; Stackup notes & assumptions:
+; - Optical shrink (HALF_NODE_SCALE_FACTOR = 0.9): ICsprout55_TYP.itf and ICsprout55_TYP.tech
+;   specify physical post-shrink silicon dimensions (0.9x of drawn LEF dimensions in N551P6M.lef).
+;   All metal thicknesses, heights, wmin/smin, and via geometry below use physical post-shrink
+;   silicon values directly from the ITF (LEF spacing/enclosures scaled by 0.9).
+; - Bulk P-substrate (<layer> 0): nominal 10 ohm-cm, 775 um (standard SEMI M1 300 mm / 12-inch
+;   bulk Si wafer matching ICsprout's 12-inch pilot line; exact wafer resistivity/thickness are not
+;   tabulated in the open ICS55 collateral).
+; - BEOL dielectric (<layer> 1): total thickness 6.405 um = RDL_bot(4.555) + RDL(1.45) +
+;   PASS5_topox(0.40), referenced from bottom of STI (FOXA Height=0.0 in ICsprout55_TYP.tech).
+;   Encompasses FOXA/FOXB/GOX(ER=4.0), ILD1a(7.0), ILD1b(4.0), IMD1-IMD5 low-k(ER=3.0) with
+;   etch-stop liners(ER=5.0), IMD7a(7.0), IMD7b1/b2(4.0), PASS1/3(7.0), PASS2/4/5(4.0).
+;   Effective eps=3.68 equals the series harmonic mean through top of TM (3.684; 3.60 below TM,
+;   3.78 below RDL). All metals reside in <layer> 1 so ASITIC d and eddy heights reference z=0.
+; - Passivation (<layer> 2): PASS6 SiN 0.60 um, eps=7.0 (ICsprout55_TYP.itf).
+; - Air (<layer> 3): 50 um, eps=1.0.
+; - Metals: M1-M5 thin Cu, TM (T4M2) 0.90 um thick top metal (23.9 mOhm/sq), RDL 1.45 um thick Al
+;   redistribution layer (15.1 mOhm/sq). Sheet resistances RPSQ*1000 match both ITF and LEF.
+; - Vias: V1-V4 (2.0 ohm, 0.081 um sq), TV/T4V2 (0.25 ohm, 0.324 um sq), RV (0.08 ohm, 2.7 um sq).
+
+<chip>
+	chipx = 512	; chip x-dimension (microns)
+	chipy = 512	; chip y-dimension (microns)
+	fftx = 128	; x-fft size (power of 2)
+	ffty = 128	; y-fft size (power of 2)
+	TechFile = icsprout55.tek
+	TechPath = .
+	freq = 5	; default analysis frequency (GHz)
+	eddy = 0	; substrate eddy-current layer
+
+<layer> 0			; Bulk P-type Silicon substrate (nominal 300 mm / 12-inch wafer)
+	rho = 10		; ohm-cm
+	t = 775			; microns
+	eps = 11.9
+
+<layer> 1			; BEOL dielectric stack (STI + ILD + low-k IMD1-5 + IMD7 + PASS1-5)
+	rho = 1e10		; ohm-cm
+	t = 6.405		; microns
+	eps = 3.68
+
+<layer> 2			; SiN Passivation (PASS6)
+	rho = 1e10		; ohm-cm
+	t = 0.60		; microns
+	eps = 7.0
+
+<layer> 3			; Air above passivation
+	rho = 1e10		; ohm-cm
+	t = 50			; microns
+	eps = 1.0
+
+<metal> 0			; Metal 1 (MET1)
+	layer = 1		; in BEOL dielectric layer
+	rsh = 112.2		; mOhm/sq (RPSQ=0.1122 ohm/sq)
+	t = 0.18		; thickness (microns)
+	d = 0.63		; elevation above z=0 (microns)
+	wmin = 0.081		; min physical width (drawn 0.09 * 0.9)
+	smin = 0.081		; min physical spacing (drawn 0.09 * 0.9)
+	name = m1
+	color = yellow
+
+<metal> 1			; Metal 2 (MET2)
+	layer = 1		; in BEOL dielectric layer
+	rsh = 91.4		; mOhm/sq (RPSQ=0.0914 ohm/sq)
+	t = 0.21		; thickness (microns)
+	d = 0.93		; elevation above z=0 (microns)
+	wmin = 0.09		; min physical width (drawn 0.10 * 0.9)
+	smin = 0.09		; min physical spacing (drawn 0.10 * 0.9)
+	name = m2
+	color = LightSkyBlue1
+
+<metal> 2			; Metal 3 (MET3)
+	layer = 1		; in BEOL dielectric layer
+	rsh = 91.4		; mOhm/sq (RPSQ=0.0914 ohm/sq)
+	t = 0.21		; thickness (microns)
+	d = 1.26		; elevation above z=0 (microns)
+	wmin = 0.09		; min physical width (drawn 0.10 * 0.9)
+	smin = 0.09		; min physical spacing (drawn 0.10 * 0.9)
+	name = m3
+	color = medium purple
+
+<metal> 3			; Metal 4 (MET4)
+	layer = 1		; in BEOL dielectric layer
+	rsh = 91.4		; mOhm/sq (RPSQ=0.0914 ohm/sq)
+	t = 0.21		; thickness (microns)
+	d = 1.59		; elevation above z=0 (microns)
+	wmin = 0.09		; min physical width (drawn 0.10 * 0.9)
+	smin = 0.09		; min physical spacing (drawn 0.10 * 0.9)
+	name = m4
+	color = light green
+
+<metal> 4			; Metal 5 (MET5)
+	layer = 1		; in BEOL dielectric layer
+	rsh = 91.4		; mOhm/sq (RPSQ=0.0914 ohm/sq)
+	t = 0.21		; thickness (microns)
+	d = 1.92		; elevation above z=0 (microns)
+	wmin = 0.09		; min physical width (drawn 0.10 * 0.9)
+	smin = 0.09		; min physical spacing (drawn 0.10 * 0.9)
+	name = m5
+	color = cyan1
+
+<metal> 5			; Top Metal (TM / T4M2)
+	layer = 1		; in BEOL dielectric layer
+	rsh = 23.9		; mOhm/sq (RPSQ=0.0239 ohm/sq)
+	t = 0.90		; thickness (microns)
+	d = 2.905		; elevation above z=0 (microns)
+	wmin = 0.36		; min physical width (drawn 0.40 * 0.9)
+	smin = 0.36		; min physical spacing (drawn 0.40 * 0.9)
+	name = tm
+	color = red
+
+<metal> 6			; Redistribution Layer (RDL, Al)
+	layer = 1		; in BEOL dielectric layer
+	rsh = 15.1		; mOhm/sq (RPSQ=0.0151 ohm/sq)
+	t = 1.45		; thickness (microns)
+	d = 4.555		; elevation above z=0 (microns)
+	wmin = 2.70		; min physical width (drawn 3.0 * 0.9)
+	smin = 1.80		; min physical spacing (drawn 2.0 * 0.9)
+	name = rdl
+	color = orange
+
+<via> 0			; m1 to m2 (V1 / VIA1)
+	top = 1
+	bottom = 0
+	r = 2.0			; ohm/via (RPV=2 in ITF)
+	width = 0.081		; sqrt(0.006561) = drawn 0.09 * 0.9
+	space = 0.099		; drawn 0.11 * 0.9
+	overplot1 = 0.036	; drawn 0.04 * 0.9 (VIARULE MET2_MET1)
+	overplot2 = 0.036	; drawn 0.04 * 0.9
+	name = v1
+	color = purple
+
+<via> 1			; m2 to m3 (V2 / VIA2)
+	top = 2
+	bottom = 1
+	r = 2.0			; ohm/via (RPV=2 in ITF)
+	width = 0.081		; sqrt(0.006561) = drawn 0.09 * 0.9
+	space = 0.099		; drawn 0.11 * 0.9
+	overplot1 = 0.036	; drawn 0.04 * 0.9
+	overplot2 = 0.036	; drawn 0.04 * 0.9
+	name = v2
+	color = cyan1
+
+<via> 2			; m3 to m4 (V3 / VIA3)
+	top = 3
+	bottom = 2
+	r = 2.0			; ohm/via (RPV=2 in ITF)
+	width = 0.081		; sqrt(0.006561) = drawn 0.09 * 0.9
+	space = 0.099		; drawn 0.11 * 0.9
+	overplot1 = 0.036	; drawn 0.04 * 0.9
+	overplot2 = 0.036	; drawn 0.04 * 0.9
+	name = v3
+	color = yellow
+
+<via> 3			; m4 to m5 (V4 / VIA4)
+	top = 4
+	bottom = 3
+	r = 2.0			; ohm/via (RPV=2 in ITF)
+	width = 0.081		; sqrt(0.006561) = drawn 0.09 * 0.9
+	space = 0.099		; drawn 0.11 * 0.9
+	overplot1 = 0.036	; drawn 0.04 * 0.9
+	overplot2 = 0.036	; drawn 0.04 * 0.9
+	name = v4
+	color = light green
+
+<via> 4			; m5 to tm (TV / T4V2)
+	top = 5
+	bottom = 4
+	r = 0.25		; ohm/via (RPV=0.25 in ITF)
+	width = 0.324		; sqrt(0.104976) = drawn 0.36 * 0.9
+	space = 0.306		; drawn 0.34 * 0.9
+	overplot1 = 0.018	; drawn 0.02 * 0.9 (T4V2 ENCLOSURE BELOW 0.02)
+	overplot2 = 0.018	; drawn 0.02 * 0.9 (T4M2_MET5 symmetric enc 0.02)
+	name = tv
+	color = red
+
+<via> 5			; tm to rdl (RV)
+	top = 6
+	bottom = 5
+	r = 0.08		; ohm/via (RPV=0.08 in ITF)
+	width = 2.70		; sqrt(7.29) = drawn 3.0 * 0.9
+	space = 2.70		; drawn 3.0 * 0.9
+	overplot1 = 1.35	; drawn 1.5 * 0.9 (RV ENCLOSURE BELOW 1.5)
+	overplot2 = 1.35	; drawn 1.5 * 0.9 (RV ENCLOSURE ABOVE 1.5)
+	name = rv
+	color = white

@@ -2,6 +2,32 @@
 export const GDS_BYTE_BUDGET=64*1024*1024;
 const LIBRARY_BYTES=110,BOUNDARY_BYTES=64;
 export function* segmentRecords(segments){for(const segment of segments){yield segment;if(segment.branches)yield* segmentRecords(segment.branches);}}
+// Resolve a shape's true free-terminal endpoints (P1, P2) even when native
+// creators reverse per-segment direction without reversing segment list order
+// (e.g. BALUN secondary P-S and any PHASE=-1 shape).
+export function shapePortEndpoints(shape,metalCount,hiddenLayers=null){
+  const hidden=hiddenLayers instanceof Set?hiddenLayers:null;
+  const recs=[...segmentRecords(shape?.segments||[])].filter(
+    s=>s.metal<metalCount&&(!hidden||!hidden.has(s.metal+1))&&Array.isArray(s.points)&&s.points.length>=2,
+  );
+  if(!recs.length)return null;
+  const ox=shape.origin?.[0]??0,oy=shape.origin?.[1]??0;
+  const distToSeg=(pt,seg)=>Math.min(
+    Math.hypot(pt[0]-seg.points[0][0],pt[1]-seg.points[0][1]),
+    Math.hypot(pt[0]-seg.points[1][0],pt[1]-seg.points[1][1]),
+  );
+  const first=recs[0],last=recs[recs.length-1];
+  let p1Raw=first.points[0],p2Raw=last.points[1];
+  if(recs.length>=2){
+    const second=recs[1],prev=recs[recs.length-2];
+    if(distToSeg(first.points[0],second)<distToSeg(first.points[1],second)-1e-6)p1Raw=first.points[1];
+    if(distToSeg(last.points[1],prev)<distToSeg(last.points[0],prev)-1e-6)p2Raw=last.points[0];
+  }
+  return {
+    first:p1Raw&&Number.isFinite(p1Raw[0])&&Number.isFinite(p1Raw[1])?{x:p1Raw[0]+ox,y:p1Raw[1]+oy,metal:first.metal}:null,
+    last:p2Raw&&Number.isFinite(p2Raw[0])&&Number.isFinite(p2Raw[1])?{x:p2Raw[0]+ox,y:p2Raw[1]+oy,metal:last.metal}:null,
+  };
+}
 // Retain a via grid as one affine primitive until an export actually needs
 // its cuts. Previewing a million-cut grid therefore needs no million-item list.
 export function* geometryPrimitives(layout,technology,{visibleOnly=false}={}){

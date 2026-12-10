@@ -23,7 +23,7 @@ function fmtResistivity(rho) {
  * and via connections between metals.
  */
 export function renderStackupSVG(svg, technology, {
-  colors = ['#e6b85c', '#5eb3f6', '#b78ef6', '#56d697', '#f09362', '#e879a9', '#4fd1c5', '#f5e17b'],
+  colors = ['#e6b85c', '#5eb3f6', '#b78ef6', '#56d697', '#f09362', '#e879a9', '#4fd1c5', '#f5e17b', '#7dd3fc', '#c084fc', '#fb7185', '#a3e635'],
   activeMetal = -1,
   exitMetal = -1,
   eddyLayers = [],
@@ -52,19 +52,21 @@ export function renderStackupSVG(svg, technology, {
     : layers.length - 1;
   const upperCount = Math.max(0, layers.length - 1 - oxideIdx);
   const subCount = Math.max(1, oxideIdx);
-  const upperBandH = 18;
-  const subBandH = Math.min(34, Math.max(24, Math.floor(68 / subCount)));
+  const upperBandH = upperCount >= 3 ? 16 : 18;
+  const subBandH = Math.min(34, Math.max(22, Math.floor(68 / subCount)));
+  const denseMetals = metals.length >= 9;
+  const rowStep = denseMetals ? 20 : 24;
   const topPad = 10;
   const oxideTopY = topPad + upperCount * upperBandH;
-  const metalZoneH = Math.max(92, metals.length * 24 + 20);
+  const metalZoneH = Math.max(92, metals.length * rowStep + 22);
   const subStartY = oxideTopY + metalZoneH;
   const totalH = subStartY + subCount * subBandH + 14;
 
   svg.setAttribute('viewBox', `0 0 ${width} ${totalH}`);
 
   const leftX = 10;
-  const stackW = 194;
-  const labelX = leftX + stackW + 8;
+  const stackW = 186;
+  const labelX = leftX + stackW + 6;
 
   // Upper dielectric / passivation / air layers above the metal-bearing oxide
   for (let idx = layers.length - 1, row = 0; idx > oxideIdx; idx--, row++) {
@@ -121,7 +123,8 @@ export function renderStackupSVG(svg, technology, {
   const slotSpan = (metalZoneH - 24) / Math.max(1, sorted.length);
   sorted.forEach((m, rank) => {
     const cy = subStartY - 12 - rank * slotSpan - slotSpan * 0.35;
-    const barH = Math.min(13, Math.max(6, 5 + Math.log1p(m.thickness) * 5));
+    const maxBarH = denseMetals ? 11 : 13;
+    const barH = Math.min(maxBarH, Math.max(6, 5 + Math.log1p(m.thickness) * 5));
     yMap.set(m.index, { y: cy - barH / 2, h: barH, cy });
   });
 
@@ -161,13 +164,16 @@ export function renderStackupSVG(svg, technology, {
     }));
 
     // Metal name inside or beside bar
+    const nameFontSize = denseMetals ? 7.8 : 8.5;
     svg.append(el(doc, 'text', {
-      x: barX + 5, y: pos.cy + 3, class: 'stackup-metal-name', 'font-size': 8.5,
+      x: barX + 5, y: pos.cy + 2.8, class: 'stackup-metal-name', 'font-size': nameFontSize,
     }, `${m.name}${isPrimary ? ' ★' : isExit ? ' ↳' : ''}`));
 
     // Right-side specs: t, d, Rsh
+    const metaText = `t=${m.thickness}µm · ${m.sheet_milliohms}mΩ/□`;
+    const metaFontSize = metaText.length >= 19 ? 7.4 : denseMetals ? 7.8 : 8.2;
     svg.append(el(doc, 'text', {
-      x: labelX, y: pos.cy + 3, class: isPrimary || isExit ? 'stackup-meta-active' : 'stackup-meta', 'font-size': 8.5,
-    }, `t=${m.thickness}µm · ${m.sheet_milliohms}mΩ/□`));
+      x: labelX, y: pos.cy + 2.8, class: isPrimary || isExit ? 'stackup-meta-active' : 'stackup-meta', 'font-size': metaFontSize,
+    }, metaText));
   });
 }

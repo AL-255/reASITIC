@@ -1,0 +1,266 @@
+; NCSU FreePDK3D45 (v1.1) 45nm 3D Stacked Bulk CMOS PDK technology file (Thinned 3D Tier: M1-M10 + TM)
+;
+; Authoritative upstream references (archived in pdk-sources/academic/):
+; - Official NCSU FreePDK3D45 Metal Layers & DRC table: https://eda.ncsu.edu/freepdk/freepdk3d45/
+;   (archived in pdk-sources/academic/ncsu_freepdk3d45_page.txt)
+; - Base 45nm BEOL cross-section: FreePDK45 calibrexRC.rul (see freepdk45.tek)
+;
+; 3D Multi-Tier Planar Representation Notes:
+; - FreePDK3D45 models up to 5 stacked face-to-back bulk 45 nm tiers, where each tier has:
+;   * Back Metal (BM): t=1.0 um, rsh=60 mOhm/sq, wmin/smin=0.8 um (below BM Cap Oxide t=0.2 um)
+;   * Thinned Bulk Silicon substrate: t=40.0 um (40,000 nm), nominal 10 ohm-cm, eps=11.9
+;     (penetrated by VDN / VTT TSVs: 6.0x6.0 um, space=6.0 um, R_VDN=0.2 ohm)
+;   * Frontside 45 nm BEOL: M1-M10 (identical elevations/thicknesses/Rsh to FreePDK45)
+;   * 3D Top Bonding Interface: TM Cap Oxide (1.0 um, eps=2.5), VUP via (0.8x0.8 um,
+;     space=0.88 um, R=0.25 ohm), and Top Metal TM (t=1.0 um, rsh=60 mOhm/sq, d=13.09 um,
+;     wmin/smin=0.8 um, TM.3 enclosure=0.6 um around VUP).
+; - ASITIC models planar stratified stacks above a bottom reference plane (z=0), so this .tek
+;   represents a single thinned 3D tier (top/active RF tier): 40 um thinned Si substrate
+;   (<layer> 0, eddy=0) + 15.09 um porous SiOCH BEOL (<layer> 1, eps=2.5) hosting all 11
+;   frontside metals (M1-M10 + 3D bonding Top Metal TM) and 10 vias (VIA1-VIA9 + VUP) +
+;   Air (<layer> 2, 50 um, eps=1.0). Backside BM and 6 um VDN/VTT TSVs are below z=0.
+
+<chip>
+	chipx = 512	; chip x-dimension (microns)
+	chipy = 512	; chip y-dimension (microns)
+	fftx = 128	; x-fft size (power of 2)
+	ffty = 128	; y-fft size (power of 2)
+	TechFile = freepdk3d45.tek
+	TechPath = .
+	freq = 5	; default analysis frequency (GHz)
+	eddy = 0	; thinned 40 um tier silicon eddy-current layer
+
+<layer> 0			; Thinned 3D Tier Bulk Silicon substrate (40,000 nm)
+	rho = 10		; ohm-cm
+	t = 40			; microns (thinned 3D tier)
+	eps = 11.9
+
+<layer> 1			; BEOL Porous SiOCH Low-k (M1-M10 + TM Cap Oxide + TM + 1 um cap)
+	rho = 1e10		; ohm-cm
+	t = 15.09		; microns
+	eps = 2.5
+
+<layer> 2			; Air above 3D tier top dielectric
+	rho = 1e10		; ohm-cm
+	t = 50			; microns
+	eps = 1.0
+
+<metal> 0			; Metal 1 (local)
+	layer = 1
+	rsh = 380		; mOhm/sq (0.38 ohm/sq)
+	t = 0.13		; thickness (microns)
+	d = 0.37		; elevation above thinned Si substrate (microns)
+	wmin = 0.065		; METAL1.1 (microns)
+	smin = 0.065		; METAL1.2 (microns)
+	name = m1
+	color = yellow
+
+<metal> 1			; Metal 2 (intermediate)
+	layer = 1
+	rsh = 250		; mOhm/sq (0.25 ohm/sq)
+	t = 0.14		; thickness (microns)
+	d = 0.62		; elevation above thinned Si substrate (microns)
+	wmin = 0.07		; METALINT.1 (microns)
+	smin = 0.07		; METALINT.2 (microns)
+	name = m2
+	color = LightSkyBlue1
+
+<metal> 2			; Metal 3 (intermediate)
+	layer = 1
+	rsh = 250		; mOhm/sq (0.25 ohm/sq)
+	t = 0.14		; thickness (microns)
+	d = 0.88		; elevation above thinned Si substrate (microns)
+	wmin = 0.07		; METALINT.1 (microns)
+	smin = 0.07		; METALINT.2 (microns)
+	name = m3
+	color = medium purple
+
+<metal> 3			; Metal 4 (semi-global)
+	layer = 1
+	rsh = 210		; mOhm/sq (0.21 ohm/sq)
+	t = 0.28		; thickness (microns)
+	d = 1.14		; elevation above thinned Si substrate (microns)
+	wmin = 0.14		; METALSMG.1 (microns)
+	smin = 0.14		; METALSMG.2 (microns)
+	name = m4
+	color = light green
+
+<metal> 4			; Metal 5 (semi-global)
+	layer = 1
+	rsh = 210		; mOhm/sq (0.21 ohm/sq)
+	t = 0.28		; thickness (microns)
+	d = 1.71		; elevation above thinned Si substrate (microns)
+	wmin = 0.14		; METALSMG.1 (microns)
+	smin = 0.14		; METALSMG.2 (microns)
+	name = m5
+	color = orange
+
+<metal> 5			; Metal 6 (semi-global)
+	layer = 1
+	rsh = 210		; mOhm/sq (0.21 ohm/sq)
+	t = 0.28		; thickness (microns)
+	d = 2.28		; elevation above thinned Si substrate (microns)
+	wmin = 0.14		; METALSMG.1 (microns)
+	smin = 0.14		; METALSMG.2 (microns)
+	name = m6
+	color = magenta
+
+<metal> 6			; Metal 7 (thin-global)
+	layer = 1
+	rsh = 75		; mOhm/sq (0.075 ohm/sq)
+	t = 0.8			; thickness (microns)
+	d = 2.85		; elevation above thinned Si substrate (microns)
+	wmin = 0.4		; METALTNG.1 (microns)
+	smin = 0.4		; METALTNG.2 (microns)
+	name = m7
+	color = cyan
+
+<metal> 7			; Metal 8 (thin-global)
+	layer = 1
+	rsh = 75		; mOhm/sq (0.075 ohm/sq)
+	t = 0.8			; thickness (microns)
+	d = 4.47		; elevation above thinned Si substrate (microns)
+	wmin = 0.4		; METALTNG.1 (microns)
+	smin = 0.4		; METALTNG.2 (microns)
+	name = m8
+	color = gold
+
+<metal> 8			; Metal 9 (global)
+	layer = 1
+	rsh = 30		; mOhm/sq (0.030 ohm/sq)
+	t = 2.0			; thickness (microns)
+	d = 6.09		; elevation above thinned Si substrate (microns)
+	wmin = 0.8		; METALG.1 (microns)
+	smin = 0.8		; METALG.2 (microns)
+	name = m9
+	color = grey
+
+<metal> 9			; Metal 10 (global)
+	layer = 1
+	rsh = 30		; mOhm/sq (0.030 ohm/sq)
+	t = 2.0			; thickness (microns)
+	d = 10.09		; elevation above thinned Si substrate (microns)
+	wmin = 0.8		; METALG.1 (microns)
+	smin = 0.8		; METALG.2 (microns)
+	name = m10
+	color = pink
+
+<metal> 10			; Top Metal TM (3D tier-to-tier bonding metal)
+	layer = 1
+	rsh = 60		; mOhm/sq (0.060 ohm/sq)
+	t = 1.0			; thickness (microns)
+	d = 13.09		; elevation above thinned Si substrate (12.09 + 1.0 TM Cap Oxide)
+	wmin = 0.8		; TM.1 (microns)
+	smin = 0.8		; TM.2 (microns)
+	name = tm
+	color = red
+
+<via> 0			; m1 to m2
+	top = 1
+	bottom = 0
+	r = 6			; ohm/via
+	width = 0.065		; VIA1.1 (microns)
+	space = 0.075		; VIA1.2 (microns)
+	overplot1 = 0.035	; METAL1.4 (microns)
+	overplot2 = 0.035	; METALINT.3 (microns)
+	name = via1
+	color = purple
+
+<via> 1			; m2 to m3
+	top = 2
+	bottom = 1
+	r = 5			; ohm/via
+	width = 0.07		; VIA[2-3].1 (microns)
+	space = 0.085		; VIA[2-3].2 (microns)
+	overplot1 = 0.035	; METALINT.4 (microns)
+	overplot2 = 0.035	; METALINT.4 (microns)
+	name = via2
+	color = cyan1
+
+<via> 2			; m3 to m4
+	top = 3
+	bottom = 2
+	r = 5			; ohm/via
+	width = 0.07		; VIA[2-3].1 (microns)
+	space = 0.085		; VIA[2-3].2 (microns)
+	overplot1 = 0.035	; METALINT.4 (microns)
+	overplot2 = 0.035	; Via3Array-0 LEF enclosure (microns)
+	name = via3
+	color = red
+
+<via> 3			; m4 to m5
+	top = 4
+	bottom = 3
+	r = 3			; ohm/via
+	width = 0.14		; VIA[4-6].1 (microns)
+	space = 0.16		; VIA[4-6].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	name = via4
+	color = white
+
+<via> 4			; m5 to m6
+	top = 5
+	bottom = 4
+	r = 3			; ohm/via
+	width = 0.14		; VIA[4-6].1 (microns)
+	space = 0.16		; VIA[4-6].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	name = via5
+	color = green
+
+<via> 5			; m6 to m7
+	top = 6
+	bottom = 5
+	r = 3			; ohm/via
+	width = 0.14		; VIA[4-6].1 (microns)
+	space = 0.16		; VIA[4-6].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALTNG.3=0 nm; ASITIC requires >0)
+	name = via6
+	color = yellow
+
+<via> 6			; m7 to m8
+	top = 7
+	bottom = 6
+	r = 1			; ohm/via
+	width = 0.4		; VIA[7-8].1 (microns)
+	space = 0.44		; VIA[7-8].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALTNG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALTNG.3=0 nm; ASITIC requires >0)
+	name = via7
+	color = blue
+
+<via> 7			; m8 to m9
+	top = 8
+	bottom = 7
+	r = 1			; ohm/via
+	width = 0.4		; VIA[7-8].1 (microns)
+	space = 0.44		; VIA[7-8].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALTNG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALG.3=0 nm; ASITIC requires >0)
+	name = via8
+	color = orange
+
+<via> 8			; m9 to m10
+	top = 9
+	bottom = 8
+	r = 0.5			; ohm/via
+	width = 0.8		; VIA[9].1 (microns)
+	space = 0.88		; VIA[9].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALG.3=0 nm; ASITIC requires >0)
+	name = via9
+	color = magenta
+
+<via> 9			; m10 to tm (3D tier-up via VUP)
+	top = 10
+	bottom = 9
+	r = 0.25		; ohm/via (NCSU TM Cap Oxide / VUP table)
+	width = 0.8		; VUP.1 (microns)
+	space = 0.88		; VUP.2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (VUP.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.6		; TM.3 enclosure around VUP (microns)
+	name = vup
+	color = white

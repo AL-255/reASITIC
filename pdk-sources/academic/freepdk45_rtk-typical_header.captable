@@ -1,0 +1,169 @@
+#--- Created using "First Encounter 08.10-p004_1" on Thu Jul  2 12:18:06 2009 ---#
+#Process: master_techFreePDK45
+VersionNumber    1.1
+
+PROCESS_VARIATION ...
+LAYER M1
+   MinWidth              0.07000
+   MinSpace              0.06500
+#  Height                0.37000
+   Thickness             0.13000
+   TopWidth              0.07000
+   BottomWidth           0.07000
+   WidthDev              0.00000
+   Resistance            0.38000
+
+END
+LAYER M2
+   MinWidth              0.07000
+   MinSpace              0.07000
+#  Height                0.62000
+   Thickness             0.14000
+   TopWidth              0.07000
+   BottomWidth           0.07000
+   WidthDev              0.00000
+   Resistance            0.25000
+
+END
+LAYER M3
+   MinWidth              0.07000
+   MinSpace              0.07000
+#  Height                0.88000
+   Thickness             0.14000
+   TopWidth              0.07000
+   BottomWidth           0.07000
+   WidthDev              0.00000
+   Resistance            0.25000
+
+END
+LAYER M4
+   MinWidth              0.14000
+   MinSpace              0.14000
+#  Height                1.14000
+   Thickness             0.28000
+   TopWidth              0.14000
+   BottomWidth           0.14000
+   WidthDev              0.00000
+   Resistance            0.21000
+
+END
+LAYER M5
+   MinWidth              0.14000
+   MinSpace              0.14000
+#  Height                1.71000
+   Thickness             0.28000
+   TopWidth              0.14000
+   BottomWidth           0.14000
+   WidthDev              0.00000
+   Resistance            0.21000
+
+END
+LAYER M6
+   MinWidth              0.14000
+   MinSpace              0.14000
+#  Height                2.28000
+   Thickness             0.28000
+   TopWidth              0.14000
+   BottomWidth           0.14000
+   WidthDev              0.00000
+   Resistance            0.21000
+
+END
+LAYER M7
+   MinWidth              0.40000
+   MinSpace              0.40000
+#  Height                2.85000
+   Thickness             0.80000
+   TopWidth              0.40000
+   BottomWidth           0.40000
+   WidthDev              0.00000
+   Resistance            0.07500
+
+END
+LAYER M8
+   MinWidth              0.40000
+   MinSpace              0.40000
+#  Height                4.47000
+   Thickness             0.80000
+   TopWidth              0.40000
+   BottomWidth           0.40000
+   WidthDev              0.00000
+   Resistance            0.07500
+
+END
+LAYER M9
+   MinWidth              0.80000
+   MinSpace              0.80000
+#  Height                6.09000
+   Thickness             2.00000
+   TopWidth              0.80000
+   BottomWidth           0.80000
+   WidthDev              0.00000
+   Resistance            0.03000
+
+END
+LAYER M10
+   MinWidth              0.80000
+   MinSpace              0.80000
+#  Height               10.09000
+   Thickness             2.00000
+   TopWidth              0.80000
+   BottomWidth           0.80000
+   WidthDev              0.00000
+   Resistance            0.03000
+
+END
+
+VIA contact
+   TopLayer              M1
+   BottomLayer           POLY
+   Resistance            25.00000
+END
+VIA via1
+   TopLayer              M2
+   BottomLayer           M1
+   Resistance            5.00000
+END
+VIA via2
+   TopLayer              M3
+   BottomLayer           M2
+   Resistance            5.00000
+END
+VIA via3
+   TopLayer              M4
+   BottomLayer           M3
+   Resistance            5.00000
+END
+VIA via4
+   TopLayer              M5
+   BottomLayer           M4
+   Resistance            3.00000
+END
+VIA via5
+   TopLayer              M6
+   BottomLayer           M5
+   Resistance            3.00000
+END
+VIA via6
+   TopLayer              M7
+   BottomLayer           M6
+   Resistance            3.00000
+END
+VIA via7
+   TopLayer              M8
+   BottomLayer           M7
+   Resistance            1.00000
+END
+VIA via8
+   TopLayer              M9
+   BottomLayer           M8
+   Resistance            1.00000
+END
+VIA via9
+   TopLayer              M10
+   BottomLayer           M9
+   Resistance            0.50000
+END
+
+
+END_PROCESS_VARIATION

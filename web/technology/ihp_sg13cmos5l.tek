@@ -1,0 +1,149 @@
+; IHP Open PDK SG13CMOS5L (130nm CMOS, 4 thin metals + 1 thick top metal: M1-M4, TM1)
+; Authoritative upstream sources (archived in pdk-sources/ihp/):
+; - openEMS XML stackup: VolkerMuehlhaus/openems_ihp_sg13g2 @ 74e612e819e77bc38c92e19c1143049528e0c147
+;   (XML_stackup/latest/IHP/SG13CMOS5L_FDTD_300um.xml, pinned by IHP-Open-PDK @ e73adb4045731ddec21634146d536380057f6a26)
+; - Palace FEM XML stackup: VolkerMuehlhaus/gds2palace_ihp_sg13g2 @ c8abeadc6ef8e4126d82f02a6adfd58c5b893c50
+;   (XML_stackup/latest/IHP/SG13CMOS5L_200um.xml)
+; - Interconnect Technology File: IHP-GmbH/IHP-Open-PDK ihp-sg13cmos5l/libs.tech/parasitics/itf/sg13cmos5l_typ.itf
+; - DRC / Layout rules: ihp-sg13cmos5l/libs.tech/klayout/python/sg13cmos5l_pycell_lib/sg13cmos5l_tech.json
+;
+; Stackup notes & conversions:
+; - Bulk P-substrate (<layer> 0): sigma = 2.0 S/m -> rho = 50 ohm-cm, t = 286.95 um (300 um total chip height - 13.05 um EPI+BEOL), eps = 11.9.
+; - Epitaxial Si (<layer> 1): sigma = 5.0 S/m -> rho = 20 ohm-cm, t = 3.75 um, eps = 11.9.
+; - BEOL SiO2 (<layer> 2): t = 8.90 um (1.50 um planar passivation oxide above TopMetal1 Zmax = 7.40 um), eps = 4.1.
+; - SiN Passivation (<layer> 3): t = 0.40 um, eps = 6.6.
+; - Air (<layer> 4): t = 50 um, eps = 1.0 (upper ambient above thin SiN passivation for ASITIC Green's function stability).
+; - Metal elevations d are bottom-of-metal heights above the SiO2 bottom (EPI top), matching SG13CMOS5L_FDTD_300um.xml.
+; - Metal sheet resistances rsh = 1000 / (sigma_S_per_m * t_um * 1e-6) mOhm/sq match sg13cmos5l_typ.itf RPSQ exactly:
+;   M1: 110, M2-M4: 88, TM1 (2 um): 18 mOhm/sq.
+; - Via resistances match sg13cmos5l_typ.itf RPV and XML via conductivities (Via1-3: 9 ohm, TopVia1: 2.2 ohm).
+
+<chip>
+	chipx = 512	; chip x-dimension (microns)
+	chipy = 512	; chip y-dimension (microns)
+	fftx = 128	; x-fft size (power of 2)
+	ffty = 128	; y-fft size (power of 2)
+	TechFile = ihp_sg13cmos5l.tek
+	TechPath = .
+	freq = 2	; default analysis frequency (GHz)
+	eddy = 0	; bulk Si substrate eddy-current layer
+	eddy = 1	; epitaxial Si eddy-current layer
+
+<layer> 0			; Bulk P-type Silicon substrate (sigma = 2.0 S/m)
+	rho = 50		; ohm-cm
+	t = 286.95		; microns (300 um nominal total chip height)
+	eps = 11.9
+
+<layer> 1			; Epitaxial Silicon layer (sigma = 5.0 S/m)
+	rho = 20		; ohm-cm
+	t = 3.75		; microns
+	eps = 11.9
+
+<layer> 2			; BEOL SiO2 (ILD + IMDs + 1.5 um Passivation Oxide)
+	rho = 1e10		; ohm-cm
+	t = 8.9			; microns
+	eps = 4.1
+
+<layer> 3			; SiN Passivation (Passive)
+	rho = 1e10		; ohm-cm
+	t = 0.4			; microns
+	eps = 6.6
+
+<layer> 4			; Air above passivation
+	rho = 1e10		; ohm-cm
+	t = 50			; microns
+	eps = 1.0
+
+<metal> 0			; Metal1 (sigma = 2.164e7 S/m)
+	layer = 2		; in BEOL SiO2 layer
+	rsh = 110		; mOhm/sq
+	t = 0.42		; thickness (microns)
+	d = 1.04		; elevation above EPI top (microns)
+	wmin = 0.16		; M1.a min width (microns)
+	smin = 0.18		; M1.b min spacing (microns)
+	name = m1
+	color = yellow
+
+<metal> 1			; Metal2 (sigma = 2.319e7 S/m)
+	layer = 2		; in BEOL SiO2 layer
+	rsh = 88		; mOhm/sq
+	t = 0.49		; thickness (microns)
+	d = 2.0			; elevation above EPI top (microns)
+	wmin = 0.2		; M2.a min width (microns)
+	smin = 0.21		; M2.b min spacing (microns)
+	name = m2
+	color = LightSkyBlue1
+
+<metal> 2			; Metal3 (sigma = 2.319e7 S/m)
+	layer = 2		; in BEOL SiO2 layer
+	rsh = 88		; mOhm/sq
+	t = 0.49		; thickness (microns)
+	d = 3.03		; elevation above EPI top (microns)
+	wmin = 0.2		; M3.a min width (microns)
+	smin = 0.21		; M3.b min spacing (microns)
+	name = m3
+	color = medium purple
+
+<metal> 3			; Metal4 (sigma = 2.319e7 S/m)
+	layer = 2		; in BEOL SiO2 layer
+	rsh = 88		; mOhm/sq
+	t = 0.49		; thickness (microns)
+	d = 4.06		; elevation above EPI top (microns)
+	wmin = 0.2		; M4.a min width (microns)
+	smin = 0.21		; M4.b min spacing (microns)
+	name = m4
+	color = light green
+
+<metal> 4			; TopMetal1 (2 um thick Al, sigma = 2.780e7 S/m)
+	layer = 2		; in BEOL SiO2 layer
+	rsh = 18		; mOhm/sq
+	t = 2.0			; thickness (microns)
+	d = 5.4			; elevation above EPI top (microns)
+	wmin = 1.64		; TM1.a min width (microns)
+	smin = 1.64		; TM1.b min spacing (microns)
+	name = tm1
+	color = red
+
+<via> 0			; Metal1 to Metal2 (Via1, h = 0.54 um)
+	top = 1
+	bottom = 0
+	r = 9			; ohm/via (sg13cmos5l_typ.itf RPV)
+	width = 0.19		; V1.a (microns)
+	space = 0.22		; V1.b (microns)
+	overplot1 = 0.05	; V1.c1 M1 endcap enclosure (microns)
+	overplot2 = 0.05	; Vn.c1 M2 endcap enclosure (microns)
+	name = via1
+	color = purple
+
+<via> 1			; Metal2 to Metal3 (Via2, h = 0.54 um)
+	top = 2
+	bottom = 1
+	r = 9			; ohm/via (sg13cmos5l_typ.itf RPV)
+	width = 0.19		; V2.a (microns)
+	space = 0.22		; V2.b (microns)
+	overplot1 = 0.05	; Vn.c1 M2 endcap enclosure (microns)
+	overplot2 = 0.05	; Vn.c1 M3 endcap enclosure (microns)
+	name = via2
+	color = cyan1
+
+<via> 2			; Metal3 to Metal4 (Via3, h = 0.54 um)
+	top = 3
+	bottom = 2
+	r = 9			; ohm/via (sg13cmos5l_typ.itf RPV)
+	width = 0.19		; V3.a (microns)
+	space = 0.22		; V3.b (microns)
+	overplot1 = 0.05	; Vn.c1 M3 endcap enclosure (microns)
+	overplot2 = 0.05	; Vn.c1 M4 endcap enclosure (microns)
+	name = via3
+	color = green
+
+<via> 3			; Metal4 to TopMetal1 (TopVia1, h = 0.85 um)
+	top = 4
+	bottom = 3
+	r = 2.2			; ohm/via (sg13cmos5l_typ.itf RPV)
+	width = 0.42		; TV1.a (microns)
+	space = 0.42		; TV1.b (microns)
+	overplot1 = 0.1		; TV1.c M4 enclosure (microns)
+	overplot2 = 0.42	; TV1.d TM1 enclosure (microns)
+	name = topvia1
+	color = white

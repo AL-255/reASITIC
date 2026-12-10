@@ -1,6 +1,7 @@
 #include "opt_config.hpp"
 #include "engine.hpp"
 #include "filament_policy.hpp"
+#include "filament_current.hpp"
 #include "solver_limits.hpp"
 #include "eddy_runtime.hpp"
 #include "json.hpp"
@@ -71,7 +72,7 @@ bool bounded_clone(const GeometryShape& shape,double cell,double trigger,int max
 }
 namespace reasitic {
 bool bounded_solver_clone(const GeometryShape& shape,double cell,double trigger,int maximum) { return bounded_clone(shape,cell,trigger,maximum); }
-void release_simulation_result() { free(simulation_result);simulation_result=nullptr; }
+void release_simulation_result() { free(simulation_result);simulation_result=nullptr;release_filament_current_result(); }
 }
 static const char* simulate_impl(int winding,double frequency,double length_cell,double width_cell,
                                  double thickness_cell,double subdivision_trigger,int filament_limit,reasitic::EddySession* eddy) {
@@ -178,4 +179,7 @@ extern "C" const char* simulate_eddy(int winding,double frequency,double length_
     reasitic::EddyScope scope(session);reasitic::clear_diagnostics();
     if(!reasitic::configure_eddy(*session,reasitic::engine_view(),mode,count,first,second,budget))return "{\"error\":\"Invalid eddy mode, layers or evaluation budget\"}";
     return simulate_impl(winding,frequency,length_cell,width_cell,thickness_cell,subdivision_trigger,filament_limit,session);
+}
+extern "C" const char* simulate_filament_currents(int shape_index,double frequency,double length_cell,double width_cell,double thickness_cell,int max_width_cells,int filament_limit) {
+    return reasitic::simulate_filament_currents_impl(shape_index,frequency,length_cell,width_cell,thickness_cell,max_width_cells,filament_limit);
 }

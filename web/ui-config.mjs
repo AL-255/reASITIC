@@ -10,8 +10,13 @@ export const CONFIG_SCHEMA_VERSION = 1;
 export const CONFIG_EXPORT_FORMAT = 'reASITIC-config';
 
 export const PROCESS_OPTIONS = Object.freeze([
-  { value: 'CMOS', label: 'Sample CMOS · 5 metals', group: 'Sample Technologies' },
-  { value: 'BiCMOS', label: 'Sample BiCMOS · 3 metals', group: 'Sample Technologies' },
+  { value: 'CMOS', label: 'Sample CMOS · 5 metals', group: 'Reference Processes' },
+  { value: 'BiCMOS', label: 'Sample BiCMOS · 3 metals', group: 'Reference Processes' },
+  { value: 'ihp_sg13g2', label: 'IHP SG13G2 · 130nm BiCMOS · 7M (TM2 3µm)', group: 'Foundry RF & CMOS PDKs' },
+  { value: 'ihp_sg13cmos5l', label: 'IHP SG13CMOS5L · 130nm CMOS · 5M (TM1 2µm)', group: 'Foundry RF & CMOS PDKs' },
+  { value: 'sky130A', label: 'SkyWater SKY130A · 130nm CMOS · 6M', group: 'Foundry RF & CMOS PDKs' },
+  { value: 'sky130B', label: 'SkyWater SKY130B · 130nm + ReRAM · 6M', group: 'Foundry RF & CMOS PDKs' },
+  { value: 'icsprout55', label: 'ICsprout ICS55 · 55nm CMOS · 7M (TM + RDL)', group: 'Foundry RF & CMOS PDKs' },
   { value: 'gf180mcuA', label: 'GF180MCU A · 3M · 30kÅ TM (MIM)', group: 'GF180MCU PDK Variants (open_pdks)' },
   { value: 'gf180mcuB', label: 'GF180MCU B · 4M · 11kÅ TM (MIM)', group: 'GF180MCU PDK Variants (open_pdks)' },
   { value: 'gf180mcuC', label: 'GF180MCU C · 5M · 9kÅ TM (MIM)', group: 'GF180MCU PDK Variants (open_pdks)' },
@@ -26,6 +31,10 @@ export const PROCESS_OPTIONS = Object.freeze([
   { value: 'gf180mcu_1p6m_9k', label: 'GF180MCU 1P6M · 9kÅ TM (MIM)', group: 'GF180MCU BEOL Options (inter_specs_3)' },
   { value: 'gf180mcu_1p6m_11k', label: 'GF180MCU 1P6M · 11kÅ TM (MIM)', group: 'GF180MCU BEOL Options (inter_specs_3)' },
   { value: 'gf180mcu_1p6m_30k', label: 'GF180MCU 1P6M · 30kÅ TM (MIM)', group: 'GF180MCU BEOL Options (inter_specs_3)' },
+  { value: 'ihp_openint_m4tm2', label: 'IHP OpenIntM4TM2 · 4M Interposer (TM2 3µm)', group: 'Silicon Interposer' },
+  { value: 'freepdk45', label: 'FreePDK45 · 45nm Predictive · 10M', group: 'Predictive & Academic PDKs' },
+  { value: 'freepdk3d45', label: 'FreePDK3D45 · 45nm 3D Tier · 11M', group: 'Predictive & Academic PDKs' },
+  { value: 'asap7', label: 'ASAP7 · 7nm FinFET · 9M', group: 'Predictive & Academic PDKs' },
 ]);
 
 export const CONFIG_SECTIONS = Object.freeze([
@@ -360,7 +369,7 @@ export const CONFIG_SECTIONS = Object.freeze([
         default: 'CMOS',
         options: PROCESS_OPTIONS,
         workbenchVisible: true,
-        description: 'Built-in sample or GF180MCU PDK process stackup loaded on startup.',
+        description: 'Built-in reference or open-source PDK process stackup loaded on startup.',
       }),
       Object.freeze({
         key: 'snapGrid',

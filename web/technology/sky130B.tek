@@ -1,0 +1,165 @@
+; SkyWater 130nm CMOS (SKY130) technology file: sky130B (1P5M + li1, dual MiM + ReRAM)
+; Authoritative upstream references:
+; - open-pdks magic extract: https://github.com/fossi-foundation/open-pdks/blob/bb8c82ecc7a9750faabeea98d5ca13e76e4ae744/sky130/magic/sky130-extract.tech
+; - SkyWater PDK rules/RCX:  https://github.com/google/skywater-pdk/tree/7198cf647113f56041e02abf3eb623692820c5e1/docs/rules
+; - SkyWater SPICE R+C typ:  https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/f62031a1be9aefe902d6d54cddd6f59b57627436/models/r+c/res_typical__cap_typical.spice
+; - Capiche stackup (sky130B): https://github.com/RTimothyEdwards/capiche/blob/85905e8810982bd89966cbf8b7e9d3fd1e922d42/sky130B/metal_stack_sky130B.py
+;
+; Stackup notes & assumptions:
+; - Variant distinction: sky130B enables the ReRAM module (-DRERAM) placed between met1 and met2,
+;   which increases via1 height from 0.27 um to 0.565 um (+0.295 um), raises met2..met5 by
+;   +0.295 um (met5 d=5.6661 um), and increases via1 resistance from 4.5 ohm to 9.0 ohm/via.
+;   See sky130A.tek for the standard (non-ReRAM) stackup.
+; - Bulk P-substrate (<layer> 0): rho=15 ohm-cm (derived from SkyWater Table 3a NWBCONC=8e14 cm^-3
+;   -> ~16.6 ohm-cm; nominal 10-20 ohm-cm 200 mm P-type Si wafer), t=725 um, eps=11.9.
+; - BEOL dielectric (<layer> 1): total thickness 7.0161 um = met5_bot(5.6661) + met5(1.26) +
+;   topox(0.09). Effective eps=4.1 matches both the series dielectric mean (4.09) and sky130B
+;   platecap to substrate (4.13-4.21 on met2..met5 due to thicker NILD3 K=4.5).
+;   All metals reside in <layer> 1 so ASITIC d and eddy-current heights reference the Si surface.
+; - Passivation (<layer> 2): TOPNIT SiN 0.54 um over met5/topox, eps=7.5.
+; - Air (<layer> 3): 50 um, eps=1.0 (standard wirebond die without optional WLCSP polyimide PI1).
+
+<chip>
+	chipx = 512	; chip x-dimension (microns)
+	chipy = 512	; chip y-dimension (microns)
+	fftx = 128	; x-fft size (power of 2)
+	ffty = 128	; y-fft size (power of 2)
+	TechFile = sky130B.tek
+	TechPath = .
+	freq = 2	; default analysis frequency (GHz)
+	eddy = 0	; substrate eddy-current layer
+
+<layer> 0			; Bulk P-type Silicon substrate (200 mm wafer, NWBCONC=8e14 cm^-3)
+	rho = 15		; ohm-cm
+	t = 725			; microns
+	eps = 11.9
+
+<layer> 1			; BEOL oxide stack (FOX + PSG + LINT + NILD2..NILD6 [ReRAM] + TOPOX)
+	rho = 1e10		; ohm-cm
+	t = 7.0161		; microns
+	eps = 4.1
+
+<layer> 2			; SiN Passivation (TOPNIT)
+	rho = 1e10		; ohm-cm
+	t = 0.54		; microns
+	eps = 7.5
+
+<layer> 3			; Air above passivation
+	rho = 1e10		; ohm-cm
+	t = 50			; microns
+	eps = 1.0
+
+<metal> 0			; Local Interconnect (li1, TiN)
+	layer = 1		; in BEOL oxide layer
+	rsh = 12200		; mOhm/sq (rl1=12.2 ohm/sq typ; Magic/RCX doc: 12800)
+	t = 0.10		; thickness (microns)
+	d = 0.9361		; elevation above Si substrate (microns)
+	wmin = 0.17		; min width li.1 (microns)
+	smin = 0.17		; min spacing li.3 (microns)
+	name = li1
+	color = orange
+
+<metal> 1			; Metal 1 (met1)
+	layer = 1		; in BEOL oxide layer
+	rsh = 125		; mOhm/sq (rm1=0.125 ohm/sq typ)
+	t = 0.36		; thickness (microns)
+	d = 1.3761		; elevation above Si substrate (microns)
+	wmin = 0.14		; min width m1.1 (microns)
+	smin = 0.14		; min spacing m1.2 (microns)
+	name = met1
+	color = yellow
+
+<metal> 2			; Metal 2 (met2, raised +0.295 um for ReRAM)
+	layer = 1		; in BEOL oxide layer
+	rsh = 125		; mOhm/sq (rm2=0.125 ohm/sq typ)
+	t = 0.36		; thickness (microns)
+	d = 2.3011		; elevation above Si substrate (microns)
+	wmin = 0.14		; min width m2.1 (microns)
+	smin = 0.14		; min spacing m2.2 (microns)
+	name = met2
+	color = LightSkyBlue1
+
+<metal> 3			; Metal 3 (met3)
+	layer = 1		; in BEOL oxide layer
+	rsh = 47		; mOhm/sq (rm3=0.047 ohm/sq typ)
+	t = 0.845		; thickness (microns)
+	d = 3.0811		; elevation above Si substrate (microns)
+	wmin = 0.30		; min width m3.1 (microns)
+	smin = 0.30		; min spacing m3.2 (microns)
+	name = met3
+	color = medium purple
+
+<metal> 4			; Metal 4 (met4)
+	layer = 1		; in BEOL oxide layer
+	rsh = 47		; mOhm/sq (rm4=0.047 ohm/sq typ)
+	t = 0.845		; thickness (microns)
+	d = 4.3161		; elevation above Si substrate (microns)
+	wmin = 0.30		; min width m4.1 (microns)
+	smin = 0.30		; min spacing m4.2 (microns)
+	name = met4
+	color = light green
+
+<metal> 5			; Metal 5 (met5, thick Al top metal)
+	layer = 1		; in BEOL oxide layer
+	rsh = 28.5		; mOhm/sq (rm5=0.0285 ohm/sq typ; Magic/RCX doc: 29)
+	t = 1.26		; thickness (microns)
+	d = 5.6661		; elevation above Si substrate (microns)
+	wmin = 1.60		; min width m5.1 (microns)
+	smin = 1.60		; min spacing m5.2 (microns)
+	name = met5
+	color = red
+
+<via> 0			; li1 to met1 (mcon)
+	top = 1
+	bottom = 0
+	r = 9.3			; ohm/via (rcl1=9.3 typ; sky130-extract.tech: 9300 mOhm)
+	width = 0.17		; ct.1 (microns)
+	space = 0.19		; ct.2 (microns)
+	overplot1 = 0.005	; ct.4=0.000 (1 GSF=0.005 um grid; ASITIC requires >0)
+	overplot2 = 0.03	; m1.4 met1 enclosure (microns)
+	name = mcon
+	color = brown
+
+<via> 1			; met1 to met2 (via1, ReRAM tall via)
+	top = 2
+	bottom = 1
+	r = 9.0			; ohm/via (sky130-extract.tech #ifdef RERAM contact m2c 9000)
+	width = 0.15		; via.1a (microns)
+	space = 0.17		; via.2 (microns)
+	overplot1 = 0.055	; via.4a met1 enclosure (microns)
+	overplot2 = 0.055	; m2.4 met2 enclosure (microns)
+	name = via1
+	color = purple
+
+<via> 2			; met2 to met3 (via2)
+	top = 3
+	bottom = 2
+	r = 3.41		; ohm/via (rcvia2=3.41 typ)
+	width = 0.20		; via2.1a (microns)
+	space = 0.20		; via2.2 (microns)
+	overplot1 = 0.04	; via2.4 met2 enclosure (microns)
+	overplot2 = 0.065	; m3.4 met3 enclosure (microns)
+	name = via2
+	color = cyan1
+
+<via> 3			; met3 to met4 (via3)
+	top = 4
+	bottom = 3
+	r = 3.41		; ohm/via (rcvia3=3.41 typ)
+	width = 0.20		; via3.1 (microns)
+	space = 0.20		; via3.2 (microns)
+	overplot1 = 0.06	; via3.4 met3 enclosure (microns)
+	overplot2 = 0.065	; m4.3 met4 enclosure (microns)
+	name = via3
+	color = red
+
+<via> 4			; met4 to met5 (via4)
+	top = 5
+	bottom = 4
+	r = 0.38		; ohm/via (rcvia4=0.38 typ)
+	width = 0.80		; via4.1 (microns)
+	space = 0.80		; via4.2 (microns)
+	overplot1 = 0.19	; via4.4 met4 enclosure (microns)
+	overplot2 = 0.31	; m5.3 met5 enclosure (microns)
+	name = via4
+	color = white

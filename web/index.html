@@ -56,9 +56,16 @@
           <div class="rail-body">
             <label class="field-full">Process Technology
               <select id="process">
-                <optgroup label="Sample Technologies">
+                <optgroup label="Reference Processes">
                   <option value="CMOS">Sample CMOS · 5 metals</option>
                   <option value="BiCMOS">Sample BiCMOS · 3 metals</option>
+                </optgroup>
+                <optgroup label="Foundry RF &amp; CMOS PDKs">
+                  <option value="ihp_sg13g2">IHP SG13G2 · 130nm BiCMOS · 7M (TM2 3µm)</option>
+                  <option value="ihp_sg13cmos5l">IHP SG13CMOS5L · 130nm CMOS · 5M (TM1 2µm)</option>
+                  <option value="sky130A">SkyWater SKY130A · 130nm CMOS · 6M</option>
+                  <option value="sky130B">SkyWater SKY130B · 130nm + ReRAM · 6M</option>
+                  <option value="icsprout55">ICsprout ICS55 · 55nm CMOS · 7M (TM + RDL)</option>
                 </optgroup>
                 <optgroup label="GF180MCU PDK Variants (open_pdks)">
                   <option value="gf180mcuA">GF180MCU A · 3M · 30kÅ TM (MIM)</option>
@@ -77,6 +84,14 @@
                   <option value="gf180mcu_1p6m_9k">GF180MCU 1P6M · 9kÅ TM (MIM)</option>
                   <option value="gf180mcu_1p6m_11k">GF180MCU 1P6M · 11kÅ TM (MIM)</option>
                   <option value="gf180mcu_1p6m_30k">GF180MCU 1P6M · 30kÅ TM (MIM)</option>
+                </optgroup>
+                <optgroup label="Silicon Interposer">
+                  <option value="ihp_openint_m4tm2">IHP OpenIntM4TM2 · 4M Interposer (TM2 3µm)</option>
+                </optgroup>
+                <optgroup label="Predictive &amp; Academic PDKs">
+                  <option value="freepdk45">FreePDK45 · 45nm Predictive · 10M</option>
+                  <option value="freepdk3d45">FreePDK3D45 · 45nm 3D Tier · 11M</option>
+                  <option value="asap7">ASAP7 · 7nm FinFET · 9M</option>
                 </optgroup>
               </select>
             </label>
@@ -111,7 +126,8 @@
               </select>
             </label>
 
-            <div class="fields"><label>Shape name<input id="shape-name" value="P" maxlength="60" required></label><label>Secondary name<input id="secondary-name" value="S" maxlength="60" required></label><label>Length<input id="length" type="number" value="100" min="1" step="any" required></label><label>Height<input id="height" type="number" value="90" min="1" step="any" required></label><label>Trace width<input id="width" type="number" value="3" min="0.01" step="any" required></label><label id="spacing-label">Spacing<input id="spacing" type="number" value="2" min="0" step="any" required></label><label>Turns<input id="turns" type="number" value="2" min="0.25" step="any" required></label><label>Outer radius<input id="radius" type="number" value="50" min="1" step="any" required></label><label>Polygon sides<input id="sides" type="number" value="8" min="3" required></label><label>Inner lead length<input id="inner" type="number" value="15" min="0.1" step="any" required></label><label>Rotation · deg<input id="angle" type="number" value="0" step="any" required></label><label>Secondary turns<input id="secondary" type="number" value="1.5" min="0.25" step="any" required></label><label>Origin X<input id="origin-x" type="number" value="0" step="any" required></label><label>Origin Y<input id="origin-y" type="number" value="0" step="any" required></label><label>Winding phase<select id="phase"><option value="1">+1</option><option value="-1">−1</option></select></label><label>Snap grid · µm<input id="snap-grid" type="number" value="0.1" min="0.000001" step="any" required></label><label class="checkbox"><input id="snap" type="checkbox" checked> Snap grid</label><label>Balun sec. width<input id="secondary-width" type="number" value="4" min="0.01" step="any" required></label><label>Via columns<input id="via-nx" type="number" value="2" min="1" required></label><label>Via rows<input id="via-ny" type="number" value="2" min="1" required></label><label>Via layer<select id="via-layer"></select></label><label>Primary metal<select id="metal"></select></label><label>Exit / 2nd metal<select id="exit"></select></label></div>
+            <div class="fields"><label>Shape name<input id="shape-name" value="P" maxlength="60" required></label><label>Secondary name<input id="secondary-name" value="S" maxlength="60" required></label><label>Length<input id="length" type="number" value="100" min="1" step="any" required></label><label>Height<input id="height" type="number" value="90" min="1" step="any" required></label><label>Trace width<input id="width" type="number" value="3" min="0.01" step="any" required></label><label id="spacing-label">Spacing<input id="spacing" type="number" value="2" min="0" step="any" required></label><label id="turns-label">Turns<input id="turns" type="number" value="2" min="0.25" step="any" required></label><label>Outer radius<input id="radius" type="number" value="50" min="1" step="any" required></label><label>Polygon sides<input id="sides" type="number" value="8" min="3" required></label><label>Inner lead length<input id="inner" type="number" value="15" min="0.1" step="any" required></label><label>Rotation · deg<input id="angle" type="number" value="0" step="any" required></label><label>Secondary turns<input id="secondary" type="number" value="1.5" min="0.25" step="any" required></label><label>Origin X<input id="origin-x" type="number" value="0" step="any" required></label><label>Origin Y<input id="origin-y" type="number" value="0" step="any" required></label><label>Winding phase<select id="phase"><option value="1">+1</option><option value="-1">−1</option></select></label><label>Snap grid · µm<input id="snap-grid" type="number" value="0.1" min="0.000001" step="any" required></label><label class="checkbox"><input id="snap" type="checkbox" checked> Snap grid</label><label>Balun sec. width<input id="secondary-width" type="number" value="4" min="0.01" step="any" required></label><label>Via columns<input id="via-nx" type="number" value="2" min="1" required></label><label>Via rows<input id="via-ny" type="number" value="2" min="1" required></label><label>Via layer<select id="via-layer"></select></label><label>Primary metal<select id="metal"></select></label><label id="exit-label">Exit / 2nd metal<select id="exit"></select></label></div>
+            <p class="hint" id="creator-hint" hidden></p>
 
             <label class="checkbox append-layout">
               <input type="checkbox" id="append-layout"> Add device to current layout
@@ -211,6 +227,8 @@
             <button type="button" class="btn btn-xs" id="fit" title="Zoom to fit">Fit</button>
             <button type="button" class="btn btn-xs active" id="toggle-grid" title="Toggle coordinate grid">Grid</button>
             <button type="button" class="btn btn-xs active" id="toggle-ports" title="Toggle port terminal markers">Ports</button>
+            <button type="button" class="btn btn-xs" id="toggle-filaments" aria-pressed="false" title="Toggle 2D filament slice boundaries">Filaments</button>
+            <button type="button" class="btn btn-xs" id="toggle-current" aria-pressed="false" title="Toggle RF current concentration heatmap">Current</button>
             <button type="button" class="btn btn-xs btn-accent" id="download" disabled>Download GDSII ↓</button>
           </div>
         </div>
@@ -244,6 +262,7 @@
             <span class="scale-note">Scroll to zoom · drag to pan</span>
           </div>
           <div class="viewport-hud-right" id="viewport-stats-pill">—</div>
+          <div class="current-legend" id="current-legend" hidden aria-live="polite"></div>
           <div class="empty" id="loading">Initializing WebAssembly…</div>
         </div>
 
@@ -1043,12 +1062,19 @@
           <span class="vp-badge">PDK / SNAP</span>
         </header>
         <div class="config-card-body config-fields-2">
-          <label class="cfg-field span-2" data-cfg-search="process technology stackup tek cmos bicmos gf180mcu">
+          <label class="cfg-field span-2" data-cfg-search="process technology stackup tek cmos bicmos gf180mcu ihp sg13g2 sg13cmos5l openint sky130 icsprout55 ics55 freepdk45 freepdk3d45 asap7">
             <span>Process technology</span>
             <select id="cfg-process">
-              <optgroup label="Sample Technologies">
+              <optgroup label="Reference Processes">
                 <option value="CMOS">Sample CMOS · 5 metals</option>
                 <option value="BiCMOS">Sample BiCMOS · 3 metals</option>
+              </optgroup>
+              <optgroup label="Foundry RF &amp; CMOS PDKs">
+                <option value="ihp_sg13g2">IHP SG13G2 · 130nm BiCMOS · 7M (TM2 3µm)</option>
+                <option value="ihp_sg13cmos5l">IHP SG13CMOS5L · 130nm CMOS · 5M (TM1 2µm)</option>
+                <option value="sky130A">SkyWater SKY130A · 130nm CMOS · 6M</option>
+                <option value="sky130B">SkyWater SKY130B · 130nm + ReRAM · 6M</option>
+                <option value="icsprout55">ICsprout ICS55 · 55nm CMOS · 7M (TM + RDL)</option>
               </optgroup>
               <optgroup label="GF180MCU PDK Variants (open_pdks)">
                 <option value="gf180mcuA">GF180MCU A · 3M · 30kÅ TM (MIM)</option>
@@ -1067,6 +1093,14 @@
                 <option value="gf180mcu_1p6m_9k">GF180MCU 1P6M · 9kÅ TM (MIM)</option>
                 <option value="gf180mcu_1p6m_11k">GF180MCU 1P6M · 11kÅ TM (MIM)</option>
                 <option value="gf180mcu_1p6m_30k">GF180MCU 1P6M · 30kÅ TM (MIM)</option>
+              </optgroup>
+              <optgroup label="Silicon Interposer">
+                <option value="ihp_openint_m4tm2">IHP OpenIntM4TM2 · 4M Interposer (TM2 3µm)</option>
+              </optgroup>
+              <optgroup label="Predictive &amp; Academic PDKs">
+                <option value="freepdk45">FreePDK45 · 45nm Predictive · 10M</option>
+                <option value="freepdk3d45">FreePDK3D45 · 45nm 3D Tier · 11M</option>
+                <option value="asap7">ASAP7 · 7nm FinFET · 9M</option>
               </optgroup>
             </select>
             <small>Switching technology reloads stackup geometry and metal/via layer assignments.</small>

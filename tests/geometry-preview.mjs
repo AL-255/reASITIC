@@ -3,7 +3,7 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import make from '../dist/asitic.js';
 import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
 import {geometryPrimitives,arrayRectangle,polygons,gdsSize} from '../web/gds.mjs';
-import {renderGeometryPreview} from '../web/geometry-preview.mjs';
+import {renderGeometryPreview,previewLayerRank} from '../web/geometry-preview.mjs';
 const colors=['#d8ba69','#8ab9df','#b89bde','#b4e887','#e1b486','#cf83a6','#80c9c3','#ece7bb'];
 // Exercise the actual DOM-producing renderer through its small DOM interface.
 // The same nodes are serialized below for independent SVG raster inspection.
@@ -39,11 +39,18 @@ for(const c of cases){
   }
   reports.push({name:c.name,domNodes:nodes(svg),patterns:stats.arrays,cuts:stats.cuts});
 }
-// Small grids keep the former polygon positions, order and styling exactly.
+// Small grids render exact native polygons and styling sorted bottom-to-top in
+// physical Z-order (lower metals -> higher metals -> vias above connected metals).
 for(const prefix of ['creator-coverage','creator-ranges','geometry-edits'])for(const c of JSON.parse(readFileSync(`tests/fixtures/original-${prefix}.json`)).cases){
   const technology=parseTechnology(readFileSync(`web/technology/${c.technology??'CMOS'}.tek`,'utf8')),layout={shapes:c.shapes},svg=new Element('svg');renderGeometryPreview(svg,layout,technology,{colors});
-  const expected=[...polygons(layout,technology,{visibleOnly:true})];assert.equal(svg.children.length,expected.length,c.name+' former DOM count');
-  svg.children.forEach((node,i)=>{assert.equal(node.tag,'polygon');assert.equal(node.attrs.points,expected[i].points.map(([x,y])=>`${x},${-y}`).join(' '));assert.equal(node.attrs.fill,colors[(expected[i].layer-1)%colors.length]);assert.equal(node.attrs['stroke-width'],'.15');assert.equal(node.attrs['fill-opacity'],'.77');});
+  const expected=[...polygons(layout,technology,{visibleOnly:true})].sort((a,b)=>previewLayerRank(a.layer,technology)-previewLayerRank(b.layer,technology));
+  assert.equal(svg.children.length,expected.length,c.name+' Z-ordered DOM count');
+  let maxRank=-Infinity;
+  svg.children.forEach((node,i)=>{
+    const rank=previewLayerRank(expected[i].layer,technology);
+    assert.ok(rank>=maxRank,`${c.name} physical Z-order violated at index ${i}`);maxRank=rank;
+    assert.equal(node.tag,'polygon');assert.equal(node.attrs.points,expected[i].points.map(([x,y])=>`${x},${-y}`).join(' '));assert.equal(node.attrs.fill,colors[(expected[i].layer-1)%colors.length]);assert.equal(node.attrs['stroke-width'],'.15');assert.equal(node.attrs['fill-opacity'],'.77');
+  });
 }
 const k=await make(),technology=parseTechnology(readFileSync('web/technology/CMOS.tek','utf8'));configureKernel(k,technology);
 const huge=createGeometry(k,14,'NAME=A:NX=1000000:NY=2:VIA=VIA2:XORG=256:YORG=256'),svg=new Element('svg'),stats=renderGeometryPreview(svg,huge,technology,{colors});

@@ -3,7 +3,7 @@ import {revealReload} from './startup.mjs';
 import {optimizationCSV} from './optimization.mjs';
 import {conductorEstimatesCSV} from './estimates.mjs';
 import {resonanceHistoryCSV} from './self-resonance.mjs';
-import {writeGDS,segmentRecords} from './gds.mjs';
+import {writeGDS,segmentRecords,shapePortEndpoints} from './gds.mjs';
 import {renderGeometryPreview} from './geometry-preview.mjs';
 import {parseTechnology} from './technology.mjs';
 import {createTechnologyLoader} from './technology-loader.mjs';
@@ -19,6 +19,7 @@ import {renderPiDiagramSVG,renderTransformerDiagramSVG} from './ui-pi-diagram.mj
 import {drawFrequencyPlot,drawMultiCurvePlot,drawSmithChart,drawOptimizerScatter} from './ui-charts.mjs';
 import {extractTwoPortMatrices,buildTouchstone2P,buildTouchstone3P,checkFFTCollapseRisk,renderMatrixTable} from './ui-export.mjs';
 import {create3DViewer} from './ui-3d-viewer.mjs';
+import {buildGeometricFilamentSlices,aggregateTopDownSlices,renderFilamentOverlay,renderCurrentLegend} from './ui-filaments.mjs';
 import {
   CONFIG_PRESETS,
   normalizeConfig,
@@ -33,7 +34,26 @@ import {
 } from './ui-config.mjs';
 
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
-const colors=['#e6b85c','#5eb3f6','#b78ef6','#56d697','#f09362','#e879a9','#4fd1c5','#f5e17b'];
+const colors=['#e6b85c','#5eb3f6','#b78ef6','#56d697','#f09362','#e879a9','#4fd1c5','#f5e17b','#7dd3fc','#c084fc','#fb7185','#a3e635'];
+const PROCESS_BADGE_LABELS={
+  custom:'Custom',
+  CMOS:'CMOS',
+  BiCMOS:'BiCMOS',
+  ihp_sg13g2:'IHP SG13G2',
+  ihp_sg13cmos5l:'IHP SG13CMOS5L',
+  ihp_openint_m4tm2:'IHP OpenIntM4TM2',
+  sky130A:'SKY130A',
+  sky130B:'SKY130B',
+  icsprout55:'ICS55',
+  freepdk45:'FreePDK45',
+  freepdk3d45:'FreePDK3D45',
+  asap7:'ASAP7',
+};
+function formatProcessBadge(procVal){
+  if(PROCESS_BADGE_LABELS[procVal])return PROCESS_BADGE_LABELS[procVal];
+  if(procVal.startsWith('gf180mcu'))return procVal.replace(/^gf180mcu_?/i,'GF180 ').replace(/_/g,' ').toUpperCase().trim();
+  return procVal;
+}
 
 let importedText='',technologyText='',layout,technology,ready=false,busy=false,request=0,pendingCancelFor=null,view,initialView,drag;
 let processLoading=false,appliedProcess=null;
@@ -43,6 +63,8 @@ const portSamples={network:[],transformer:[],'three-port':[]};
 let activePortSweep=null,activeSelfResonance=false,selfResonanceResult=null,selfResonanceSamples=[];
 let activeOptimization=false,optimizationSamples=[];
 let hiddenLayers=new Set(),showPorts=true,showGrid=true,activeTab='network',activePage='workbench',activeConfigSection='all';
+let showFilaments=false,showCurrent=false,layoutVersion=0,lastFrequencySource='cap';
+let filamentCurrentResult=null,filamentCurrentKey='',pendingFilamentKey='',filamentCurrentLoading=false,filamentCurrentError=null,filamentRefreshTimer=null,filamentTimerToken=0;
 let viewMode='2d',viewer3d=null,viewer3dSynced=false,zScale3D=8,autoRotate3D=false,showDielectrics3D=true,wireframe3D=false;
 let requestStartedAt=0,solveCount=0,logLines=['reASITIC RF EM Workbench initialized.'];
 let configSyncing=false,configSavedOnce=false;
@@ -84,6 +106,7 @@ function applyTheme(theme,persist=true){
   $('theme-toggle').textContent=next==='dark'?'☀':'☾';
   $('cfg-theme').value=next;
   viewer3d?.setOptions({theme:next});
+  if((showFilaments||showCurrent)&&layout&&technology)render(false);
   if(persist){try{if(typeof localStorage!=='undefined')localStorage.setItem('reasitic-theme',next);}catch{}}
 }
 (()=>{
@@ -162,11 +185,13 @@ function setBusy(value,stoppable=false){
   $('loaded-csv').disabled=locked||!loadedPortResult;
   $('matrix-csv').disabled=locked||!selectedSimulation?.matrix;$('results-csv').disabled=locked||!samples.length;
 
-  // Topbar quick actions
+  // Topbar quick actions & 2D filament/current toggles
   $('quick-solve').disabled=!ready||!layout?.shapes.length||locked;
   $('quick-gds').disabled=locked||!layout?.shapes.length;
   $('quick-touchstone').disabled=locked||!(networkResult||transformerResult||threeResult);
   $('quick-json').disabled=locked||!layout?.shapes.length;
+  $('toggle-filaments').disabled=!layout?.shapes.length;
+  $('toggle-current').disabled=!ready||!layout?.shapes.length||processLoading;
 }
 
 function setProgress(fraction){
@@ -329,8 +354,14 @@ worker.onmessage=({data})=>{
     return;
   }
   if(data.error){
-    if(data.action==='generate' && !data.append){
+    if(data.action==='filament-currents'){
+      filamentCurrentLoading=false;
+      filamentCurrentError=data.error;
+      if(showCurrent)renderCurrentLegend($('current-legend'),{mode:'current',error:data.error,frequencyHz:activeFilamentFrequencyGHz()*1e9});
+    }else if(data.action==='generate' && !data.append){
       layout=undefined;view=initialView=undefined;$('download').disabled=true;$('preview').replaceChildren();
+      filamentCurrentResult=null;filamentCurrentKey='';pendingFilamentKey='';filamentCurrentLoading=false;filamentCurrentError=null;
+      renderCurrentLegend($('current-legend'),null);
       viewer3dSynced=false;viewer3d?.setData(null,technology,{hiddenLayers,resetCamera:true});
       for(const id of ['footprint','segments','resistance'])$(id).textContent='—';
       clearEstimates();clearSimulation();clearCapacitance();clearNetwork();clearTransformer();clearThreePort();clearSelfResonance();
@@ -427,6 +458,7 @@ worker.onmessage=({data})=>{
     const diagnostics=capacitanceDiagnostics(data.warnings||''),quadErrors=n.eddy.quadrature_status.reduce((a,b)=>a+b,0);
     $('status').textContent=`Original ${n.model??'PI2'} solve complete${quadErrors?' with QUADPACK nonconvergence':''}.`+(diagnostics?'\n'+diagnostics:'');
     if(!finished)$('status').textContent=`Solved port sample ${data.port_sweep.index+1}/${data.port_sweep.total} at ${(n.frequency_hz/1e9).toPrecision(7)} GHz.`+(diagnostics?'\n'+diagnostics:'');
+    if(finished&&showCurrent){lastFrequencySource='cap';if(filamentCurrentKey!==computeFilamentRequestKey())requestFilamentCurrents();}
     return;
   }
   if(data.capacitance){
@@ -446,6 +478,19 @@ worker.onmessage=({data})=>{
     const diagnostics=(data.warnings||'').split('\n').map(line=>line.trim()).filter(line=>line && line!=='Inverting matrix...').join('\n');
     const eddy=result.eddy,quadErrors=eddy?.quadrature_status?.reduce((a,b)=>a+b,0)??0,model=eddy?.mode?`eddy mode ${eddy.mode}, layers ${eddy.indices.join(', ')||'none'}`:'eddy currents disabled';
     $('status').textContent=(finished?`Original LMAT solve complete${quadErrors?' with QUADPACK nonconvergence':''}. ${result.filaments} filaments; ${model}.`:`Solved ${data.sweep.index+1}/${data.sweep.total} samples · ${result.filaments} filaments.`)+(diagnostics?'\n'+diagnostics:'');
+    if(finished&&showCurrent){lastFrequencySource='sim';if(filamentCurrentKey!==computeFilamentRequestKey())requestFilamentCurrents();}
+    return;
+  }
+  if(data.filament_currents){
+    filamentCurrentLoading=false;
+    filamentCurrentError=null;
+    filamentCurrentResult=data.filament_currents;
+    filamentCurrentKey=pendingFilamentKey||computeFilamentRequestKey();
+    recordTiming('FILAMENTS');
+    setBusy(false);
+    if(layout&&technology)render(false);
+    const fc=data.filament_currents;
+    $('status').textContent=`Filament current concentration solved at ${(fc.frequency_hz/1e9).toPrecision(5)} GHz · ${fc.filament_count} filaments · crowding ${Number(fc.crowding_ratio??1).toFixed(2)}×.`;
     return;
   }
   setBusy(false);$('loading').textContent='';
@@ -479,9 +524,10 @@ worker.onmessage=({data})=>{
   // Layout generated / edited / optimization applied
   recordTiming(data.edited?'Edit Layout':'Generate Layout');
   activePortSweep=null;layout=data.layout;technology=data.technology;hiddenLayers=new Set();
+  layoutVersion++;filamentCurrentResult=null;filamentCurrentKey='';pendingFilamentKey='';filamentCurrentLoading=false;filamentCurrentError=null;
   $('engine').textContent='● C++ / WASM ready';
   const procVal=$('process').value;
-  const badgeName=procVal==='custom'?'Custom':procVal.startsWith('gf180mcu')?procVal.replace(/^gf180mcu_?/i,'GF180 ').replace(/_/g,' ').toUpperCase().trim():procVal;
+  const badgeName=formatProcessBadge(procVal);
   $('topbar-tech-badge').textContent=`${badgeName} · ${technology.metals.length}M`;
   $('tech-summary').textContent=`Chip ${technology.domain.x}×${technology.domain.y} µm · ${technology.metals.length} metals · ${technology.vias.length} vias · ${technology.dielectric.length} layers`;
   render();updateStackup();updateFFTAlert();
@@ -491,14 +537,22 @@ worker.onmessage=({data})=>{
   $('sim-winding').replaceChildren();layout.shapes.forEach((shape,i)=>{const option=document.createElement('option');option.value=i;option.textContent=shape.name;$('sim-winding').append(option);});
   for(const id of ['cap-winding','cap-ground']){$(id).replaceChildren();if(id==='cap-ground'){const option=document.createElement('option');option.value=-1;option.textContent='Substrate reference';$(id).append(option);}layout.shapes.forEach((shape,i)=>{const option=document.createElement('option');option.value=i;option.textContent=shape.name;$(id).append(option);});}
   for(const id of ['trans-primary','trans-secondary','network-pad1','network-pad2','coupling-first','coupling-second']){$(id).replaceChildren();layout.shapes.forEach((shape,i)=>{const option=document.createElement('option');option.value=i;option.textContent=shape.name;$(id).append(option);});}
+  const findWinding=(exact,suffix)=>{
+    const idx=layout.shapes.findIndex(s=>s.name===exact);
+    if(idx>=0)return idx;
+    const upper=suffix.toUpperCase();
+    return layout.shapes.findIndex(s=>s.name.toUpperCase().endsWith(upper));
+  };
+  const primary=findWinding('P','-P'),secondary=findWinding('S','-S');
   $('network-pad1').value=Math.max(0,layout.shapes.findIndex(s=>s.name==='P1'));$('network-pad2').value=layout.shapes.some(s=>s.name==='P2')?layout.shapes.findIndex(s=>s.name==='P2'):Math.min(1,layout.shapes.length-1);
-  $('trans-primary').value=Math.max(0,layout.shapes.findIndex(s=>s.name==='P'));$('trans-secondary').value=layout.shapes.some(s=>s.name==='S')?layout.shapes.findIndex(s=>s.name==='S'):Math.min(1,layout.shapes.length-1);
-  $('coupling-first').value=Math.max(0,layout.shapes.findIndex(s=>s.name==='P'));$('coupling-second').value=layout.shapes.some(s=>s.name==='S')?layout.shapes.findIndex(s=>s.name==='S'):Math.min(1,layout.shapes.length-1);$('coupling-result').textContent='Select two windings for the original conductor COUPLING estimate.';
+  $('trans-primary').value=primary>=0?primary:0;$('trans-secondary').value=secondary>=0?secondary:Math.min(1,layout.shapes.length-1);
+  $('coupling-first').value=primary>=0?primary:0;$('coupling-second').value=secondary>=0?secondary:Math.min(1,layout.shapes.length-1);$('coupling-result').textContent='Select two windings for the original conductor COUPLING estimate.';
   for(const [i,id]of ['three-first','three-second','three-third'].entries()){$(id).replaceChildren();layout.shapes.forEach((shape,j)=>{const option=document.createElement('option');option.value=j;option.textContent=shape.name;$(id).append(option);});$(id).value=Math.min(i,layout.shapes.length-1);}
-  const primary=layout.shapes.findIndex(s=>s.name==='P');if(primary>=0){$('sim-winding').value=primary;$('cap-winding').value=primary;}
+  if(primary>=0){$('sim-winding').value=primary;$('cap-winding').value=primary;}
   $('download').disabled=!layout.shapes.length;setBusy(false);$('electrical').textContent='Choose a frequency and calculate the conductor estimates.';
   $('edit-state').textContent=layout.selected?`Selected: ${layout.selected} (use . in commands)`:'No selected shape.';
   $('status').textContent=layout.warnings||(data.edited?'Geometry edits applied.':'Layout generated. GDS export uses a 1 nm grid.');
+  if(showCurrent&&layout.shapes.length)requestFilamentCurrents();
 };
 
 function parameters(){return ['length','height','width','spacing','turns','radius','sides','metal','exit','angle','inner','secondary'].map(id=>Number($(id).value));}
@@ -580,7 +634,8 @@ function sanitizeCreatorReferences(tech){
 function updateMetals(text,t=parseTechnology(text),selectionValue=''){
   for(const id of ['metal','exit']){$(id).replaceChildren();t.metals.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m.name;$(id).append(o);});}
   const none=document.createElement('option');none.value=-1;none.textContent='None';$('exit').append(none);
-  const preferTop=String(selectionValue).startsWith('gf180mcu');
+  const sel=String(selectionValue||'');
+  const preferTop=Boolean(sel) && sel!=='CMOS' && sel!=='BiCMOS' && sel!=='custom';
   $('metal').value=preferTop?Math.max(0,t.metals.length-1):Math.min(3,t.metals.length-1);
   $('exit').value=preferTop?Math.max(-1,t.metals.length-2):Math.min(2,t.metals.length-2);
   $('via-layer').replaceChildren();t.vias.forEach((v,i)=>{const option=document.createElement('option');option.value=i;option.textContent=v.name;$('via-layer').append(option);});
@@ -606,6 +661,7 @@ const loadTechnology=createTechnologyLoader({
     $('process').value=appliedProcess=selection.value;
     $('cfg-process').value=selection.value;
     syncConfigMirrorsFromCanonical();refreshConfigUI();
+    ensureValidExitMetal(Number($('kind').value));updateCreatorHint();
     updateStackup();generate();
   },
   error:reason=>{if(appliedProcess!==null)$('process').value=appliedProcess;failure(reason.message);}
@@ -619,17 +675,75 @@ function loadProcess(){const value=$('process').value;return loadTechnology(asyn
 
 $('process').onchange=loadProcess;
 $('technology-file').onchange=event=>{const file=event.target.files[0];if(file)return loadTechnology(()=>file.text(),{value:'custom',name:file.name});};
-for(const id of ['metal','exit','eddy-mode','eddy-layer-count','eddy-layer-1','eddy-layer-2'])$(id).onchange=()=>{updateStackup();refreshConfigUI();persistActiveConfig();};
+function hasDirectVia(tech,m1,m2){
+  return Boolean(tech?.vias?.some(v=>(v.bottom===m1&&v.top===m2)||(v.bottom===m2&&v.top===m1)));
+}
+
+function ensureValidExitMetal(kind){
+  const n=technology?.metals?.length??0;
+  if(!n)return;
+  const requiresSecond=[3,4,7,8,10,11].includes(kind);
+  const mustBeLower=kind===8;
+  let metal=Number($('metal').value),exit=Number($('exit').value);
+  if(mustBeLower&&metal<=0&&n>1){metal=1;$('metal').value=1;}
+  if(mustBeLower&&(exit<0||exit>=metal)){
+    exit=Math.max(0,metal-1);$('exit').value=exit;
+  }else if(requiresSecond&&(exit<0||exit>=n||exit===metal)){
+    exit=metal>0?metal-1:(n>1?1:0);$('exit').value=exit;
+  }
+  for(const opt of $('exit').options){
+    const v=Number(opt.value);
+    opt.disabled=(requiresSecond&&v<0)||(mustBeLower&&v>=metal);
+  }
+}
+
+function updateCreatorHint(){
+  const hint=$('creator-hint');
+  if(!hint)return;
+  const kind=Number($('kind').value),metal=Number($('metal').value),exit=Number($('exit').value);
+  const mName=i=>technology?.metals?.[i]?.name??`M${i+1}`;
+  const messages=[];
+  if(kind===11){
+    const total=Number($('turns').value),nPri=Math.floor((total+1)/2),nSec=nPri-1;
+    if(Number.isFinite(total)&&total>=3)messages.push(`BALUN total turns N=${total} → ${nPri} pri / ${nSec} sec (odd integers ≥ 3).`);
+    else messages.push('BALUN requires at least 3 total turns (pri+sec); N < 3 collapses the secondary winding.');
+    if(technology&&exit>=0&&exit!==metal&&!hasDirectVia(technology,metal,exit))messages.push(`Warning: no direct via layer connects ${mName(metal)} and ${mName(exit)} — crossover bridges will have no vias.`);
+  }else if(kind===8){
+    if(technology&&exit>=0&&metal>exit)messages.push(`Multi-metal series stack across ${metal-exit+1} layers (${mName(metal)} → ${mName(exit)}); original ASITIC MMSQ joins layers without inter-layer vias.`);
+  }else if((kind===3||kind===4)&&technology&&exit>=0&&exit!==metal&&!hasDirectVia(technology,metal,exit)){
+    messages.push(`Warning: no direct via layer connects ${mName(metal)} and ${mName(exit)} — crossover bridges will have no vias.`);
+  }
+  hint.textContent=messages.join(' ');
+  hint.hidden=!messages.length;
+}
+
+for(const id of ['metal','exit','eddy-mode','eddy-layer-count','eddy-layer-1','eddy-layer-2'])$(id).onchange=()=>{if(id==='metal'||id==='exit'){ensureValidExitMetal(Number($('kind').value));updateCreatorHint();}updateStackup();refreshConfigUI();persistActiveConfig();};
 for(const id of ['cap-fftx','cap-ffty'])$(id).oninput=()=>{syncConfigMirrorsFromCanonical();updateFFTAlert();refreshConfigUI();persistActiveConfig();};
+$('turns').oninput=updateCreatorHint;
 
 function updateCreatorFields(){
   const kind=Number($('kind').value),fields={0:['length','height','width','spacing','turns','metal','exit'],1:['radius','sides','width','spacing','turns','metal'],2:['length','width','metal'],3:['length','inner','width','spacing','turns','metal','exit'],4:['radius','sides','inner','width','spacing','turns','metal','exit'],5:['radius','sides','width','spacing','metal'],6:['length','height','width','spacing','turns','secondary','secondary-name','metal','exit'],7:['length','height','width','spacing','turns','secondary-name','metal','exit'],8:['length','height','width','spacing','turns','metal','exit'],9:['via-nx','via-ny','via-layer'],10:['length','height','metal','exit'],11:['length','width','secondary-width','spacing','turns','metal','exit']};
-  const active=new Set(['shape-name','origin-x','origin-y','phase','snap-grid','snap',...fields[kind]]);
+  const active=new Set(['shape-name','origin-x','origin-y','snap-grid','snap',...fields[kind]]);
+  if(kind!==11)active.add('phase');
   if(kind!==9)active.add('angle');
   for(const element of document.querySelectorAll('.fields input,.fields select')){element.closest('label').hidden=!active.has(element.id);element.disabled=!active.has(element.id)||!ready||busy||processLoading||Boolean($('native-command').value.trim());}
   $('spacing-label').firstChild.textContent=kind===5?'Gap · degrees':'Spacing';
+  $('turns-label').firstChild.textContent=kind===11?'Total turns (pri+sec)':'Turns';
+  $('exit-label').firstChild.textContent=kind===8?'Bottom metal':(kind===3||kind===4||kind===11)?'Transition / 2nd metal':'Exit / 2nd metal';
+  $('turns').min=kind===11?'3':'0.25';
+  $('turns').step=kind===11?'1':'any';
+  $('turns').setAttribute?.('min',$('turns').min);
+  $('turns').setAttribute?.('step',$('turns').step);
+  ensureValidExitMetal(kind);
+  updateCreatorHint();
 }
-$('kind').onchange=()=>{$('spacing').value=$('kind').value==='5'?20:$('kind').value==='7'?8:2;updateCreatorFields();};
+$('kind').onchange=()=>{
+  const kind=Number($('kind').value);
+  $('spacing').value=kind===5?20:kind===7?8:2;
+  if(kind===11&&!(Number($('turns').value)>=3))$('turns').value=5;
+  updateCreatorFields();
+  updateStackup();
+};
 updateCreatorFields();
 $('native-command').oninput=updateCreatorFields;
 $('fill-command').onclick=()=>{const r=creatorRecipe(Number($('kind').value),parameters(),options());const names={0:'SQUARE',1:'SPIRAL',2:'WIRE',3:'TRANS',4:'CAPACITOR',5:'BALUN',10:'3DMIRRORTRANS',14:'VIA',16:'SYMSQ',17:'SYMPOLY',18:'MMSQUARE',22:'RING'};$('native-command').value=names[r.id]+(r.keywords?' '+r.keywords:'');$('native-answers').value=r.answers;updateCreatorFields();};
@@ -676,6 +790,8 @@ function setViewMode(mode){
   $('viewer-3d').hidden=!is3D;
   $('viewer-3d-bar').hidden=!is3D;
   $('viewport-hud-2d').hidden=is3D;
+  $('toggle-filaments').hidden=is3D;
+  $('toggle-current').hidden=is3D;
   $('drawing').classList?.toggle?.('is-3d',is3D);
   if(is3D){
     const v=ensureViewer3D();
@@ -713,20 +829,173 @@ $('zoom-out').onclick=()=>{if(viewMode==='3d')viewer3d?.zoomBy(1.25);else zoomBy
 $('toggle-grid').onclick=()=>{showGrid=!showGrid;$('drawing').classList?.toggle?.('no-grid',!showGrid);$('toggle-grid').classList?.toggle?.('active',showGrid);$('cfg-show-grid').checked=showGrid;viewer3d?.setOptions({showGrid});refreshConfigUI();persistActiveConfig();};
 $('toggle-ports').onclick=()=>{showPorts=!showPorts;$('toggle-ports').classList?.toggle?.('active',showPorts);$('cfg-show-ports').checked=showPorts;viewer3d?.setOptions({showPorts});if(layout&&technology)render(false);refreshConfigUI();persistActiveConfig();};
 
+function activeFilamentFrequencyGHz(){
+  const primaryId=(lastFrequencySource==='sim'||activeTab==='lmat')?'frequency':'cap-frequency';
+  const secondaryId=primaryId==='frequency'?'cap-frequency':'frequency';
+  const primaryVal=Number($(primaryId).value);
+  if(Number.isFinite(primaryVal)&&primaryVal>0)return primaryVal;
+  const secondaryVal=Number($(secondaryId).value);
+  if(Number.isFinite(secondaryVal)&&secondaryVal>0)return secondaryVal;
+  if(selectedSimulation?.frequency_hz>0)return selectedSimulation.frequency_hz/1e9;
+  if(networkResult?.frequency_hz>0)return networkResult.frequency_hz/1e9;
+  const startVal=Number($('network-start').value);
+  return Number.isFinite(startVal)&&startVal>0?startVal:2;
+}
+
+function activeFilamentWinding(){
+  const count=layout?.shapes?.length??0;
+  if(!count)return 0;
+  const preferredId=(lastFrequencySource==='sim'||activeTab==='lmat')?'sim-winding':'cap-winding';
+  const idx=Number($(preferredId).value);
+  return Number.isInteger(idx)&&idx>=0&&idx<count?idx:0;
+}
+
+function currentFilamentMeshSettings(){
+  const length=Number($('cell-length').value);
+  const width=Number($('cell-width').value);
+  const thickness=Number($('cell-thickness').value);
+  const trigger=Number($('cell-trigger').value);
+  const maxWidth=Number($('max-width-cells').value);
+  return {
+    length:Number.isFinite(length)&&length>0?length:50,
+    width:Number.isFinite(width)&&width>0?width:1.5,
+    thickness:Number.isFinite(thickness)&&thickness>0?thickness:0.5,
+    subdivision_trigger:Number.isFinite(trigger)&&trigger>0?trigger:(Number.isFinite(length)&&length>0?length:50),
+    max_width_cells:Number.isInteger(maxWidth)&&maxWidth>=1?maxWidth:500,
+  };
+}
+
+function computeFilamentRequestKey(){
+  const mesh=currentFilamentMeshSettings();
+  const auto=$('cell-policy').value==='automatic'?`auto:${$('cell-alpha').value}:${$('cell-beta').value}`:`man:${mesh.length}:${mesh.width}:${mesh.thickness}:${mesh.subdivision_trigger}`;
+  return `${layoutVersion}|w:${activeFilamentWinding()}|f:${activeFilamentFrequencyGHz()}|${auto}|mw:${mesh.max_width_cells}|lim:${$('filament-limit').value}`;
+}
+
+function requestFilamentCurrents(){
+  if(!showCurrent||!ready||!layout?.shapes?.length||busy||processLoading)return;
+  try{
+    const config=simulationRequest();
+    const ghz=activeFilamentFrequencyGHz();
+    const winding=activeFilamentWinding();
+    pendingFilamentKey=computeFilamentRequestKey();
+    filamentCurrentLoading=true;
+    filamentCurrentError=null;
+    if(layout&&technology)render(false);
+    $('status').textContent=`Solving filament current concentration at ${ghz} GHz…`;
+    send({action:'filament-currents',...config,winding,frequency_ghz:ghz});
+  }catch(e){
+    filamentCurrentLoading=false;
+    filamentCurrentError=e.message;
+    renderCurrentLegend($('current-legend'),{mode:'current',error:e.message,frequencyHz:activeFilamentFrequencyGHz()*1e9});
+    failure(e.message);
+  }
+}
+
+function scheduleFilamentCurrentRefresh(delayMs=180){
+  if(showFilaments&&!showCurrent&&layout&&technology){
+    render(false);
+    return;
+  }
+  if(!showCurrent||!layout?.shapes?.length)return;
+  if(typeof clearTimeout==='function'&&filamentRefreshTimer)clearTimeout(filamentRefreshTimer);
+  const token=++filamentTimerToken;
+  const run=()=>{
+    filamentRefreshTimer=null;
+    if(token!==filamentTimerToken||!showCurrent||busy||processLoading||!layout?.shapes?.length)return;
+    if(filamentCurrentKey!==computeFilamentRequestKey())requestFilamentCurrents();
+  };
+  if(delayMs<=0){run();return;}
+  filamentRefreshTimer=setTimeout(run,delayMs);
+}
+
+$('toggle-filaments').onclick=()=>{
+  showFilaments=!showFilaments;
+  $('toggle-filaments').classList?.toggle?.('active',showFilaments);
+  $('toggle-filaments').setAttribute('aria-pressed',String(showFilaments));
+  if(layout&&technology)render(false);
+};
+
+$('toggle-current').onclick=()=>{
+  showCurrent=!showCurrent;
+  $('toggle-current').classList?.toggle?.('active',showCurrent);
+  $('toggle-current').setAttribute('aria-pressed',String(showCurrent));
+  if(showCurrent){
+    if(layout&&technology){
+      if(filamentCurrentResult&&filamentCurrentKey===computeFilamentRequestKey()){
+        render(false);
+      }else{
+        render(false);
+        requestFilamentCurrents();
+      }
+    }
+  }else{
+    filamentTimerToken++;
+    if(typeof clearTimeout==='function'&&filamentRefreshTimer){clearTimeout(filamentRefreshTimer);filamentRefreshTimer=null;}
+    filamentCurrentLoading=false;filamentCurrentError=null;
+    if(layout&&technology)render(false);
+    else renderCurrentLegend($('current-legend'),null);
+  }
+};
+
+function drawFilamentOverlay(svg){
+  const legend=$('current-legend');
+  if((!showFilaments&&!showCurrent)||!layout?.shapes?.length||!technology){
+    renderCurrentLegend(legend,null);
+    return;
+  }
+  const group=svgElement('g',{'data-overlay':'filaments'});
+  const theme=currentTheme();
+  const mesh=currentFilamentMeshSettings();
+  const activeKey=computeFilamentRequestKey();
+  const hasSolved=Boolean(filamentCurrentResult);
+
+  if(showCurrent&&hasSolved){
+    const agg=aggregateTopDownSlices(filamentCurrentResult,{
+      technology,
+      geometry:layout,
+      meshSettings:filamentCurrentResult.mesh??mesh,
+    });
+    renderFilamentOverlay(group,agg,{
+      showFilaments,
+      showCurrent:true,
+      hiddenLayers,
+      theme,
+    });
+    renderCurrentLegend(legend,{
+      ...agg,
+      stale:filamentCurrentLoading||filamentCurrentKey!==activeKey,
+      error:filamentCurrentError,
+    });
+  }else if(showCurrent){
+    if(showFilaments){
+      const geom=buildGeometricFilamentSlices(layout,technology,mesh);
+      renderFilamentOverlay(group,geom,{showFilaments:true,showCurrent:false,hiddenLayers,theme});
+    }
+    renderCurrentLegend(legend,{
+      mode:'current',
+      loading:filamentCurrentLoading||(!filamentCurrentError&&busy),
+      error:filamentCurrentError,
+      frequencyHz:activeFilamentFrequencyGHz()*1e9,
+    });
+  }else{
+    const geom=buildGeometricFilamentSlices(layout,technology,mesh);
+    renderFilamentOverlay(group,geom,{showFilaments:true,showCurrent:false,hiddenLayers,theme});
+    renderCurrentLegend(legend,null);
+  }
+  svg.append(group);
+}
+
 function drawPortMarkers(svg,bounds){
   if(!showPorts||!layout?.shapes?.length||!bounds)return;
   const span=Math.max(bounds[2]-bounds[0],bounds[3]-bounds[1],10);
   const r=Math.max(0.8,span*0.017),fs=Math.max(2.5,span*0.036);
   const g=svgElement('g',{'data-overlay':'ports'});
   layout.shapes.forEach((shape)=>{
-    const ox=shape.origin?.[0]??0,oy=shape.origin?.[1]??0;
-    const recs=[...segmentRecords(shape.segments)].filter(s=>s.metal<technology.metals.length&&s.points?.length>=2);
-    if(!recs.length)return;
-    const a=recs[0].points[0],b=recs.at(-1).points[1];
-    const p1=a?[a[0]+ox,a[1]+oy]:null,p2=b?[b[0]+ox,b[1]+oy]:null;
-    for(const [idx,pt] of [[1,p1],[2,p2]]){
-      if(!pt||!Number.isFinite(pt[0])||!Number.isFinite(pt[1]))continue;
-      const cx=pt[0],cy=-pt[1];
+    const terminals=shapePortEndpoints(shape,technology.metals.length);
+    if(!terminals)return;
+    for(const [idx,pt] of [[1,terminals.first],[2,terminals.last]]){
+      if(!pt||!Number.isFinite(pt.x)||!Number.isFinite(pt.y))continue;
+      const cx=pt.x,cy=-pt.y;
       g.append(svgElement('circle',{cx,cy,r,fill:'#0b1117',stroke:idx===1?'#38bdf8':'#34d399','stroke-width':r*0.42}));
       g.append(svgElement('text',{x:cx+r*1.35,y:cy+fs*0.35,fill:idx===1?'#38bdf8':'#34d399','font-size':fs,'font-family':'monospace','font-weight':'700'},`${shape.name}:P${idx}`));
     }
@@ -760,6 +1029,7 @@ function render(resetCamera=true){
 
   const totalSegs=layout.shapes.reduce((n,s)=>n+[...segmentRecords(s.segments)].length,0);
   if(!fullPreview.bounds){
+    renderCurrentLegend($('current-legend'),null);
     if(resetCamera){initialView=[0,-technology.domain.y,technology.domain.x,technology.domain.y];view=[...initialView];setView();}
     $('legend').replaceChildren();$('footprint').textContent='No visible geometry';$('segments').textContent=String(totalSegs);
     $('resistance').textContent=layout.shapes.map(s=>`${s.name}: ${s.resistance_dc.toFixed(3)} Ω`).join(' · ')||'—';
@@ -769,6 +1039,7 @@ function render(resetCamera=true){
   const [x0,y0,x1,y1]=fullPreview.bounds;
   const w=Math.max(1,x1-x0),h=Math.max(1,y1-y0),padding=Math.max(w,h)*.16;
   if(resetCamera){initialView=[x0-padding,-y1-padding,w+padding*2,h+padding*2];view=[...initialView];setView();}
+  drawFilamentOverlay($('preview'));
   drawPortMarkers($('preview'),fullPreview.bounds);
 
   $('layout-title').textContent=$('native-command').value.trim()?$('native-command').value.match(/[^ \t\r\n\f\v,]+/)[0].toUpperCase():$('kind').selectedOptions[0].textContent.toUpperCase();
@@ -874,7 +1145,9 @@ $('selfres-search').onclick=()=>{try{const req=portRequest('network');clearSelfR
 $('selfres-csv').onclick=()=>{try{download(resonanceHistoryCSV(selfResonanceSamples,selfResonanceResult),'reASITIC-SELFRES-history.csv','text/csv');}catch(e){failure(e.message);}};
 
 function automaticCells(){return $('cell-policy').value==='automatic'?{automatic_cells:{alpha:Number($('cell-alpha').value),beta:Number($('cell-beta').value)}}:{};}
-$('cell-policy').onchange=()=>{setBusy(busy);refreshConfigUI();persistActiveConfig();};
+$('cell-policy').onchange=()=>{setBusy(busy);refreshConfigUI();persistActiveConfig();scheduleFilamentCurrentRefresh(0);};
+$('sim-winding').onchange=()=>{lastFrequencySource='sim';scheduleFilamentCurrentRefresh(0);};
+$('cap-winding').onchange=()=>{lastFrequencySource='cap';scheduleFilamentCurrentRefresh(0);};
 
 function simulationRequest(){
   const o=options();
@@ -1244,6 +1517,9 @@ function handleCanonicalChange(canonId){
   if(canonId==='rf-plot-mode'||canonId==='matrix-view-kind'||canonId==='matrix-view-format')renderNetworkMatricesAndPlots();
   if(canonId==='frequency-scale')renderPlot();
   if(canonId==='loaded-real'||canonId==='loaded-imag')clearLoadedPort();
+  if(canonId==='cap-frequency'){lastFrequencySource='cap';scheduleFilamentCurrentRefresh();}
+  if(canonId==='frequency'){lastFrequencySource='sim';scheduleFilamentCurrentRefresh();}
+  if(canonId==='cell-length'||canonId==='cell-width'||canonId==='cell-thickness')scheduleFilamentCurrentRefresh();
   refreshConfigUI();
   persistActiveConfig();
 }
@@ -1289,7 +1565,10 @@ for(const [canonId,mirrorId] of CONFIG_MIRROR_PAIRS){
 
 for(const id of CONFIG_DIRECT_IDS){
   const el=$(id);
-  const onDirect=()=>{refreshConfigUI();persistActiveConfig();};
+  const onDirect=()=>{
+    refreshConfigUI();persistActiveConfig();
+    if(['cell-trigger','max-width-cells','cell-alpha','cell-beta','filament-limit'].includes(id))scheduleFilamentCurrentRefresh();
+  };
   el.onchange=onDirect;
   el.oninput=onDirect;
 }

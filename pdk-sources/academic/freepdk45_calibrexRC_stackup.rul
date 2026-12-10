@@ -1,0 +1,305 @@
+//
+// Generated on Fri Aug 31 02:40:41 2007 by xCalibrate v2006.1_19.19 Tue Mar  7 12:29:27 PST 2006
+//
+// Comments: 
+//
+// xRC rule file for FreePDK45
+//
+// Technology name: techFreePDK45
+// Precision: 1000
+// DBU Size: 1e-09
+// DB Magnification: 1
+// Capacitance Units: ff
+// Background Dielectric: 1
+//
+
+include $PDK_DIR/ncsu_basekit/techfile/calibre/calibreLVS.rul
+
+VARIABLE m34RS 1
+VARIABLE m36RS 0
+VARIABLE m37RS 1
+VARIABLE m33RS 0
+#ifndef $XCAL_MAXD_MODE
+#define $XCAL_MAXD_MODE smart // set max_distance type unless already set from shell - smart, classic or maximum
+#endif // ifndef $XCAL_MAXD_MODE
+#ifdef $XCAL_MAXD_MODE smart
+    VARIABLE MAXDISTANCE_poly 0.25
+    VARIABLE MAXWIDTH_poly 0.25
+    VARIABLE MAXENCLOSE_poly 0.25
+    VARIABLE MAXRADIUS_poly 500
+
+    VARIABLE MAXDISTANCE_metal1 1.43
+    VARIABLE MAXWIDTH_metal1 1.43
+    VARIABLE MAXENCLOSE_metal1 1.43
+    VARIABLE MAXRADIUS_metal1 415
+
+    VARIABLE MAXDISTANCE_metal2 0.28
+    VARIABLE MAXWIDTH_metal2 0.28
+    VARIABLE MAXENCLOSE_metal2 0.28
+    VARIABLE MAXRADIUS_metal2 500
+
+    VARIABLE MAXDISTANCE_metal3 0.28
+    VARIABLE MAXWIDTH_metal3 0.28
+    VARIABLE MAXENCLOSE_metal3 0.28
+    VARIABLE MAXRADIUS_metal3 500
+
+    VARIABLE MAXDISTANCE_metal4 0.56
+    VARIABLE MAXWIDTH_metal4 0.56
+    VARIABLE MAXENCLOSE_metal4 0.56
+    VARIABLE MAXRADIUS_metal4 500
+
+    VARIABLE MAXDISTANCE_metal5 0.56
+    VARIABLE MAXWIDTH_metal5 0.56
+    VARIABLE MAXENCLOSE_metal5 0.56
+    VARIABLE MAXRADIUS_metal5 500
+
+    VARIABLE MAXDISTANCE_metal6 0.56
+    VARIABLE MAXWIDTH_metal6 0.56
+    VARIABLE MAXENCLOSE_metal6 0.56
+    VARIABLE MAXRADIUS_metal6 500
+
+    VARIABLE MAXDISTANCE_metal7 1.6
+    VARIABLE MAXWIDTH_metal7 1.6
+    VARIABLE MAXENCLOSE_metal7 1.6
+    VARIABLE MAXRADIUS_metal7 500
+
+    VARIABLE MAXDISTANCE_metal8 1.6
+    VARIABLE MAXWIDTH_metal8 1.6
+    VARIABLE MAXENCLOSE_metal8 1.6
+    VARIABLE MAXRADIUS_metal8 500
+
+    VARIABLE MAXDISTANCE_metal9 3 // Warning; value less than true two-pitch (exceeded limits)
+    VARIABLE MAXWIDTH_metal9 3 // Warning; value less than true two-pitch (exceeded limits)
+    VARIABLE MAXENCLOSE_metal9 3 // Warning; value less than true two-pitch (exceeded limits)
+    VARIABLE MAXRADIUS_metal9 430
+
+    VARIABLE MAXDISTANCE_metal10 3 // Warning; value less than true two-pitch (exceeded limits)
+    VARIABLE MAXWIDTH_metal10 3 // Warning; value less than true two-pitch (exceeded limits)
+    VARIABLE MAXENCLOSE_metal10 3 // Warning; value less than true two-pitch (exceeded limits)
+    VARIABLE MAXRADIUS_metal10 430
+
+#endif // ifdef $XCAL_MAXD_MODE smart
+#ifdef $XCAL_MAXD_MODE classic
+    VARIABLE MAXDISTANCE_poly 3
+    VARIABLE MAXWIDTH_poly 3
+    VARIABLE MAXENCLOSE_poly 3
+    VARIABLE MAXRADIUS_poly 3
+
+    VARIABLE MAXDISTANCE_metal1 3
+    VARIABLE MAXWIDTH_metal1 3
+    VARIABLE MAXENCLOSE_metal1 3
+    VARIABLE MAXRADIUS_metal1 3
+
+    VARIABLE MAXDISTANCE_metal2 3
+    VARIABLE MAXWIDTH_metal2 3
+    VARIABLE MAXENCLOSE_metal2 3
+    VARIABLE MAXRADIUS_metal2 3
+
+    VARIABLE MAXDISTANCE_metal3 3
+    VARIABLE MAXWIDTH_metal3 3
+    VARIABLE MAXENCLOSE_metal3 3
+    VARIABLE MAXRADIUS_metal3 3
+
+    VARIABLE MAXDISTANCE_metal4 3
+    VARIABLE MAXWIDTH_metal4 3
+    VARIABLE MAXENCLOSE_metal4 3
+    VARIABLE MAXRADIUS_metal4 3
+
+    VARIABLE MAXDISTANCE_metal5 3
+    VARIABLE MAXWIDTH_metal5 3
+    VARIABLE MAXENCLOSE_metal5 3
+    VARIABLE MAXRADIUS_metal5 3
+
+    VARIABLE MAXDISTANCE_metal6 3
+    VARIABLE MAXWIDTH_metal6 3
+    VARIABLE MAXENCLOSE_metal6 3
+    VARIABLE MAXRADIUS_metal6 3
+
+    VARIABLE MAXDISTANCE_metal7 3
+    VARIABLE MAXWIDTH_metal7 3
+    VARIABLE MAXENCLOSE_metal7 3
+    VARIABLE MAXRADIUS_metal7 3
+
+    VARIABLE MAXDISTANCE_metal8 3
+    VARIABLE MAXWIDTH_metal8 3
+    VARIABLE MAXENCLOSE_metal8 3
+    VARIABLE MAXRADIUS_metal8 3
+
+    VARIABLE MAXDISTANCE_metal9 3
+    VARIABLE MAXWIDTH_metal9 3
+    VARIABLE MAXENCLOSE_metal9 3
+    VARIABLE MAXRADIUS_metal9 3
+
+    VARIABLE MAXDISTANCE_metal10 3
+    VARIABLE MAXWIDTH_metal10 3
+    VARIABLE MAXENCLOSE_metal10 3
+    VARIABLE MAXRADIUS_metal10 3
+
+#endif // ifdef $XCAL_MAXD_MODE classic
+#ifdef $XCAL_MAXD_MODE maximum
+    VARIABLE MAXDISTANCE_poly 5
+    VARIABLE MAXWIDTH_poly 0.2
+    VARIABLE MAXENCLOSE_poly 5
+    VARIABLE MAXRADIUS_poly 500
+
+    VARIABLE MAXDISTANCE_metal1 4.15
+    VARIABLE MAXWIDTH_metal1 0.26
+    VARIABLE MAXENCLOSE_metal1 4.15
+    VARIABLE MAXRADIUS_metal1 415
+
+    VARIABLE MAXDISTANCE_metal2 5
+    VARIABLE MAXWIDTH_metal2 0.28
+    VARIABLE MAXENCLOSE_metal2 5
+    VARIABLE MAXRADIUS_metal2 500
+
+    VARIABLE MAXDISTANCE_metal3 5
+    VARIABLE MAXWIDTH_metal3 0.28
+    VARIABLE MAXENCLOSE_metal3 5
+    VARIABLE MAXRADIUS_metal3 500
+
+    VARIABLE MAXDISTANCE_metal4 5
+    VARIABLE MAXWIDTH_metal4 0.56
+    VARIABLE MAXENCLOSE_metal4 5
+    VARIABLE MAXRADIUS_metal4 500
+
+    VARIABLE MAXDISTANCE_metal5 5
+    VARIABLE MAXWIDTH_metal5 0.56
+    VARIABLE MAXENCLOSE_metal5 5
+    VARIABLE MAXRADIUS_metal5 500
+
+    VARIABLE MAXDISTANCE_metal6 5
+    VARIABLE MAXWIDTH_metal6 0.56
+    VARIABLE MAXENCLOSE_metal6 5
+    VARIABLE MAXRADIUS_metal6 500
+
+    VARIABLE MAXDISTANCE_metal7 5
+    VARIABLE MAXWIDTH_metal7 1.6
+    VARIABLE MAXENCLOSE_metal7 5
+    VARIABLE MAXRADIUS_metal7 500
+
+    VARIABLE MAXDISTANCE_metal8 5
+    VARIABLE MAXWIDTH_metal8 1.6
+    VARIABLE MAXENCLOSE_metal8 5
+    VARIABLE MAXRADIUS_metal8 500
+
+    VARIABLE MAXDISTANCE_metal9 4.3
+    VARIABLE MAXWIDTH_metal9 3.2
+    VARIABLE MAXENCLOSE_metal9 4.3
+    VARIABLE MAXRADIUS_metal9 430
+
+    VARIABLE MAXDISTANCE_metal10 4.3
+    VARIABLE MAXWIDTH_metal10 3.2
+    VARIABLE MAXENCLOSE_metal10 4.3
+    VARIABLE MAXRADIUS_metal10 430
+
+#endif // ifdef $XCAL_MAXD_MODE maximum
+
+// Following line(s) should be in your rulesfile
+ UNIT LENGTH 1e-6
+ UNIT CAPACITANCE ff
+// Above line(s) should be in your rulesfile
+
+// 
+// Background dielectric = 1
+// 
+// Profile = field
+// Layers =  (field_base field_base_diel poly poly_diel metal1 metal1_diel metal2 metal2_diel metal3 metal3_diel metal4 metal4_diel metal5 metal5_diel metal6 metal6_diel metal7 metal7_diel metal8 metal8_diel metal9 metal9_diel metal10 metal10_diel)
+// 
+//     Z-COORD              NAME TYPE THICKNESS   DIEL   WIDTH   SPACE  ENC
+//                                                                
+//  --- 14.0900 ---------------------------------------------------
+//  |               metal10_diel   D    2.0000   2.5000      
+//  --- 12.0900 ---------------------------------------------------
+//  |                    metal10   C    2.0000           0.8000  0.8000 
+//  --- 10.0900 ---------------------------------------------------
+//  |                metal9_diel   D    2.0000   2.5000      
+//  --- 8.0900  ---------------------------------------------------
+//  |                     metal9   C    2.0000           0.8000  0.8000 
+//  --- 6.0900  ---------------------------------------------------
+//  |                metal8_diel   D    0.8200   2.5000      
+//  --- 5.2700  ---------------------------------------------------
+//  |                     metal8   C    0.8000           0.4000  0.4000 
+//  --- 4.4700  ---------------------------------------------------
+//  |                metal7_diel   D    0.8200   2.5000      
+//  --- 3.6500  ---------------------------------------------------
+//  |                     metal7   C    0.8000           0.4000  0.4000 
+//  --- 2.8500  ---------------------------------------------------
+//  |                metal6_diel   D    0.2900   2.5000      
+//  --- 2.5600  ---------------------------------------------------
+//  |                     metal6   C    0.2800           0.1400  0.1400 
+//  --- 2.2800  ---------------------------------------------------
+//  |                metal5_diel   D    0.2900   2.5000      
+//  --- 1.9900  ---------------------------------------------------
+//  |                     metal5   C    0.2800           0.1400  0.1400 
+//  --- 1.7100  ---------------------------------------------------
+//  |                metal4_diel   D    0.2900   2.5000      
+//  --- 1.4200  ---------------------------------------------------
+//  |                     metal4   C    0.2800           0.1400  0.1400 
+//  --- 1.1400  ---------------------------------------------------
+//  |                metal3_diel   D    0.1200   2.5000      
+//  --- 1.0200  ---------------------------------------------------
+//  |                     metal3   C    0.1400           0.0700  0.0700 
+//  --- 0.8800  ---------------------------------------------------
+//  |                metal2_diel   D    0.1200   2.5000      
+//  --- 0.7600  ---------------------------------------------------
+//  |                     metal2   C    0.1400           0.0700  0.0700 
+//  --- 0.6200  ---------------------------------------------------
+//  |                metal1_diel   D    0.1200   2.5000      
+//  --- 0.5000  ---------------------------------------------------
+//  |                     metal1   C    0.1300           0.0650  0.6500 
+//  --- 0.3700  ---------------------------------------------------
+//  |                  poly_diel   D    0.0850   2.5000      
+//  --- 0.2850  ---------------------------------------------------
+//  |                       poly   C    0.0850           0.0500  0.0750 
+//  --- 0.2000  ---------------------------------------------------
+//  |            field_base_diel   D    0.2000   3.9000      
+//  --- 0.0000  ---------------------------------------------------
+//  |                 field_base   B    1.0000
+//  --- -1.0000 ---------------------------------------------------
+
+PEX PROFILE default // for inductance extraction and radial shielding - need all layers in capacitance order statement
+poly 0.2 0.285
+metal1 0.37 0.5
+metal2 0.62 0.76
+metal3 0.88 1.02
+metal4 1.14 1.42
+metal5 1.71 1.99
+metal6 2.28 2.56
+metal7 2.85 3.65
+metal8 4.47 5.27
+metal9 6.09 8.09
+metal10 10.09 12.09
+
+
+PEX MINIMUM PATH WIDTH 0.045 // = 0.05 - .005
+
+PEX THICKNESS poly NOMINAL 0.085000
+
+PEX THICKNESS metal1 NOMINAL 0.130000
+
+PEX THICKNESS metal2 NOMINAL 0.140000
+
+PEX THICKNESS metal3 NOMINAL 0.140000
+
+PEX THICKNESS metal4 NOMINAL 0.280000
+
+PEX THICKNESS metal5 NOMINAL 0.280000
+
+PEX THICKNESS metal6 NOMINAL 0.280000
+
+PEX THICKNESS metal7 NOMINAL 0.800000
+
+PEX THICKNESS metal8 NOMINAL 0.800000
+
+PEX THICKNESS metal9 NOMINAL 2.000000
+
+PEX THICKNESS metal10 NOMINAL 2.000000
+
+#ifndef XCALIBRATE_EXCLUDE_PROFILE_field
+//
+//  model: 2  target: intrinsicp  profile: field  layers: field_base,poly
+//
+CAPACITANCE INTRINSIC PLATE poly MASK
+[
+    PROPERTY C
+    C = 0.179207 * area()
