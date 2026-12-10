@@ -1,0 +1,44 @@
+{
+  "id": "T02_gf180_sq_base",
+  "tech": "gf180mcuD",
+  "analysis_type": "pi2",
+  "ports": [
+    {
+      "name": "P1",
+      "role": "P1",
+      "x": 176,
+      "y": 331,
+      "layer": 5,
+      "edge_midpoint_err_um": 0.0
+    },
+    {
+      "name": "P2",
+      "role": "P2",
+      "x": 211,
+      "y": 346,
+      "layer": 4,
+      "edge_midpoint_err_um": 0.0
+    }
+  ],
+  "run_ads_rf": true,
+  "freq_start_ghz": 0.5,
+  "freq_stop_ghz": 40.0,
+  "freq_step_ghz": 0.5,
+  "bbox_um": [
+    176,
+    176,
+    336,
+    346
+  ],
+  "polygon_counts_by_mask": {
+    "5": 13,
+    "4": 2,
+    "103": 361
+  },
+  "total_polygons": 376,
+  "gds_bytes": 24174,
+  "resistance_dc_by_shape": {
+    "A": 6.347465373961219
+  },
+  "max_pin_edge_err_um": 0.0
+}

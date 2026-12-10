@@ -1,0 +1,1295 @@
+{
+  "total_batch_wall_sec": 416.7,
+  "counts": {
+    "mw": 18,
+    "rf": 8,
+    "fem": 1
+  },
+  "mw": {
+    "T01_sg13_sq_base": {
+      "case_id": "T01_sg13_sq_base",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T01_sg13_sq_base_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T01_sg13_sq_base_mw.afs",
+      "timing_sec": {
+        "wall_total": 103.234,
+        "t_ltd2legacy": 0.289,
+        "t_mesh": 2.332,
+        "t_solve": 98.947
+      },
+      "solver_meta": {
+        "matrix_size": 1284,
+        "matrix_size_reduced": 780,
+        "threads": 12,
+        "em_sample_count": 9,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "35.6111 GHz",
+          "1.59722 GHz",
+          "6.16898 GHz",
+          "18.0556 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 1.051,
+        "via_poly_count": 25,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 189,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9965477328584323,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T02_gf180_sq_base": {
+      "case_id": "T02_gf180_sq_base",
+      "mode": "mw",
+      "stack": "gf180mcuD",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T02_gf180_sq_base_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T02_gf180_sq_base_mw.afs",
+      "timing_sec": {
+        "wall_total": 61.745,
+        "t_ltd2legacy": 0.307,
+        "t_mesh": 1.114,
+        "t_solve": 58.75
+      },
+      "solver_meta": {
+        "matrix_size": 232,
+        "matrix_size_reduced": 205,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "35.6111 GHz",
+          "3.79167 GHz",
+          "10.375 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.20600000000000002,
+        "via_poly_count": 361,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 201,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9976281949363378,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T03_cmos_sq_eddy": {
+      "case_id": "T03_cmos_sq_eddy",
+      "mode": "mw",
+      "stack": "CMOS",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T03_cmos_sq_eddy_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T03_cmos_sq_eddy_mw.afs",
+      "timing_sec": {
+        "wall_total": 126.991,
+        "t_ltd2legacy": 0.3,
+        "t_mesh": 1.761,
+        "t_solve": 123.401
+      },
+      "solver_meta": {
+        "matrix_size": 1782,
+        "matrix_size_reduced": 1065,
+        "threads": 12,
+        "em_sample_count": 7,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "35.6111 GHz",
+          "1.59722 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 1.008,
+        "via_poly_count": 36,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 249,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999904162623773,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T04_sg13_oct_sp": {
+      "case_id": "T04_sg13_oct_sp",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T04_sg13_oct_sp_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T04_sg13_oct_sp_mw.afs",
+      "timing_sec": {
+        "wall_total": 7.302,
+        "t_ltd2legacy": 0.246,
+        "t_mesh": 1.339,
+        "t_solve": 4.205
+      },
+      "solver_meta": {
+        "matrix_size": 148,
+        "matrix_size_reduced": 120,
+        "threads": 12,
+        "em_sample_count": 5,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.198,
+        "via_poly_count": 0,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 185,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.997663763850217,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T05_sg13_symsq": {
+      "case_id": "T05_sg13_symsq",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T05_sg13_symsq_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T05_sg13_symsq_mw.afs",
+      "timing_sec": {
+        "wall_total": 15.662,
+        "t_ltd2legacy": 0.24,
+        "t_mesh": 1.118,
+        "t_solve": 12.791
+      },
+      "solver_meta": {
+        "matrix_size": 402,
+        "matrix_size_reduced": 299,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "3.79167 GHz",
+          "35.6111 GHz",
+          "1.04861 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.241,
+        "via_poly_count": 100,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 205,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.995902432118578,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T06_sg13_symoct": {
+      "case_id": "T06_sg13_symoct",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T06_sg13_symoct_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T06_sg13_symoct_mw.afs",
+      "timing_sec": {
+        "wall_total": 24.353,
+        "t_ltd2legacy": 0.272,
+        "t_mesh": 0.99,
+        "t_solve": 21.623
+      },
+      "solver_meta": {
+        "matrix_size": 580,
+        "matrix_size_reduced": 385,
+        "threads": 12,
+        "em_sample_count": 11,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "4.88889 GHz",
+          "35.6111 GHz",
+          "9.27778 GHz",
+          "20.25 GHz",
+          "10.0093 GHz",
+          "2.69444 GHz",
+          "7.08333 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.185,
+        "via_poly_count": 100,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 169,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9967750707456032,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T07_sg13_sq_wide": {
+      "case_id": "T07_sg13_sq_wide",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T07_sg13_sq_wide_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T07_sg13_sq_wide_mw.afs",
+      "timing_sec": {
+        "wall_total": 17.485,
+        "t_ltd2legacy": 0.819,
+        "t_mesh": 2.079,
+        "t_solve": 12.653
+      },
+      "solver_meta": {
+        "matrix_size": 250,
+        "matrix_size_reduced": 220,
+        "threads": 12,
+        "em_sample_count": 11,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "33.4167 GHz",
+          "3.79167 GHz",
+          "20.25 GHz",
+          "1.04861 GHz",
+          "11.4722 GHz",
+          "37.8056 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.592,
+        "via_poly_count": 81,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 229,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9919438213215516,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T08_sg13_sq_tight": {
+      "case_id": "T08_sg13_sq_tight",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T08_sg13_sq_tight_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T08_sg13_sq_tight_mw.afs",
+      "timing_sec": {
+        "wall_total": 39.468,
+        "t_ltd2legacy": 0.584,
+        "t_mesh": 2.095,
+        "t_solve": 34.692
+      },
+      "solver_meta": {
+        "matrix_size": 670,
+        "matrix_size_reduced": 437,
+        "threads": 12,
+        "em_sample_count": 13,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "3.79167 GHz",
+          "2.14583 GHz",
+          "35.6111 GHz",
+          "32.6852 GHz",
+          "30.7346 GHz",
+          "37.8056 GHz",
+          "9.27778 GHz",
+          "22.4444 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.647,
+        "via_poly_count": 9,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 321,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.996073615713354,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T09_gf180_sq_tight": {
+      "case_id": "T09_gf180_sq_tight",
+      "mode": "mw",
+      "stack": "gf180mcuD",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T09_gf180_sq_tight_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T09_gf180_sq_tight_mw.afs",
+      "timing_sec": {
+        "wall_total": 22.563,
+        "t_ltd2legacy": 0.395,
+        "t_mesh": 1.569,
+        "t_solve": 18.967
+      },
+      "solver_meta": {
+        "matrix_size": 346,
+        "matrix_size_reduced": 308,
+        "threads": 12,
+        "em_sample_count": 10,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "3.79167 GHz",
+          "35.6111 GHz",
+          "38.537 GHz",
+          "32.6852 GHz",
+          "20.25 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.42800000000000005,
+        "via_poly_count": 81,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 229,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9982656634422514,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T10_sg13_mmsq": {
+      "case_id": "T10_sg13_mmsq",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T10_sg13_mmsq_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T10_sg13_mmsq_mw.afs",
+      "timing_sec": {
+        "wall_total": 83.368,
+        "t_ltd2legacy": 0.4,
+        "t_mesh": 2.324,
+        "t_solve": 78.971
+      },
+      "solver_meta": {
+        "matrix_size": 1030,
+        "matrix_size_reduced": 655,
+        "threads": 12,
+        "em_sample_count": 18,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "20.25 GHz",
+          "3.79167 GHz",
+          "33.4167 GHz",
+          "36.7083 GHz",
+          "36.1597 GHz",
+          "30.125 GHz",
+          "38.3542 GHz",
+          "23.5417 GHz",
+          "19.1528 GHz",
+          "12.5694 GHz",
+          "1.59722 GHz",
+          "3.42593 GHz",
+          "15.4954 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.627,
+        "via_poly_count": 16,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 289,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 1.068210512578233,
+        "passive": false,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T11_sg13_ring_mmw": {
+      "case_id": "T11_sg13_ring_mmw",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T11_sg13_ring_mmw_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T11_sg13_ring_mmw_mw.afs",
+      "timing_sec": {
+        "wall_total": 33.791,
+        "t_ltd2legacy": 0.328,
+        "t_mesh": 1.085,
+        "t_solve": 30.732
+      },
+      "solver_meta": {
+        "matrix_size": 94,
+        "matrix_size_reduced": 74,
+        "threads": 12,
+        "em_sample_count": 6,
+        "em_sample_freqs": [
+          "1 GHz",
+          "60 GHz",
+          "40.3333 GHz",
+          "20.6667 GHz",
+          "53.4444 GHz",
+          "4.27778 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.253,
+        "via_poly_count": 0,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 105,
+        "f_min_ghz": 1.0,
+        "f_max_ghz": 60.00000000000001,
+        "max_singular_value": 0.9980455745589153,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T12_sg13_wire": {
+      "case_id": "T12_sg13_wire",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T12_sg13_wire_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T12_sg13_wire_mw.afs",
+      "timing_sec": {
+        "wall_total": 8.07,
+        "t_ltd2legacy": 0.512,
+        "t_mesh": 1.168,
+        "t_solve": 4.691
+      },
+      "solver_meta": {
+        "matrix_size": 16,
+        "matrix_size_reduced": 16,
+        "threads": 12,
+        "em_sample_count": 5,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "2.69444 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.595,
+        "via_poly_count": 0,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 75,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9997146341922364,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T13_sg13_coupled": {
+      "case_id": "T13_sg13_coupled",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 4,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T13_sg13_coupled_mw.s4p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T13_sg13_coupled_mw.afs",
+      "timing_sec": {
+        "wall_total": 5.744,
+        "t_ltd2legacy": 0.362,
+        "t_mesh": 1.099,
+        "t_solve": 2.531
+      },
+      "solver_meta": {
+        "matrix_size": 32,
+        "matrix_size_reduced": 32,
+        "threads": 12,
+        "em_sample_count": 5,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "4.88889 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.553,
+        "via_poly_count": 0,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 95,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999616246526838,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T14_sg13_trans": {
+      "case_id": "T14_sg13_trans",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 4,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T14_sg13_trans_mw.s4p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T14_sg13_trans_mw.afs",
+      "timing_sec": {
+        "wall_total": 116.65,
+        "t_ltd2legacy": 0.355,
+        "t_mesh": 2.555,
+        "t_solve": 111.841
+      },
+      "solver_meta": {
+        "matrix_size": 1740,
+        "matrix_size_reduced": 1056,
+        "threads": 12,
+        "em_sample_count": 11,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "35.6111 GHz",
+          "7.08333 GHz",
+          "3.79167 GHz",
+          "18.0556 GHz",
+          "1.04861 GHz",
+          "10.375 GHz",
+          "9.27778 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.286,
+        "via_poly_count": 32,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 269,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9997907301522138,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T15_sg13_balun_n5": {
+      "case_id": "T15_sg13_balun_n5",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 4,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T15_sg13_balun_n5_mw.s4p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T15_sg13_balun_n5_mw.afs",
+      "timing_sec": {
+        "wall_total": 33.434,
+        "t_ltd2legacy": 0.922,
+        "t_mesh": 1.617,
+        "t_solve": 28.995
+      },
+      "solver_meta": {
+        "matrix_size": 648,
+        "matrix_size_reduced": 496,
+        "threads": 12,
+        "em_sample_count": 10,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "33.4167 GHz",
+          "10.375 GHz",
+          "3.79167 GHz",
+          "20.25 GHz",
+          "15.8611 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.418,
+        "via_poly_count": 96,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 325,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999076261731815,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T16_bicmos_sq_eddy": {
+      "case_id": "T16_bicmos_sq_eddy",
+      "mode": "mw",
+      "stack": "BiCMOS",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T16_bicmos_sq_eddy_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T16_bicmos_sq_eddy_mw.afs",
+      "timing_sec": {
+        "wall_total": 43.377,
+        "t_ltd2legacy": 0.297,
+        "t_mesh": 1.173,
+        "t_solve": 40.094
+      },
+      "solver_meta": {
+        "matrix_size": 946,
+        "matrix_size_reduced": 578,
+        "threads": 12,
+        "em_sample_count": 11,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "3.79167 GHz",
+          "35.6111 GHz",
+          "31.2222 GHz",
+          "11.4722 GHz",
+          "18.0556 GHz",
+          "22.4444 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.428,
+        "via_poly_count": 16,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 237,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.998427732968217,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T17_bicmos_symsq_eddy": {
+      "case_id": "T17_bicmos_symsq_eddy",
+      "mode": "mw",
+      "stack": "BiCMOS",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T17_bicmos_symsq_eddy_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T17_bicmos_symsq_eddy_mw.afs",
+      "timing_sec": {
+        "wall_total": 65.289,
+        "t_ltd2legacy": 0.728,
+        "t_mesh": 1.689,
+        "t_solve": 61.183
+      },
+      "solver_meta": {
+        "matrix_size": 1682,
+        "matrix_size_reduced": 1019,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "35.6111 GHz",
+          "2.69444 GHz",
+          "4.88889 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.456,
+        "via_poly_count": 32,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 186,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9990736554376012,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T18_sg13_large_40g": {
+      "case_id": "T18_sg13_large_40g",
+      "mode": "mw",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "MW",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T18_sg13_large_40g_mw.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T18_sg13_large_40g_mw.afs",
+      "timing_sec": {
+        "wall_total": 66.757,
+        "t_ltd2legacy": 0.421,
+        "t_mesh": 2.981,
+        "t_solve": 61.777
+      },
+      "solver_meta": {
+        "matrix_size": 1852,
+        "matrix_size_reduced": 1177,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "33.4167 GHz",
+          "3.79167 GHz",
+          "20.25 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": false,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.401,
+        "via_poly_count": 36,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 257,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9937919928559263,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    }
+  },
+  "rf": {
+    "T01_sg13_sq_base": {
+      "case_id": "T01_sg13_sq_base",
+      "mode": "rf",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "RF",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T01_sg13_sq_base_rf.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T01_sg13_sq_base_rf.afs",
+      "timing_sec": {
+        "wall_total": 42.882,
+        "t_ltd2legacy": 0.257,
+        "t_mesh": 1.747,
+        "t_solve": 39.413
+      },
+      "solver_meta": {
+        "matrix_size": 1284,
+        "matrix_size_reduced": 780,
+        "threads": 12,
+        "em_sample_count": 5,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": true,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.951,
+        "via_poly_count": 25,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 181,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9965477328584323,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T02_gf180_sq_base": {
+      "case_id": "T02_gf180_sq_base",
+      "mode": "rf",
+      "stack": "gf180mcuD",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "RF",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T02_gf180_sq_base_rf.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T02_gf180_sq_base_rf.afs",
+      "timing_sec": {
+        "wall_total": 41.216,
+        "t_ltd2legacy": 0.241,
+        "t_mesh": 0.933,
+        "t_solve": 38.545
+      },
+      "solver_meta": {
+        "matrix_size": 232,
+        "matrix_size_reduced": 205,
+        "threads": 12,
+        "em_sample_count": 7,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "35.6111 GHz",
+          "2.69444 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": true,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.179,
+        "via_poly_count": 361,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 181,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9976272171648631,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T03_cmos_sq_eddy": {
+      "case_id": "T03_cmos_sq_eddy",
+      "mode": "rf",
+      "stack": "CMOS",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "RF",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T03_cmos_sq_eddy_rf.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T03_cmos_sq_eddy_rf.afs",
+      "timing_sec": {
+        "wall_total": 43.125,
+        "t_ltd2legacy": 0.256,
+        "t_mesh": 1.493,
+        "t_solve": 39.922
+      },
+      "solver_meta": {
+        "matrix_size": 1782,
+        "matrix_size_reduced": 1065,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "33.4167 GHz",
+          "20.25 GHz",
+          "3.79167 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": true,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.985,
+        "via_poly_count": 36,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 273,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9999916532114659,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T07_sg13_sq_wide": {
+      "case_id": "T07_sg13_sq_wide",
+      "mode": "rf",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "RF",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T07_sg13_sq_wide_rf.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T07_sg13_sq_wide_rf.afs",
+      "timing_sec": {
+        "wall_total": 4.073,
+        "t_ltd2legacy": 0.229,
+        "t_mesh": 0.999,
+        "t_solve": 1.42
+      },
+      "solver_meta": {
+        "matrix_size": 250,
+        "matrix_size_reduced": 220,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "3.79167 GHz",
+          "33.4167 GHz",
+          "20.25 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": true,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.182,
+        "via_poly_count": 81,
+        "vas_enabled": true
+      },
+      "diagnostics": {
+        "n_freqs": 225,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9919433215685022,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T08_sg13_sq_tight": {
+      "case_id": "T08_sg13_sq_tight",
+      "mode": "rf",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "RF",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T08_sg13_sq_tight_rf.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T08_sg13_sq_tight_rf.afs",
+      "timing_sec": {
+        "wall_total": 5.666,
+        "t_ltd2legacy": 0.233,
+        "t_mesh": 1.223,
+        "t_solve": 2.775
+      },
+      "solver_meta": {
+        "matrix_size": 670,
+        "matrix_size_reduced": 437,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "3.79167 GHz",
+          "2.14583 GHz",
+          "33.4167 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": true,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.192,
+        "via_poly_count": 9,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 349,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.999762156694785,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T11_sg13_ring_mmw": {
+      "case_id": "T11_sg13_ring_mmw",
+      "mode": "rf",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "RF",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T11_sg13_ring_mmw_rf.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T11_sg13_ring_mmw_rf.afs",
+      "timing_sec": {
+        "wall_total": 26.197,
+        "t_ltd2legacy": 0.261,
+        "t_mesh": 0.672,
+        "t_solve": 23.625
+      },
+      "solver_meta": {
+        "matrix_size": 94,
+        "matrix_size_reduced": 74,
+        "threads": 12,
+        "em_sample_count": 5,
+        "em_sample_freqs": [
+          "1 GHz",
+          "60 GHz",
+          "40.3333 GHz",
+          "20.6667 GHz",
+          "7.55556 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": true,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.163,
+        "via_poly_count": 0,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 117,
+        "f_min_ghz": 1.0,
+        "f_max_ghz": 60.00000000000001,
+        "max_singular_value": 0.9980456128251884,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T16_bicmos_sq_eddy": {
+      "case_id": "T16_bicmos_sq_eddy",
+      "mode": "rf",
+      "stack": "BiCMOS",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "RF",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T16_bicmos_sq_eddy_rf.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T16_bicmos_sq_eddy_rf.afs",
+      "timing_sec": {
+        "wall_total": 30.712,
+        "t_ltd2legacy": 1.104,
+        "t_mesh": 2.165,
+        "t_solve": 24.851
+      },
+      "solver_meta": {
+        "matrix_size": 946,
+        "matrix_size_reduced": 578,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "3.79167 GHz",
+          "35.6111 GHz",
+          "31.2222 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": false,
+        "quasistatic_matrix": true,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.8699999999999999,
+        "via_poly_count": 16,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 241,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9984207068803543,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    },
+    "T18_sg13_large_40g": {
+      "case_id": "T18_sg13_large_40g",
+      "mode": "rf",
+      "stack": "ihp_sg13g2",
+      "n_ports": 2,
+      "citi_file": "proj.afs",
+      "citi_mode": "RF",
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T18_sg13_large_40g_rf.s2p",
+      "raw_citi": "benchmarks/ads-accuracy/results/ads/raw/T18_sg13_large_40g_rf.afs",
+      "timing_sec": {
+        "wall_total": 10.514,
+        "t_ltd2legacy": 0.245,
+        "t_mesh": 1.647,
+        "t_solve": 7.219
+      },
+      "solver_meta": {
+        "matrix_size": 1852,
+        "matrix_size_reduced": 1177,
+        "threads": 12,
+        "em_sample_count": 8,
+        "em_sample_freqs": [
+          "500 MHz",
+          "40 GHz",
+          "26.8333 GHz",
+          "13.6667 GHz",
+          "7.08333 GHz",
+          "33.4167 GHz",
+          "3.79167 GHz",
+          "20.25 GHz"
+        ],
+        "adaptive_100pct": true,
+        "substrate_reused": true,
+        "quasistatic_matrix": true,
+        "banner_mode": "uW",
+        "license_checkout_sec": 0.332,
+        "via_poly_count": 36,
+        "vas_enabled": false
+      },
+      "diagnostics": {
+        "n_freqs": 237,
+        "f_min_ghz": 0.5,
+        "f_max_ghz": 40.0,
+        "max_singular_value": 0.9937914930073269,
+        "passive": true,
+        "max_reciprocity_err": 0.0
+      }
+    }
+  },
+  "fem": {
+    "T05_sg13_symsq": {
+      "case_id": "T05_sg13_symsq",
+      "mode": "fem_diff",
+      "status": "ok",
+      "z0_ohm": 100.0,
+      "touchstone": "benchmarks/ads-accuracy/results/ads/T05_sg13_symsq_fem_diff.s1p",
+      "solve_sec": 62.12,
+      "diff_metrics": [
+        {
+          "f_ghz": 1.0,
+          "Ld_nh": 1.8337416747838757,
+          "Rd_ohm": 2.486810073642033,
+          "Qd": 4.633139808417652
+        },
+        {
+          "f_ghz": 2.0,
+          "Ld_nh": 1.8149797541664356,
+          "Rd_ohm": 3.05149234384477,
+          "Qd": 7.474280017257735
+        },
+        {
+          "f_ghz": 5.0,
+          "Ld_nh": 1.9480971417016557,
+          "Rd_ohm": 4.74252615982204,
+          "Qd": 12.904784206986534
+        },
+        {
+          "f_ghz": 10.0,
+          "Ld_nh": 3.044137119315651,
+          "Rd_ohm": 16.049716924079732,
+          "Qd": 11.91726789425652
+        },
+        {
+          "f_ghz": 15.0,
+          "Ld_nh": -14.543522031038306,
+          "Rd_ohm": 2610.4424843756055,
+          "Qd": -0.5250813482024659
+        },
+        {
+          "f_ghz": 20.0,
+          "Ld_nh": -1.7864765515922756,
+          "Rd_ohm": 16.85278760654228,
+          "Qd": -13.32095731892802
+        }
+      ]
+    }
+  }
+}

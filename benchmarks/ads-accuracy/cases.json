@@ -1,0 +1,723 @@
+{
+  "schema_version": "1.0",
+  "study": "ASITIC (reASITIC) vs Keysight ADS Momentum RF/MW Accuracy Evaluation",
+  "reference_impedance_ohm": 50.0,
+  "default_sweep": {
+    "start_ghz": 0.5,
+    "stop_ghz": 40.0,
+    "step_ghz": 0.5,
+    "afs_max_samples": 35
+  },
+  "cases": [
+    {
+      "id": "T01_sg13_sq_base",
+      "short_id": "T01",
+      "family": "Square",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Baseline RF BiCMOS SQ; 50/20 ohm-cm eddy anchor + mesh sensitivity",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=TM2:EXIT=TM1:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": true,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "mesh_variants": [
+        {
+          "label": "coarse_w2p5_t1",
+          "length": 50.0,
+          "width": 2.5,
+          "thickness": 1.0,
+          "contact_length": 50.0,
+          "contact_width": 20.0
+        },
+        {
+          "label": "ultra_w1p5_t0p5",
+          "length": 50.0,
+          "width": 1.5,
+          "thickness": 0.5,
+          "contact_length": 50.0,
+          "contact_width": 20.0,
+          "freq_stride": 4
+        }
+      ],
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 1]}
+      ]
+    },
+    {
+      "id": "T02_gf180_sq_base",
+      "short_id": "T02",
+      "family": "Square",
+      "tech": "gf180mcuD",
+      "stress_regime": "Foundry 180nm CMOS SQ; thinner 1.19 um TM + 10 ohm-cm Si substrate",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=TM:EXIT=M4:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": true,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 0]}
+      ]
+    },
+    {
+      "id": "T03_cmos_sq_eddy",
+      "short_id": "T03",
+      "family": "Square",
+      "tech": "CMOS",
+      "stress_regime": "Extreme 1 mOhm-cm p++ Si substrate: massive eddy loss & inductive image screening",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=M5:EXIT=M4:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": true,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 0]}
+      ]
+    },
+    {
+      "id": "T04_sg13_oct_sp",
+      "short_id": "T04",
+      "family": "OctagonSpiral",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "8-sided octagonal spiral: 45-deg contact staircasing, single layer (no via)",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 1,
+          "cmd": "SPIRAL",
+          "keywords": "NAME=A:RAD=90:SIDES=8:W=10:S=5:N=3:METAL=TM2:XORG=166:YORG=166:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T05_sg13_symsq",
+      "short_id": "T05",
+      "family": "SymSquare",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Symmetric differential square: differential Qd, 4 crossover vias",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 16,
+          "cmd": "SYMSQ",
+          "keywords": "NAME=A:LEN=180:ILEN=20:W=10:S=5:N=3:METAL=TM2:METAL2=TM1:XORG=166:YORG=156:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T06_sg13_symoct",
+      "short_id": "T06",
+      "family": "SymOctagon",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Symmetric differential octagon: 45-deg segments + crossovers + Qd",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 17,
+          "cmd": "SYMPOLY",
+          "keywords": "NAME=A:RAD=90:ILEN=20:SIDES=8:W=10:S=5:N=3:METAL=TM2:METAL2=TM1:XORG=256:YORG=256:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T07_sg13_sq_wide",
+      "short_id": "T07",
+      "family": "WideTraceSQ",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Wide-trace high-crowding spiral (W=18 um): severe skin + proximity effect",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=220:WID=220:W=18:S=4:N=3:METAL=TM2:EXIT=TM1:XORG=146:YORG=146:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": true,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.5,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T08_sg13_sq_tight",
+      "short_id": "T08",
+      "family": "TightGapSQ",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Tight-spacing thick TM2 (S=2 um, t/S=1.5, N=5): sidewall inter-turn C & fSR",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 256,
+      "fft_y": 256,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=180:WID=180:W=6:S=2:N=5:METAL=TM2:EXIT=TM1:XORG=166:YORG=166:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": true,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T09_gf180_sq_tight",
+      "short_id": "T09",
+      "family": "TightGapSQ",
+      "tech": "gf180mcuD",
+      "stress_regime": "Tight-spacing CMOS (S=1.5 um, t/S=0.8, N=5): inter-turn + substrate C, low fSR",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 256,
+      "fft_y": 256,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=150:WID=150:W=5:S=1.5:N=5:METAL=TM:EXIT=M4:XORG=181:YORG=181:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.25,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T10_sg13_mmsq",
+      "short_id": "T10",
+      "family": "StackedMMSQ",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "2-layer stacked TM2+TM1 coil: vertical inter-layer C, z-offset, lumped series assumption",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 18,
+          "cmd": "MMSQUARE",
+          "keywords": "NAME=A:LEN=104:WID=104:W=8:S=4:N=4:METAL=TM2:EXIT=TM1:XORG=204:YORG=204:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "extra_vias": [
+        {
+          "via_index": 5,
+          "x0": 240.0,
+          "y0": 252.0,
+          "x1": 248.0,
+          "y1": 260.0,
+          "note": "4x4 TopVia2 bridge at exact TM2 seg15 / TM1 seg16 overlap (MMSQUARE omits via polygon)"
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T11_sg13_ring_mmw",
+      "short_id": "T11",
+      "family": "mmWaveRing",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "1-turn 16-sided mmWave loop (1-60 GHz): low-L, high-f skin & retardation",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 22,
+          "cmd": "RING",
+          "keywords": "NAME=A:RAD=60:W=10:GAP=10:SIDES=16:METAL=TM2:XORG=196:YORG=196:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 1.0,
+      "freq_stop_ghz": 60.0,
+      "freq_step_ghz": 1.0,
+      "afs_max_samples": 35,
+      "run_ads_rf": true,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 0.5,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T12_sg13_wire",
+      "short_id": "T12",
+      "family": "StraightWire",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Canonical 200 um straight wire: pure self-L, R(f), substrate C without corners/vias",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 2,
+          "cmd": "WIRE",
+          "keywords": "NAME=A:LEN=200:WID=10:METAL=TM2:XORG=156:YORG=251:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 25.0,
+        "width": 1.0,
+        "thickness": 0.5,
+        "contact_length": 25.0,
+        "contact_width": 10.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T13_sg13_coupled",
+      "short_id": "T13",
+      "family": "CoupledWires",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Parallel coupled 200 um wires (gap=4 um): pure M, k, proximity without corners",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 2,
+          "cmd": "WIRE",
+          "keywords": "NAME=P:LEN=200:WID=10:METAL=TM2:XORG=156:YORG=244:ORIENT=0:PHASE=1",
+          "answers": ""
+        },
+        {
+          "id": 2,
+          "cmd": "WIRE",
+          "keywords": "NAME=S:LEN=200:WID=10:METAL=TM2:XORG=156:YORG=258:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "trans",
+      "primary_shape": "P",
+      "secondary_shape": "S",
+      "ports": 4,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 25.0,
+        "width": 1.25,
+        "thickness": 1.0,
+        "contact_length": 25.0,
+        "contact_width": 10.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T14_sg13_trans",
+      "short_id": "T14",
+      "family": "PlanarTrans",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Planar interleaved 1:1 transformer: 4-port/2-winding L1, L2, M, k, Q1, Q2",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 3,
+          "cmd": "TRANS",
+          "keywords": "PNAME=P:SNAME=S:LEN=180:WID=180:W=8:S=4:NP=2:NS=2:METAL=TM2:EXIT=TM1:XORG=166:YORG=166:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "trans",
+      "primary_shape": "P",
+      "secondary_shape": "S",
+      "ports": 4,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T15_sg13_balun_n5",
+      "short_id": "T15",
+      "family": "Balun",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Symmetric interleaved Balun (N=5: 3T pri / 2T sec, 6 vias): asymmetric L1/L2, M, k",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 5,
+          "cmd": "BALUN",
+          "keywords": "NAME=B:LEN=200:W1=8:W2=8:S=4:N=5:METAL=TM2:METAL2=TM1:XORG=156:YORG=156:ORIENT=0",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "trans",
+      "primary_shape": "B-P",
+      "secondary_shape": "B-S",
+      "ports": 4,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 2.0,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    },
+    {
+      "id": "T16_bicmos_sq_eddy",
+      "short_id": "T16",
+      "family": "Square",
+      "tech": "BiCMOS",
+      "stress_regime": "2-layer eddy substrate (10 + 0.1 ohm-cm p+): 4-decade rho sweep, EDDY OFF vs ON m1/m2",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=160:WID=160:W=10:S=5:N=3:METAL=M3:EXIT=M2:XORG=176:YORG=176:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": true,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m1", "mode": 1, "layers": [0, 1]},
+        {"label": "eddy_on_m2", "mode": 2, "layers": [0, 1]}
+      ]
+    },
+    {
+      "id": "T17_bicmos_symsq_eddy",
+      "short_id": "T17",
+      "family": "SymSquare",
+      "tech": "BiCMOS",
+      "stress_regime": "Differential coil on 0.1 ohm-cm p+ BiCMOS: tests ASITIC EDDY mode 2 (general segments)",
+      "chip_x": 512,
+      "chip_y": 512,
+      "fft_x": 128,
+      "fft_y": 128,
+      "creators": [
+        {
+          "id": 16,
+          "cmd": "SYMSQ",
+          "keywords": "NAME=A:LEN=160:ILEN=20:W=10:S=4:N=2:METAL=M3:METAL2=M2:XORG=176:YORG=166:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": false,
+      "reasitic_mesh": {
+        "length": 50.0,
+        "width": 1.5,
+        "thickness": 1.0,
+        "contact_length": 50.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []},
+        {"label": "eddy_on_m2", "mode": 2, "layers": [0, 1]}
+      ]
+    },
+    {
+      "id": "T18_sg13_large_40g",
+      "short_id": "T18",
+      "family": "LargeCoil",
+      "tech": "ihp_sg13g2",
+      "stress_regime": "Large 300 um coil up to 40 GHz: l ~ 0.5-0.9 lambda_eff quasi-static breakdown & radiation",
+      "chip_x": 1024,
+      "chip_y": 1024,
+      "fft_x": 256,
+      "fft_y": 256,
+      "creators": [
+        {
+          "id": 0,
+          "cmd": "SQUARE",
+          "keywords": "NAME=A:LEN=300:WID=300:W=12:S=6:N=2:METAL=TM2:EXIT=TM1:XORG=362:YORG=362:ORIENT=0:PHASE=1",
+          "answers": ""
+        }
+      ],
+      "analysis_type": "pi2",
+      "primary_shape": "A",
+      "ports": 2,
+      "freq_start_ghz": 0.5,
+      "freq_stop_ghz": 40.0,
+      "freq_step_ghz": 0.5,
+      "afs_max_samples": 35,
+      "run_ads_rf": true,
+      "reasitic_mesh": {
+        "length": 60.0,
+        "width": 2.0,
+        "thickness": 1.0,
+        "contact_length": 60.0,
+        "contact_width": 20.0
+      },
+      "eddy_runs": [
+        {"label": "eddy_off", "mode": 0, "layers": []}
+      ]
+    }
+  ]
+}

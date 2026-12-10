@@ -1,0 +1,44 @@
+{
+  "id": "T08_sg13_sq_tight",
+  "tech": "ihp_sg13g2",
+  "analysis_type": "pi2",
+  "ports": [
+    {
+      "name": "P1",
+      "role": "P1",
+      "x": 166,
+      "y": 343,
+      "layer": 7,
+      "edge_midpoint_err_um": 0.0
+    },
+    {
+      "name": "P2",
+      "role": "P2",
+      "x": 201,
+      "y": 352,
+      "layer": 6,
+      "edge_midpoint_err_um": 0.0
+    }
+  ],
+  "run_ads_rf": true,
+  "freq_start_ghz": 0.5,
+  "freq_stop_ghz": 40.0,
+  "freq_step_ghz": 0.5,
+  "bbox_um": [
+    166,
+    166,
+    346,
+    352
+  ],
+  "polygon_counts_by_mask": {
+    "7": 21,
+    "6": 2,
+    "105": 9
+  },
+  "total_polygons": 32,
+  "gds_bytes": 2158,
+  "resistance_dc_by_shape": {
+    "A": 5.477222222222222
+  },
+  "max_pin_edge_err_um": 0.0
+}

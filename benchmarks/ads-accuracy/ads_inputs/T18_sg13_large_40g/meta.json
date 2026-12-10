@@ -1,0 +1,44 @@
+{
+  "id": "T18_sg13_large_40g",
+  "tech": "ihp_sg13g2",
+  "analysis_type": "pi2",
+  "ports": [
+    {
+      "name": "P1",
+      "role": "P1",
+      "x": 362,
+      "y": 656,
+      "layer": 7,
+      "edge_midpoint_err_um": 0.0
+    },
+    {
+      "name": "P2",
+      "role": "P2",
+      "x": 386,
+      "y": 674,
+      "layer": 6,
+      "edge_midpoint_err_um": 0.0
+    }
+  ],
+  "run_ads_rf": true,
+  "freq_start_ghz": 0.5,
+  "freq_stop_ghz": 40.0,
+  "freq_step_ghz": 0.5,
+  "bbox_um": [
+    362,
+    362,
+    662,
+    674
+  ],
+  "polygon_counts_by_mask": {
+    "7": 9,
+    "6": 2,
+    "105": 36
+  },
+  "total_polygons": 47,
+  "gds_bytes": 3118,
+  "resistance_dc_by_shape": {
+    "A": 2.0910555555555552
+  },
+  "max_pin_edge_err_um": 0.0
+}

@@ -1,0 +1,976 @@
+{
+  "total_cases": 18,
+  "total_wall_sec": 247.66,
+  "cases": [
+    {
+      "id": "T01_sg13_sq_base",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "coarse_w2p5_t1": {
+          "run_label": "coarse_w2p5_t1",
+          "mesh": {
+            "label": "coarse_w2p5_t1",
+            "length": 50.0,
+            "width": 2.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 432,
+          "green_evaluations_total": 0,
+          "wall_sec": 20.84,
+          "ms_per_freq": 260.5,
+          "max_sigma1_S": 0.9964973371161885,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.623869573881242,
+          "R_eff_2ghz_ohm": 2.0950384724920066,
+          "C_s1_2ghz_ff": 29.857806233180206,
+          "Q1_max": 21.216197624733475,
+          "f_Q1_max_ghz": 9.5,
+          "Qd_max": 33.821273631101235,
+          "f_Qd_max_ghz": 15.0,
+          "fSR1_ghz": 26.283060294555508,
+          "fSRd_ghz": 35.30896326779144
+        },
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 756,
+          "green_evaluations_total": 0,
+          "wall_sec": 91.252,
+          "ms_per_freq": 1140.65,
+          "max_sigma1_S": 0.9964973351905547,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.6254969956330805,
+          "R_eff_2ghz_ohm": 2.128331729042656,
+          "C_s1_2ghz_ff": 29.868060263598153,
+          "Q1_max": 20.074784966749903,
+          "f_Q1_max_ghz": 9.0,
+          "Qd_max": 30.787395053209284,
+          "f_Qd_max_ghz": 15.0,
+          "fSR1_ghz": 26.310025007125446,
+          "fSRd_ghz": 35.379573911257665
+        },
+        "eddy_on_m1": {
+          "run_label": "eddy_on_m1",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_on_m1",
+            "mode": 1,
+            "layers": [
+              0,
+              1
+            ]
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 756,
+          "green_evaluations_total": 179680,
+          "wall_sec": 91.323,
+          "ms_per_freq": 1141.54,
+          "max_sigma1_S": 0.9964971876093955,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.6256690031098027,
+          "R_eff_2ghz_ohm": 2.7188547875022744,
+          "C_s1_2ghz_ff": 29.287141650066083,
+          "Q1_max": 13.252818389104755,
+          "f_Q1_max_ghz": 10.5,
+          "Qd_max": 17.454212849877003,
+          "f_Qd_max_ghz": 18.0,
+          "fSR1_ghz": 26.31334366029038,
+          "fSRd_ghz": 35.38292101884129
+        },
+        "ultra_w1p5_t0p5": {
+          "run_label": "ultra_w1p5_t0p5",
+          "mesh": {
+            "label": "ultra_w1p5_t0p5",
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 0.5,
+            "contact_length": 50.0,
+            "contact_width": 20.0,
+            "freq_stride": 4
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 30,
+          "contacts": 36,
+          "filaments": 1512,
+          "green_evaluations_total": 0,
+          "wall_sec": 247.593,
+          "ms_per_freq": 8253.11,
+          "max_sigma1_S": 0.9964973323926718,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.6331559429275422,
+          "R_eff_2ghz_ohm": 2.114616127722744,
+          "C_s1_2ghz_ff": 29.86915731204381,
+          "Q1_max": 20.48686445883779,
+          "f_Q1_max_ghz": 8.5,
+          "Qd_max": 31.540961588182437,
+          "f_Qd_max_ghz": 14.5,
+          "fSR1_ghz": 25.834100752194438,
+          "fSRd_ghz": 35.84545045029203
+        }
+      }
+    },
+    {
+      "id": "T02_gf180_sq_base",
+      "tech": "gf180mcuD",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 0.5,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 504,
+          "green_evaluations_total": 0,
+          "wall_sec": 30.679,
+          "ms_per_freq": 383.48,
+          "max_sigma1_S": 0.9964720168084935,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.6669488074213026,
+          "R_eff_2ghz_ohm": 6.526741547562853,
+          "C_s1_2ghz_ff": 64.20137384250539,
+          "Q1_max": 6.362757365473178,
+          "f_Q1_max_ghz": 7.5,
+          "Qd_max": 9.609812062457118,
+          "f_Qd_max_ghz": 11.5,
+          "fSR1_ghz": 26.998939552831025,
+          "fSRd_ghz": 33.65633756610619
+        },
+        "eddy_on_m1": {
+          "run_label": "eddy_on_m1",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 0.5,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_on_m1",
+            "mode": 1,
+            "layers": [
+              0,
+              0
+            ]
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 504,
+          "green_evaluations_total": 163900,
+          "wall_sec": 30.583,
+          "ms_per_freq": 382.29,
+          "max_sigma1_S": 0.9964715670833716,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.6674847960826278,
+          "R_eff_2ghz_ohm": 7.12194486748202,
+          "C_s1_2ghz_ff": 62.47109048932,
+          "Q1_max": 5.4080170064837105,
+          "f_Q1_max_ghz": 7.5,
+          "Qd_max": 7.567157077610858,
+          "f_Qd_max_ghz": 12.0,
+          "fSR1_ghz": 26.9930894441046,
+          "fSRd_ghz": 33.6447575694167
+        }
+      }
+    },
+    {
+      "id": "T03_cmos_sq_eddy",
+      "tech": "CMOS",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 0.5,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 504,
+          "green_evaluations_total": 0,
+          "wall_sec": 30.343,
+          "ms_per_freq": 379.29,
+          "max_sigma1_S": 0.9999954396775971,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.656259643325387,
+          "R_eff_2ghz_ohm": 5.030037660620001,
+          "C_s1_2ghz_ff": 76.13428990521771,
+          "Q1_max": 9.629617473684283,
+          "f_Q1_max_ghz": 8.5,
+          "Qd_max": 15.268047528145717,
+          "f_Qd_max_ghz": 14.5,
+          "fSR1_ghz": 15.603369582429133,
+          "fSRd_ghz": 27.388591162640605
+        },
+        "eddy_on_m1": {
+          "run_label": "eddy_on_m1",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 0.5,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_on_m1",
+            "mode": 1,
+            "layers": [
+              0,
+              0
+            ]
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 504,
+          "green_evaluations_total": 103075,
+          "wall_sec": 30.879,
+          "ms_per_freq": 385.99,
+          "max_sigma1_S": 0.9999946066181942,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.656784816413315,
+          "R_eff_2ghz_ohm": 7.05462252234411,
+          "C_s1_2ghz_ff": 74.85299086510824,
+          "Q1_max": 5.63072795968182,
+          "f_Q1_max_ghz": 8.5,
+          "Qd_max": 7.16768184695561,
+          "f_Qd_max_ghz": 14.0,
+          "fSR1_ghz": 15.548828403614241,
+          "fSRd_ghz": 27.387587940161065
+        }
+      }
+    },
+    {
+      "id": "T04_sg13_oct_sp",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 2.0,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 34,
+          "filaments": 510,
+          "green_evaluations_total": 0,
+          "wall_sec": 41.914,
+          "ms_per_freq": 523.92,
+          "max_sigma1_S": 0.9977472098618567,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.1945382875696373,
+          "R_eff_2ghz_ohm": 1.526077196116402,
+          "C_s1_2ghz_ff": 24.33179840339431,
+          "Q1_max": 27.93627908931523,
+          "f_Q1_max_ghz": 13.0,
+          "Qd_max": 48.623974919494295,
+          "f_Qd_max_ghz": 22.0,
+          "fSR1_ghz": 35.98201936007499,
+          "fSRd_ghz": null
+        }
+      }
+    },
+    {
+      "id": "T05_sg13_symsq",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 2.0,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 46,
+          "filaments": 680,
+          "green_evaluations_total": 0,
+          "wall_sec": 78.771,
+          "ms_per_freq": 984.64,
+          "max_sigma1_S": 0.9960855285601725,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.9222345552627982,
+          "R_eff_2ghz_ohm": 2.45972718744554,
+          "C_s1_2ghz_ff": 32.11403477370724,
+          "Q1_max": 19.505809419395277,
+          "f_Q1_max_ghz": 8.5,
+          "Qd_max": 32.05181709904822,
+          "f_Qd_max_ghz": 13.5,
+          "fSR1_ghz": 22.536106762613304,
+          "fSRd_ghz": 27.45765204282932
+        }
+      }
+    },
+    {
+      "id": "T06_sg13_symoct",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 2.0,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 45,
+          "filaments": 665,
+          "green_evaluations_total": 0,
+          "wall_sec": 82.63,
+          "ms_per_freq": 1032.87,
+          "max_sigma1_S": 0.9968979892159856,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.6386288926653285,
+          "R_eff_2ghz_ohm": 2.0737578175049736,
+          "C_s1_2ghz_ff": 27.369907011656373,
+          "Q1_max": 22.9292164782563,
+          "f_Q1_max_ghz": 9.5,
+          "Qd_max": 36.74846752220124,
+          "f_Qd_max_ghz": 14.5,
+          "fSR1_ghz": 25.12144908160773,
+          "fSRd_ghz": 29.78710835638158
+        }
+      }
+    },
+    {
+      "id": "T07_sg13_sq_wide",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 2.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 48,
+          "filaments": 1008,
+          "green_evaluations_total": 0,
+          "wall_sec": 202.699,
+          "ms_per_freq": 2533.73,
+          "max_sigma1_S": 0.9917327010515087,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.9518022354888744,
+          "R_eff_2ghz_ohm": 1.8973742708277057,
+          "C_s1_2ghz_ff": 46.063239630915476,
+          "Q1_max": 18.01907775334496,
+          "f_Q1_max_ghz": 6.0,
+          "Qd_max": 26.815205803118197,
+          "f_Qd_max_ghz": 9.5,
+          "fSR1_ghz": 19.786949471287194,
+          "fSRd_ghz": 26.180068230744098
+        }
+      }
+    },
+    {
+      "id": "T08_sg13_sq_tight",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 68,
+          "filaments": 816,
+          "green_evaluations_total": 0,
+          "wall_sec": 116.996,
+          "ms_per_freq": 1462.45,
+          "max_sigma1_S": 0.9959026852650257,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 5.8585225329272745,
+          "R_eff_2ghz_ohm": 6.086378475871178,
+          "C_s1_2ghz_ff": 34.55049088480491,
+          "Q1_max": 12.455347569980335,
+          "f_Q1_max_ghz": 4.0,
+          "Qd_max": 19.18440819789382,
+          "f_Qd_max_ghz": 6.5,
+          "fSR1_ghz": 12.904867991246407,
+          "fSRd_ghz": 17.407027568978112
+        }
+      }
+    },
+    {
+      "id": "T09_gf180_sq_tight",
+      "tech": "gf180mcuD",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.25,
+            "thickness": 0.5,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 56,
+          "filaments": 448,
+          "green_evaluations_total": 0,
+          "wall_sec": 26.535,
+          "ms_per_freq": 331.68,
+          "max_sigma1_S": 0.99745259213233,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 5.009037331702589,
+          "R_eff_2ghz_ohm": 19.545042109909875,
+          "C_s1_2ghz_ff": 54.26603837716019,
+          "Q1_max": 4.45334302004581,
+          "f_Q1_max_ghz": 4.5,
+          "Qd_max": 7.300686683378978,
+          "f_Qd_max_ghz": 7.5,
+          "fSR1_ghz": 15.70492995218266,
+          "fSRd_ghz": 19.996839659397097
+        }
+      }
+    },
+    {
+      "id": "T10_sg13_mmsq",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 2.0,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 50,
+          "filaments": 500,
+          "green_evaluations_total": 0,
+          "wall_sec": 30.619,
+          "ms_per_freq": 382.74,
+          "max_sigma1_S": 0.9966957740641011,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 2.834204769412372,
+          "R_eff_2ghz_ohm": 5.705125707865947,
+          "C_s1_2ghz_ff": 12.97812356082208,
+          "Q1_max": 8.003677490375528,
+          "f_Q1_max_ghz": 6.5,
+          "Qd_max": 8.299785907869277,
+          "f_Qd_max_ghz": 6.5,
+          "fSR1_ghz": 15.0905835423446,
+          "fSRd_ghz": 15.424837738348183
+        }
+      }
+    },
+    {
+      "id": "T11_sg13_ring_mmw",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 0.5,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 60,
+          "contacts": 15,
+          "filaments": 630,
+          "green_evaluations_total": 0,
+          "wall_sec": 56.7,
+          "ms_per_freq": 944.99,
+          "max_sigma1_S": 0.9981970959928866,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 0.20228194656355442,
+          "R_eff_2ghz_ohm": 0.40467613005143094,
+          "C_s1_2ghz_ff": 12.68008512061138,
+          "Q1_max": 50.920931571798256,
+          "f_Q1_max_ghz": 40.0,
+          "Qd_max": 65.02834047346808,
+          "f_Qd_max_ghz": 59.0,
+          "fSR1_ghz": null,
+          "fSRd_ghz": null
+        }
+      }
+    },
+    {
+      "id": "T12_sg13_wire",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 25.0,
+            "width": 1.0,
+            "thickness": 0.5,
+            "contact_length": 25.0,
+            "contact_width": 10.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 8,
+          "filaments": 480,
+          "green_evaluations_total": 0,
+          "wall_sec": 39.951,
+          "ms_per_freq": 499.39,
+          "max_sigma1_S": 0.9997148189871002,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 0.16232182143197554,
+          "R_eff_2ghz_ohm": 0.24149324314543721,
+          "C_s1_2ghz_ff": 9.122467509316367,
+          "Q1_max": 68.83160605834901,
+          "f_Q1_max_ghz": 40.0,
+          "Qd_max": 78.01067446699093,
+          "f_Qd_max_ghz": 40.0,
+          "fSR1_ghz": null,
+          "fSRd_ghz": null
+        }
+      }
+    },
+    {
+      "id": "T13_sg13_coupled",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "trans",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 25.0,
+            "width": 1.0,
+            "thickness": 0.5,
+            "contact_length": 25.0,
+            "contact_width": 10.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 16,
+          "filaments": 960,
+          "green_evaluations_total": 0,
+          "wall_sec": 244.397,
+          "ms_per_freq": 3054.97,
+          "max_sigma1_S": 0.9910746187888538,
+          "passive_ok": true,
+          "L1_5ghz_nh": 0.15846245058476938,
+          "L2_5ghz_nh": 0.15844253831573693,
+          "M_5ghz_nh": 0.09985785967714055,
+          "k_5ghz": 0.6302069287120853,
+          "Q1_5ghz": 16.114599065834504,
+          "Q2_5ghz": 16.120017521231162
+        }
+      }
+    },
+    {
+      "id": "T14_sg13_trans",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "trans",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 2.0,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 56,
+          "filaments": 672,
+          "green_evaluations_total": 0,
+          "wall_sec": 66.515,
+          "ms_per_freq": 831.44,
+          "max_sigma1_S": 0.9850364958598451,
+          "passive_ok": true,
+          "L1_5ghz_nh": 1.2328275790915773,
+          "L2_5ghz_nh": 1.2355565388065382,
+          "M_5ghz_nh": 0.8628044823143871,
+          "k_5ghz": 0.6990848817659226,
+          "Q1_5ghz": 13.519591290959257,
+          "Q2_5ghz": 13.827642358860402
+        }
+      }
+    },
+    {
+      "id": "T15_sg13_balun_n5",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "trans",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 2.0,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 74,
+          "filaments": 876,
+          "green_evaluations_total": 0,
+          "wall_sec": 169.605,
+          "ms_per_freq": 2120.07,
+          "max_sigma1_S": 0.9827402071173408,
+          "passive_ok": true,
+          "L1_5ghz_nh": 2.078736055422444,
+          "L2_5ghz_nh": 1.1239087568901713,
+          "M_5ghz_nh": 1.1531523261000938,
+          "k_5ghz": 0.7544343907641383,
+          "Q1_5ghz": 13.455480655268415,
+          "Q2_5ghz": 12.509631127895327
+        }
+      }
+    },
+    {
+      "id": "T16_bicmos_sq_eddy",
+      "tech": "BiCMOS",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 504,
+          "green_evaluations_total": 0,
+          "wall_sec": 30.39,
+          "ms_per_freq": 379.88,
+          "max_sigma1_S": 0.9953248370349981,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.6445041967971907,
+          "R_eff_2ghz_ohm": 3.5969659661369198,
+          "C_s1_2ghz_ff": 82.33853247442816,
+          "Q1_max": 8.683530540514822,
+          "f_Q1_max_ghz": 6.0,
+          "Qd_max": 15.566115955108833,
+          "f_Qd_max_ghz": 10.5,
+          "fSR1_ghz": 22.730677175990614,
+          "fSRd_ghz": 26.401797741544815
+        },
+        "eddy_on_m1": {
+          "run_label": "eddy_on_m1",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_on_m1",
+            "mode": 1,
+            "layers": [
+              0,
+              1
+            ]
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 504,
+          "green_evaluations_total": 169870,
+          "wall_sec": 30.43,
+          "ms_per_freq": 380.37,
+          "max_sigma1_S": 0.9953240382161129,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.645152832788902,
+          "R_eff_2ghz_ohm": 4.254657388795497,
+          "C_s1_2ghz_ff": 79.99115239924645,
+          "Q1_max": 6.707916636085964,
+          "f_Q1_max_ghz": 6.0,
+          "Qd_max": 10.036719430632884,
+          "f_Qd_max_ghz": 10.5,
+          "fSR1_ghz": 22.716941853125906,
+          "fSRd_ghz": 26.393771003984305
+        },
+        "eddy_on_m2": {
+          "run_label": "eddy_on_m2",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_on_m2",
+            "mode": 2,
+            "layers": [
+              0,
+              1
+            ]
+          },
+          "num_freqs": 80,
+          "contacts": 36,
+          "filaments": 504,
+          "green_evaluations_total": 3053250,
+          "wall_sec": 31.423,
+          "ms_per_freq": 392.79,
+          "max_sigma1_S": 0.9953241222032567,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.6492184339959017,
+          "R_eff_2ghz_ohm": 9.566945109691998,
+          "C_s1_2ghz_ff": 80.67984802748933,
+          "Q1_max": 2.251167303019671,
+          "f_Q1_max_ghz": 4.0,
+          "Qd_max": 2.4426948108837347,
+          "f_Qd_max_ghz": 5.5,
+          "fSR1_ghz": 21.282147801888986,
+          "fSRd_ghz": 24.779205724692318
+        }
+      }
+    },
+    {
+      "id": "T17_bicmos_symsq_eddy",
+      "tech": "BiCMOS",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 32,
+          "filaments": 441,
+          "green_evaluations_total": 0,
+          "wall_sec": 23.965,
+          "ms_per_freq": 299.56,
+          "max_sigma1_S": 0.9973605202481288,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.007301640205431,
+          "R_eff_2ghz_ohm": 2.642633161691026,
+          "C_s1_2ghz_ff": 65.73396683396284,
+          "Q1_max": 10.018395651369923,
+          "f_Q1_max_ghz": 8.5,
+          "Qd_max": 18.77340568560887,
+          "f_Qd_max_ghz": 14.5,
+          "fSR1_ghz": 31.951665832079623,
+          "fSRd_ghz": 37.61603512645483
+        },
+        "eddy_on_m2": {
+          "run_label": "eddy_on_m2",
+          "mesh": {
+            "length": 50.0,
+            "width": 1.5,
+            "thickness": 1.0,
+            "contact_length": 50.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_on_m2",
+            "mode": 2,
+            "layers": [
+              0,
+              1
+            ]
+          },
+          "num_freqs": 80,
+          "contacts": 32,
+          "filaments": 441,
+          "green_evaluations_total": 2220070,
+          "wall_sec": 24.98,
+          "ms_per_freq": 312.25,
+          "max_sigma1_S": 0.9973603556870552,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 1.0084906811653787,
+          "R_eff_2ghz_ohm": 5.935174840282468,
+          "C_s1_2ghz_ff": 65.8471186634977,
+          "Q1_max": 2.497208312167525,
+          "f_Q1_max_ghz": 5.5,
+          "Qd_max": 2.731825441153625,
+          "f_Qd_max_ghz": 8.0,
+          "fSR1_ghz": 30.55449304796957,
+          "fSRd_ghz": 36.06819309272748
+        }
+      }
+    },
+    {
+      "id": "T18_sg13_large_40g",
+      "tech": "ihp_sg13g2",
+      "analysis_type": "pi2",
+      "runs": {
+        "eddy_off": {
+          "run_label": "eddy_off",
+          "mesh": {
+            "length": 60.0,
+            "width": 2.0,
+            "thickness": 1.0,
+            "contact_length": 60.0,
+            "contact_width": 20.0
+          },
+          "eddy": {
+            "label": "eddy_off",
+            "mode": 0,
+            "layers": []
+          },
+          "num_freqs": 80,
+          "contacts": 41,
+          "filaments": 738,
+          "green_evaluations_total": 0,
+          "wall_sec": 92.341,
+          "ms_per_freq": 1154.26,
+          "max_sigma1_S": 0.9946074778232733,
+          "passive_ok": true,
+          "L_eff_2ghz_nh": 2.506556147365014,
+          "R_eff_2ghz_ohm": 2.382006543424033,
+          "C_s1_2ghz_ff": 56.96978705639893,
+          "Q1_max": 16.61765010434089,
+          "f_Q1_max_ghz": 5.0,
+          "Qd_max": 28.351189530109885,
+          "f_Qd_max_ghz": 9.0,
+          "fSR1_ghz": 16.032625741391925,
+          "fSRd_ghz": 22.207543420594202
+        }
+      }
+    }
+  ]
+}

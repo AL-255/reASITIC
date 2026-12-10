@@ -1,0 +1,44 @@
+{
+  "id": "T17_bicmos_symsq_eddy",
+  "tech": "BiCMOS",
+  "analysis_type": "pi2",
+  "ports": [
+    {
+      "name": "P1",
+      "role": "P1",
+      "x": 181,
+      "y": 266,
+      "layer": 3,
+      "edge_midpoint_err_um": 0.0
+    },
+    {
+      "name": "P2",
+      "role": "P2",
+      "x": 181,
+      "y": 246,
+      "layer": 3,
+      "edge_midpoint_err_um": 0.0
+    }
+  ],
+  "run_ads_rf": false,
+  "freq_start_ghz": 0.5,
+  "freq_stop_ghz": 40.0,
+  "freq_step_ghz": 0.5,
+  "bbox_um": [
+    176,
+    176,
+    336,
+    336
+  ],
+  "polygon_counts_by_mask": {
+    "3": 17,
+    "2": 3,
+    "100": 32
+  },
+  "total_polygons": 52,
+  "gds_bytes": 3438,
+  "resistance_dc_by_shape": {
+    "A": 2.476891778620272
+  },
+  "max_pin_edge_err_um": 0.0
+}

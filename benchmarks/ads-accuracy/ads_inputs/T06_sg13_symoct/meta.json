@@ -1,0 +1,44 @@
+{
+  "id": "T06_sg13_symoct",
+  "tech": "ihp_sg13g2",
+  "analysis_type": "pi2",
+  "ports": [
+    {
+      "name": "P1",
+      "role": "P1",
+      "x": 340.588038998538,
+      "y": 266,
+      "layer": 7,
+      "edge_midpoint_err_um": 0.0
+    },
+    {
+      "name": "P2",
+      "role": "P2",
+      "x": 340.588038998538,
+      "y": 246.00000000000085,
+      "layer": 7,
+      "edge_midpoint_err_um": 0.0
+    }
+  ],
+  "run_ads_rf": false,
+  "freq_start_ghz": 0.5,
+  "freq_stop_ghz": 40.0,
+  "freq_step_ghz": 0.5,
+  "bbox_um": [
+    166,
+    156,
+    346,
+    356
+  ],
+  "polygon_counts_by_mask": {
+    "7": 31,
+    "6": 6,
+    "105": 100
+  },
+  "total_polygons": 137,
+  "gds_bytes": 8878,
+  "resistance_dc_by_shape": {
+    "A": 1.72415847926516
+  },
+  "max_pin_edge_err_um": 0.0
+}

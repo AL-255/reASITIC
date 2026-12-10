@@ -71,6 +71,14 @@ and reASITIC (`tests/gf180-technology.mjs`, `tests/open-pdk-stacks.mjs`).
   SPICE, Calibre xRC, and DRC reference files with exact commit SHAs and cross-verification notes
   are archived under `pdk-sources/{ihp,sky130,ics55,academic}/` (`PROVENANCE.md` in each directory).
 
+## EM Accuracy Study vs. Keysight ADS Momentum & 3D FEM
+
+An 18-structure, 4-process electromagnetic accuracy study comparing ASITIC (`reASITIC`, parity-verified against live original `asitic.linux.2.2`) against licensed **Keysight ADS 2024u2.1** (**18 Momentum MW full-wave**, **8 Momentum RF quasi-static**, and **1 3D FEM differential** simulations) is documented in [**`docs/ASITIC_VS_ADS_ACCURACY_REPORT.md`**](docs/ASITIC_VS_ADS_ACCURACY_REPORT.md), with reproducible scripts, `.ltd` stackups, GDSII/Touchstone datasets, and 6 publication figures under `benchmarks/ads-accuracy/`:
+
+- **Quasi-static inductance accuracy**: `1.16%` median $|L_{\text{qs}}|$ error across 16 clean standard-resistivity structures (`-0.3%` to `+0.7%` on standard planar spirals).
+- **Systematic $f_{SR}$ bias**: `+17.2%` median $f_{SR,1}$ overprediction on thick foundry metals due to ASITIC's zero-thickness same-layer capacitance (`potential.cpp:81`).
+- **3-way full-wave vs. quasi-static decomposition & eddy currents**: Quantifies when `EDDY OFF` outperforms ASITIC's `EDDY ON` (`50–0.1 Ω·cm`), where both ASITIC and ADS RF miss magnetic image screening (`1 mΩ·cm` p++ Si), and where full-wave ADS MW / FEM sign-off is required (`MMSQ`, `SYMPOLY`, mmWave `>40 GHz`, and 4-port floating baluns).
+
 ## Performance Architecture & Compile-Time Options (`REASITIC_OPT_*`)
 
 Production builds enable **10 compile-time optimization switches** (7 C++ macros in
