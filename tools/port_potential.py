@@ -185,6 +185,25 @@ void transform_potential_grid(ComplexValue* grid,int nx,int ny,ComplexValue* scr
 '''
     text = text.replace(fft_old, fft_new, 1)
 
+    # Physics mode: exact 3D conducting-slab layered Green's function + Ewald
+    # open-wafer high-pass split (1 - exp(-(k*sigma)^2)), removing finite-box
+    # Neumann wall artifacts while retaining exact 1/r FFT panel integration.
+    sample_old = '    const auto sample=[&](double k,bool y_axis) {'
+    sample_new = (
+        '    const double ewald_sigma=0.1*(g.width<g.height?g.width:g.height);\n'
+        '    const auto physics_sample=[&](double k) -> ComplexValue {\n'
+        '        const double ks=k*ewald_sigma;\n'
+        '        const double w_hi=ks<10.0?(1.0-::exp(-(ks*ks))):1.0;\n'
+        '        const ComplexValue v=physics_green_3d(source,target,g.metals,g.layers.view(),g.layer_count,k);\n'
+        '        return {v.real*w_hi,v.imag*w_hi};\n'
+        '    };\n'
+        '    const bool use_physics=reasitic::physics_mode();\n'
+        '    const auto sample=[&](double k,bool y_axis) {\n'
+        '        if(use_physics)return physics_sample(k);'
+    )
+    assert text.count(sample_old) == 1
+    text = text.replace(sample_old, sample_new, 1)
+
     # Optimization 3: Hoist metal parameters out of the 2D loop, exploit exact
     # (x,y)<->(y,x) symmetry on square chips (2x fewer spectral evaluations),
     # and divide once by exact (x*x)*(y*y).
@@ -234,8 +253,9 @@ void transform_potential_grid(ComplexValue* grid,int nx,int ny,ComplexValue* scr
         '                    for(int j=0;j<8;++j) {\n'
         '                        const double u=mid+half_du*cheb8_x[j];\n'
         '                        const double u2=u*u,u4=u2*u2,kj=u4*u4;\n'
-        '                        const auto z=a_xy?potential_spectral_a(sl_h,tl_h,g.layer_count-1,kj,sh_xy,th_xy,g.layers):\n'
-        '                                          potential_spectral_b(sl_h,tl_h,g.layer_count-1,kj,sh_xy,th_xy,g.layers);\n'
+        '                        const auto z=use_physics?physics_sample(kj):\n'
+        '                                     (a_xy?potential_spectral_a(sl_h,tl_h,g.layer_count-1,kj,sh_xy,th_xy,g.layers):\n'
+        '                                           potential_spectral_b(sl_h,tl_h,g.layer_count-1,kj,sh_xy,th_xy,g.layers));\n'
         '                        vals[j]={kj*z.real,kj*z.imag};\n'
         '                        if(!__builtin_isfinite(vals[j].real) || !__builtin_isfinite(vals[j].imag)) { ok=false;break; }\n'
         '                    }\n'
@@ -290,8 +310,9 @@ void transform_potential_grid(ComplexValue* grid,int nx,int ny,ComplexValue* scr
         '            for(int y=y_start;y<g.ny;++y) {\n'
         '                const double ky=static_cast<double>(y)*pi_over_h;\n'
         '                const double k=::sqrt(kx*kx+ky*ky);\n'
-        '                auto z=a_xy?potential_spectral_a(sl_h,tl_h,g.layer_count-1,k,sh_xy,th_xy,g.layers):\n'
-        '                            potential_spectral_b(sl_h,tl_h,g.layer_count-1,k,sh_xy,th_xy,g.layers);\n'
+        '                auto z=use_physics?physics_sample(k):\n'
+        '                       (a_xy?potential_spectral_a(sl_h,tl_h,g.layer_count-1,k,sh_xy,th_xy,g.layers):\n'
+        '                             potential_spectral_b(sl_h,tl_h,g.layer_count-1,k,sh_xy,th_xy,g.layers));\n'
         '                const double denom=x2*(static_cast<double>(y)*static_cast<double>(y));\n'
         '                z={z.real/denom,z.imag/denom};\n'
         '                out.xy[x*stride+y]=z;\n'
@@ -309,11 +330,13 @@ void transform_potential_grid(ComplexValue* grid,int nx,int ny,ComplexValue* scr
     assert 'x87::' not in text and 'asm(' not in text and 'long double' not in text
     prefix = '''// Generated from the pinned recovered Green equations; do not edit.
 #include "portable_potential.hpp"
+#include "engine.hpp"
 #include "numerical_policy.hpp"
 #include "opt_config.hpp"
 #include "simd_math.hpp"
 extern "C" double tanh(double);
 extern "C" double sin(double);
+extern "C" double cos(double);
 extern "C" double exp(double);
 extern "C" double sqrt(double);
 namespace reasitic::portable_green {
@@ -321,6 +344,7 @@ using namespace asitic;
 static_assert(sizeof(ComplexValue)==16,"ComplexValue must be two contiguous doubles");
 inline double binary64(double x){return x;}
 inline double abs_double(double x){return x<0?-x:x;}
+inline ComplexValue c_mul(ComplexValue a,ComplexValue b){return {a.real*b.real-a.imag*b.imag,a.real*b.imag+a.imag*b.real};}
 inline ComplexValue divide(ComplexValue a,ComplexValue b){
     if(b.imag==0)return {a.real/b.real,a.imag/b.real};
     if(abs_double(b.imag)>=abs_double(b.real)){
@@ -330,12 +354,184 @@ inline ComplexValue divide(ComplexValue a,ComplexValue b){
     const double r=b.imag/b.real,d=r*r*b.real+b.real;
     return {(a.imag*r+a.real)/d,(a.imag-a.real*r)/d};
 }
+inline ComplexValue tl_step(ComplexValue y_in,ComplexValue y_lay,double th){
+    return c_mul(y_lay,divide({y_in.real+y_lay.real*th,y_in.imag+y_lay.imag*th},{y_lay.real+y_in.real*th,y_lay.imag+y_in.imag*th}));
+}
+inline ComplexValue y_down_at(double z_pos,double k,const PotentialLayers& layers,int last){
+    const auto* z=layers.depths;const auto* c=layers.coefficients;
+    ComplexValue yd{0,0};bool has_y=false;
+    for(int i=0;i<=last;++i){
+        const double z_hi=z_pos>z[i+1]?z_pos:z[i+1],d=z[i]-z_hi;
+        if(d>0.0){
+            const ComplexValue yi=divide({1,0},c[i]);
+            const double th=::tanh(k*d);
+            yd=has_y?tl_step(yd,yi,th):divide(yi,{th,0});has_y=true;
+        }
+    }
+    return yd;
+}
+inline ComplexValue y_up_at(double z_pos,double k,const PotentialLayers& layers,int last){
+    const auto* z=layers.depths;const auto* c=layers.coefficients;
+    double eps_top=0.0;
+    const auto ev=reasitic::engine_view();
+    if(ev.substrate && last>=0 && last<ev.substrate_count)
+        __builtin_memcpy(&eps_top,ev.substrate[last].prefix+4,8);
+    const ComplexValue y_top=divide({1,0},c[last]);
+    ComplexValue yu=eps_top>0.0?ComplexValue{0.0,y_top.imag/eps_top}:ComplexValue{0.0,0.0};
+    for(int i=last;i>=0;--i){
+        const double z_lo=z_pos<z[i]?z_pos:z[i],d=z_lo-z[i+1];
+        if(d>0.0)yu=tl_step(yu,divide({1,0},c[i]),::tanh(k*d));
+    }
+    return yu;
+}
+inline int layer_of_mid(double z_top,double z_bot,const double* z,int last){
+    const double zm=0.5*(z_top+z_bot);
+    for(int i=0;i<=last;++i)if(zm>=z[i+1] && zm<=z[i])return i;
+    return last;
+}
+inline double c_mag(ComplexValue v){
+    const double ar=abs_double(v.real),ai=abs_double(v.imag);
+    if(ar==0.0 && ai==0.0)return 0.0;
+    if(ar>=ai){const double r=ai/ar;return ar*::sqrt(1.0+r*r);}
+    const double r=ar/ai;return ai*::sqrt(1.0+r*r);
+}
+inline double sech_safe(double x){
+    if(x>=700.0)return 0.0;
+    const double e=::exp(-x);
+    return (2.0*e)/(1.0+e*e);
+}
+inline void slab_t_alpha(double x,ComplexValue ym,ComplexValue y_end,ComplexValue& t_out,ComplexValue& a_out){
+    const double th=::tanh(x),sc=sech_safe(x);
+    t_out=divide({ym.real*sc,ym.imag*sc},{ym.real+y_end.real*th,ym.imag+y_end.imag*th});
+    const double h=0.5*x;
+    const double t_over_h=h<1e-4?(1.0-h*h/3.0+2.0*h*h*h*h/15.0):(::tanh(h)/h);
+    const double tau=h<1e-4?(h*t_over_h): ::tanh(h);
+    const double t2=1.0+tau*tau;
+    a_out=divide({t_over_h*(ym.real+y_end.real*tau),t_over_h*(ym.imag+y_end.imag*tau)},
+                 {ym.real*t2+2.0*y_end.real*tau,ym.imag*t2+2.0*y_end.imag*tau});
+}
+inline ComplexValue g_ii_slab(double x,double k,ComplexValue ym,ComplexValue yd,ComplexValue yu){
+    const double h=0.5*x;
+    const double t_over_h=h<1e-4?(1.0-h*h/3.0+2.0*h*h*h*h/15.0):(::tanh(h)/h);
+    const double tau=h<1e-4?(h*t_over_h): ::tanh(h);
+    const double c1=h<1e-4?(0.5*(h/3.0-2.0*h*h*h/15.0)):((h-tau)/(2.0*h*h));
+    const ComplexValue ydyu=c_mul(yd,yu),ym2=c_mul(ym,ym),ysum{yd.real+yu.real,yd.imag+yu.imag};
+    const ComplexValue ymys=c_mul(ym,ysum);
+    const ComplexValue N{2.0*ydyu.real*tau+ymys.real,2.0*ydyu.imag*tau+ymys.imag};
+    const double t2=1.0+tau*tau;
+    const ComplexValue D{2.0*(ydyu.real+ym2.real)*tau+t2*ymys.real,2.0*(ydyu.imag+ym2.imag)*tau+t2*ymys.imag};
+    const ComplexValue r2=c_mul(ym,{2.0*ym.real+tau*ysum.real,2.0*ym.imag+tau*ysum.imag});
+    const ComplexValue num{c1*N.real+0.5*t_over_h*r2.real,c1*N.imag+0.5*t_over_h*r2.imag};
+    const ComplexValue den=c_mul(ym,D);
+    return divide(num,{k*den.real,k*den.imag});
+}
+// Exact Galerkin projection of the N-layer Maxwell electrostatic Green's function
+// (with semi-infinite open-air top boundary) onto the real-weighted equipotential
+// conducting-slab charge distribution f_a(z) = wb*delta(z_b) + wt*delta(z_t) + (wi/t)*1_[z_t,z_b].
+// Reduces identically to 1/(k*(Y_down+Y_up+y_m*k*t)) on lossless dielectrics (zero volume-charge
+// drop), and is strictly symmetric, overflow-free, and unconditionally passive (Re G > 0, -Im G > 0)
+// for every (source, target) layer pair including cross-layer lossy silicon/oxide stacks.
+inline ComplexValue physics_green_3d(int source,int target,const MetalLayer* metals,
+                                     const PotentialLayers& layers,int layer_count,double k){
+    const auto& sm=metals[source];const auto& tm=metals[target];
+    const double sb=*reinterpret_cast<const double*>(sm.prefix+0xa8),tb=*reinterpret_cast<const double*>(tm.prefix+0xa8);
+    const double st=sb-sm.thickness>0.0?sb-sm.thickness:0.0,t_top=tb-tm.thickness>0.0?tb-tm.thickness:0.0;
+    const int last=layer_count-1;
+    const auto* z=layers.depths;const auto* c=layers.coefficients;
+    auto slab_weights=[&](double zt,double zb,ComplexValue& ym,ComplexValue& yd,ComplexValue& yu,
+                          double& wb,double& wt,double& wi){
+        ym=divide({1,0},c[layer_of_mid(zt,zb,z,last)]);
+        yd=y_down_at(zb,k,layers,last);yu=y_up_at(zt,k,layers,last);
+        const double Wb=c_mag(yd),Wt=c_mag(yu),Wi=c_mag(ym)*k*(zb-zt),Wtot=Wb+Wt+Wi;
+        if(Wtot>0.0){wb=Wb/Wtot;wt=Wt/Wtot;wi=Wi/Wtot;}else{wb=1.0;wt=0.0;wi=0.0;}
+    };
+    if(source==target || (sb==tb && st==t_top)){
+        const double t=sb-st;
+        if(t<=0.0){
+            const ComplexValue yd=y_down_at(sb,k,layers,last),yu=y_up_at(sb,k,layers,last);
+            return divide({1.0/k,0},{yd.real+yu.real,yd.imag+yu.imag});
+        }
+        ComplexValue ym,yd,yu,t_up,a_up,t_dn,a_dn;double wb,wt,wi;
+        slab_weights(st,sb,ym,yd,yu,wb,wt,wi);
+        const double x=k*t,th=::tanh(x);
+        const ComplexValue yu_b=tl_step(yu,ym,th),yd_t=tl_step(yd,ym,th);
+        const ComplexValue g_bb=divide({1.0/k,0},{yd.real+yu_b.real,yd.imag+yu_b.imag});
+        const ComplexValue g_tt=divide({1.0/k,0},{yu.real+yd_t.real,yu.imag+yd_t.imag});
+        slab_t_alpha(x,ym,yu,t_up,a_up);slab_t_alpha(x,ym,yd,t_dn,a_dn);
+        const ComplexValue g_bt=c_mul(t_up,g_bb),g_bi=c_mul(a_up,g_bb),g_ti=c_mul(a_dn,g_tt);
+        const ComplexValue g_ii=g_ii_slab(x,k,ym,yd,yu);
+        return {wb*wb*g_bb.real+wt*wt*g_tt.real+wi*wi*g_ii.real
+                +2.0*(wb*wt*g_bt.real+wb*wi*g_bi.real+wt*wi*g_ti.real),
+                wb*wb*g_bb.imag+wt*wt*g_tt.imag+wi*wi*g_ii.imag
+                +2.0*(wb*wt*g_bt.imag+wb*wi*g_bi.imag+wt*wi*g_ti.imag)};
+    }
+    const bool a_hi=(sb<tb)||(sb==tb && st<t_top);
+    const double zhi_b=a_hi?sb:tb,zhi_t=a_hi?st:t_top,thi=zhi_b-zhi_t;
+    const double zlo_b=a_hi?tb:sb,zlo_t=a_hi?t_top:st,tlo=zlo_b-zlo_t;
+    ComplexValue ym_h,yd_h,yu_h,ym_l,yd_l,yu_l;double wbh,wth,wih,wbl,wtl,wil;
+    slab_weights(zhi_t,zhi_b,ym_h,yd_h,yu_h,wbh,wth,wih);
+    slab_weights(zlo_t,zlo_b,ym_l,yd_l,yu_l,wbl,wtl,wil);
+    ComplexValue th_s{1.0,0.0},ah_s{1.0,0.0},tl_s{1.0,0.0},al_s{1.0,0.0};
+    if(thi>0.0)slab_t_alpha(k*thi,ym_h,yu_h,th_s,ah_s);
+    if(tlo>0.0)slab_t_alpha(k*tlo,ym_l,yd_l,tl_s,al_s);
+    const ComplexValue F_h{wbh+wth*th_s.real+wih*ah_s.real,wth*th_s.imag+wih*ah_s.imag};
+    const ComplexValue F_l{wtl+wbl*tl_s.real+wil*al_s.real,wbl*tl_s.imag+wil*al_s.imag};
+    const double z_lo_face=zlo_t>zhi_b?zlo_t:zhi_b;
+    ComplexValue yin=y_down_at(z_lo_face,k,layers,last),T{1.0,0.0};
+    for(int i=0;i<=last;++i){
+        const double bot_i=z_lo_face<z[i]?z_lo_face:z[i],top_i=zhi_b>z[i+1]?zhi_b:z[i+1],d=bot_i-top_i;
+        if(d>0.0){
+            const ComplexValue ym=divide({1,0},c[i]);
+            const double x=k*d,th=::tanh(x),sc=sech_safe(x);
+            T=c_mul(T,divide({ym.real*sc,ym.imag*sc},{ym.real+yin.real*th,ym.imag+yin.imag*th}));
+            yin=tl_step(yin,ym,th);
+        }
+    }
+    const ComplexValue ya=y_up_at(zhi_b,k,layers,last);
+    const ComplexValue g_face=divide(T,{k*(ya.real+yin.real),k*(ya.imag+yin.imag)});
+    return c_mul(c_mul(F_h,F_l),g_face);
+}
+inline double j0_ewald(double x){
+    const double ax=abs_double(x);
+    if(ax<8.0){
+        const double y=x*x;
+        return (57568490574.0+y*(-13362590354.0+y*(651619640.7+y*(-11214424.18+y*(77392.33017+y*-184.9052456)))))
+              /(57568490411.0+y*(1029532985.0+y*(9494680.718+y*(59272.64853+y*(267.8532712+y)))));
+    }
+    const double z=8.0/ax,y=z*z,xx=ax-0.785398164;
+    const double p=1.0+y*(-0.1098628627e-2+y*(0.2734510407e-4+y*(-0.2073370639e-5+y*0.2093887211e-6)));
+    const double q=-0.1562499995e-1+y*(0.1430488765e-3+y*(-0.6911147651e-5+y*(0.7621095161e-6-y*0.934945152e-7)));
+    return ::sqrt(0.636619772/ax)*(::cos(xx)*p-z*::sin(xx)*q);
+}
 ''' + _chebyshev_tables_cpp()
     suffix = '''
 }
 namespace reasitic {
 namespace {
 unsigned g_active_potential_metal_mask=~0u;
+struct EwaldLowKSlot {
+    bool valid=false;
+    int m_lo=0,m_hi=0,layer_count=0;
+    double sigma=0.0,r_max=0.0;
+    unsigned long long key_hash=0;
+    asitic::ComplexValue tab[256];
+};
+EwaldLowKSlot g_ewald_cache[8]{};
+int g_ewald_next=0;
+unsigned long long hash_ewald_key(int lo,int hi,int lc,double sigma,const asitic::PotentialGeometry& g){
+    unsigned long long h=14695981039346656037ULL;
+    auto mix=[&](const void* p,unsigned n){
+        const auto* b=static_cast<const unsigned char*>(p);
+        for(unsigned i=0;i<n;++i){h^=b[i];h*=1099511628211ULL;}
+    };
+    mix(&lo,4);mix(&hi,4);mix(&lc,4);mix(&sigma,8);
+    mix(g.layers.coefficients,static_cast<unsigned>(lc)*16u);
+    mix(g.layers.depths,static_cast<unsigned>(lc+1)*8u);
+    const auto ev=engine_view();
+    if(ev.substrate && lc>0 && lc<=ev.substrate_count)mix(ev.substrate[lc-1].prefix+4,8u);
+    mix(&g.metals[lo],236u);if(hi!=lo)mix(&g.metals[hi],236u);
+    return h;
+}
 }
 void set_active_potential_metal_mask(unsigned mask){g_active_potential_metal_mask=mask;}
 unsigned active_potential_metal_mask(){return g_active_potential_metal_mask;}
@@ -351,6 +547,66 @@ void generate_portable_potential_tables(int source,int target,
     }
 #endif
     portable_green::portable_generate_potential_tables(source,target,g,out,memory,status);
+}
+asitic::ComplexValue portable_potential_low_k(const asitic::PotentialContact& a,
+    const asitic::PotentialContact& b,const asitic::PotentialGeometry& g){
+    const int lc=engine_view().substrate_count;
+    const int lo=a.metal<=b.metal?a.metal:b.metal,hi=a.metal<=b.metal?b.metal:a.metal;
+    const double sigma=0.1*(g.width<g.height?g.width:g.height);
+    const double r_max=::sqrt(g.width*g.width+g.height*g.height);
+    const unsigned long long kh=hash_ewald_key(lo,hi,lc,sigma,g);
+    EwaldLowKSlot* slot=nullptr;
+    for(int i=0;i<8;++i){
+        auto& s=g_ewald_cache[i];
+        if(s.valid && s.key_hash==kh && s.m_lo==lo && s.m_hi==hi && s.layer_count==lc && s.sigma==sigma && s.r_max==r_max){
+            slot=&s;break;
+        }
+    }
+    if(!slot){
+        slot=&g_ewald_cache[g_ewald_next];g_ewald_next=(g_ewald_next+1)&7;
+        slot->valid=true;slot->m_lo=lo;slot->m_hi=hi;slot->layer_count=lc;slot->sigma=sigma;slot->r_max=r_max;slot->key_hash=kh;
+        constexpr int nk=128;
+        const double kmax=5.5/sigma,ds=1.0/static_cast<double>(nk);
+        constexpr double inv_2pi=0.15915494309189533577;
+        double ks[nk],wr[nk],wi[nk];
+        for(int q=0;q<nk;++q){
+            const double s=(static_cast<double>(q)+0.5)*ds;
+            const double k=kmax*s*s*s,dk=3.0*kmax*s*s*ds;
+            const double ks_val=k*sigma,wt=::exp(-(ks_val*ks_val))*k*dk*inv_2pi;
+            const auto gv=portable_green::physics_green_3d(lo,hi,g.metals,g.layers,lc,k);
+            ks[q]=k;wr[q]=gv.real*wt;wi[q]=gv.imag*wt;
+        }
+        const double dr=r_max/255.0;
+        for(int ir=0;ir<256;++ir){
+            const double rho=static_cast<double>(ir)*dr;
+            double sr=0.0,si=0.0;
+            for(int q=0;q<nk;++q){
+                const double jv=portable_green::j0_ewald(ks[q]*rho);
+                sr+=wr[q]*jv;si+=wi[q]*jv;
+            }
+            slot->tab[ir]={sr,si};
+        }
+    }
+    // 2x2 Gauss-Legendre integration over contact rectangles a and b.
+    constexpr double g2[2]={0.21132486540518713,0.7886751345948129};
+    const double dx_cell=g.width/static_cast<double>(g.nx),dy_cell=g.height/static_cast<double>(g.ny);
+    const double ax0=a.x0*dx_cell,aw=(a.x1-a.x0)*dx_cell,ay0=a.y0*dy_cell,ah=(a.y1-a.y0)*dy_cell;
+    const double bx0=b.x0*dx_cell,bw=(b.x1-b.x0)*dx_cell,by0=b.y0*dy_cell,bh=(b.y1-b.y0)*dy_cell;
+    double ax[2]={ax0+g2[0]*aw,ax0+g2[1]*aw},ay[2]={ay0+g2[0]*ah,ay0+g2[1]*ah};
+    double bx[2]={bx0+g2[0]*bw,bx0+g2[1]*bw},by[2]={by0+g2[0]*bh,by0+g2[1]*bh};
+    const double inv_dr=255.0/r_max;
+    double sr=0.0,si=0.0;
+    for(int ia=0;ia<2;++ia)for(int ja=0;ja<2;++ja)
+        for(int ib=0;ib<2;++ib)for(int jb=0;jb<2;++jb){
+            const double ddx=ax[ia]-bx[ib],ddy=ay[ja]-by[jb];
+            const double pos=::sqrt(ddx*ddx+ddy*ddy)*inv_dr;
+            int idx=static_cast<int>(pos);
+            double frac=pos-static_cast<double>(idx);
+            if(idx>=255){idx=254;frac=1.0;}
+            sr+=slot->tab[idx].real+frac*(slot->tab[idx+1].real-slot->tab[idx].real);
+            si+=slot->tab[idx].imag+frac*(slot->tab[idx+1].imag-slot->tab[idx].imag);
+        }
+    return {sr*0.0625,si*0.0625};
 }
 }
 '''

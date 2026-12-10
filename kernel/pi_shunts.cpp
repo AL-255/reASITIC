@@ -1,4 +1,5 @@
 #include "pi_shunts.hpp"
+#include "numerical_policy.hpp"
 #include "opt_config.hpp"
 #include <new>
 #pragma pack(push,8)
@@ -529,11 +530,10 @@ bool two_port_scattering(const double* admittance,double* scattering){
     for(int i=0;i<8;++i)if(!__builtin_isfinite(admittance[i]))return false;
     Context c;const double reference[]={0x1.47ae147ae147bp-6,0},two_value[]={-2,0};
     const Complex g(c,reference),two(c,two_value),a(c,admittance+6),b(c,admittance),cross=exact_product(Complex(c,admittance+2),Complex(c,admittance+4));
-    const auto plus=exact_sum(a,g),denominator=exact_sum(exact_product(plus,exact_sum(b,g)),cross,true);
-    // Keep ASITIC's historical first diagonal: (g-a)*(g+a)+y21*y12.
-    // Every sum and product remains exact, so the small reference conductance
-    // survives even when the large branch-admittance products cancel.
-    const Complex numerators[]={exact_sum(exact_product(exact_sum(g,a,true),plus),cross),
+    const auto plus=exact_sum(a,g),plus_b=exact_sum(b,g),denominator=exact_sum(exact_product(plus,plus_b),cross,true);
+    // Keep ASITIC's historical first diagonal: (g-a)*(g+a)+y21*y12, except in
+    // physics_mode() where exact S11 = ((Y0-y22)*(Y0+y11)+y21*y12)/det.
+    const Complex numerators[]={exact_sum(exact_product(exact_sum(g,a,true),physics_mode()?plus_b:plus),cross),
         exact_product(exact_product(two,g),Complex(c,admittance+2)),
         exact_product(exact_product(two,g),Complex(c,admittance+4)),
         exact_sum(exact_product(plus,exact_sum(g,b,true)),cross)};

@@ -261,7 +261,71 @@ Every systematic discrepancy observed in §3 traces directly to an identifiable 
 
 ---
 
-## 6. Reproducibility & Archived Benchmark Artifacts
+## 6. Validation of Pure-Maxwell Physics Mode (`set_physics_mode(1)`)
+
+To resolve the four core quasi-static & eddy-current defects identified in §4 (#1, #2, #3, and #8) without compromising 100% legacy 1999 ASITIC parity, `reASITIC` now provides an opt-in **Pure-Maxwell Physics Mode** (`_set_physics_mode(1)`, `REASITIC_PHYSICS_MODE=1`, or the **"Enhanced 3D Physics (ADS-verified)"** UI toggle; default `off`, forced `off` whenever `reference_numerics(1)` is active, and `vendor/*` untouched):
+
+1. **Exact Thickness-Filament Z-Spacing & Pythagorean GMD (`filaments.cpp`, `parallel.cpp`)**: Restores centered vertical sub-filaments `z = z_bot + ((zi + 0.5)/nz) * t` across the full metal thickness and fixes a companion 1999 ASITIC sign bug in `parallel.cpp` (`sqrt(ysep^2 - sep^2)` instead of `sqrt(sep^2 + ysep^2)`, which previously triple-counted `dz^2`).
+2. **Exact 3D Equipotential Conducting-Slab Layered Electrostatics + Ewald Open-Wafer Split (`port_potential.py`, `potential.cpp`)**: Replaces the zero-thickness 2D sheet Green's function and finite-box Neumann DC term with the exact Galerkin projection of the N-layer Maxwell electrostatic Green's function (with semi-infinite `TOP OPEN MATERIAL=AIR` upper boundary) onto the real-weighted equipotential conducting-slab basis `f_a(z) = w_b δ(z_b) + w_t δ(z_t) + (w_i/t)·1_[z_t,z_b]`, split smoothly via Ewald (`σ = 0.1·min(W,H)`) into high-$k$ FFT + exact infinite-wafer low-$k$ Hankel integration. Reduces identically to `1 / (k·(Y_down + Y_up + y_m k t))` on lossless dielectrics and is strictly symmetric and unconditionally passive (`Re(Y) > 0, Im(Y) > 0`) across all same-layer and cross-layer lossy silicon/oxide pairs (verified on `BiCMOS` `MSUB` vs. `M3`).
+3. **Exact 3D N-Layer TE Sommerfeld Eddy-Current Impedance (`portable_green.cpp`, `solver.cpp`)**: Replaces legacy `add_eddy_square` / `fold_eddy_segments` with upward Wait/Sommerfeld recursion for complex $R_{\text{TE}}(k;\omega)$ through arbitrary $N$ conductive substrate layers and 4×2 Gauss-Legendre finite-segment Hankel integration, capturing both eddy loss ($\Delta R > 0$) and inductive image screening ($\Delta L < 0$) identically for 1, 2, or $N$ layers without the legacy 1-layer blow-up.
+4. **Exact 2-Port `S11` Scattering Formula (`two_port_output.cpp`, `pi_shunts.cpp`)**: Replaces `(Y0 - y22)(Y0 + y22)` with exact `(Y0 - y22)(Y0 + y11)` in `S11`'s numerator.
+
+### 6.1 Headline Cohort Medians: Legacy ASITIC vs. Pure-Maxwell Physics Mode (vs. Keysight ADS Momentum MW)
+
+| Benchmark Cohort | $N$ | Median $\|C_{s1}/k\|$ Err | Median $\|Q_{1,\max}\|$ Err | Median $\|Q_{d,\max}/Q_2\|$ Err | Median $\|f_{SR,1}\|$ Err (Signed) | Median $\|R_{\text{qs}}\|$ Err | Median Mean $E_S$ ($f \le f_{SR}$) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **All 18 structures** (`T01`–`T18`) | 18 | `8.56%` → **`1.08%`** | `15.93%` → **`9.83%`** | `23.11%` → **`10.90%`** | `21.48%` (`+16.43%`) → **`10.19%` (`+9.16%`)** | `5.48%` → **`5.38%`** | `6.87%` → **`5.33%`** |
+| **17 physical structures** (excl. `T06` layout short) | 17 | `7.97%` → **`1.17%`** | `15.70%` → **`9.29%`** | `21.96%` → **`9.22%`** | `19.35%` (`+16.82%`) → **`9.77%` (`+9.25%`)** | `5.36%` → **`4.79%`** | `6.22%` → **`5.12%`** |
+| **16 clean standard-$\rho$** (excl. `T03`, `T06`) | 16 | `8.56%` → **`1.17%`** | `14.36%` → **`9.83%`** | `21.08%` → **`10.90%`** | `21.48%` (`+17.22%`) → **`10.19%` (`+9.35%`)** | `5.01%` → `5.38%` | `5.58%` → **`5.33%`** |
+
+### 6.2 Complete 18-Structure Before-vs-After Comparison (`reASITIC` Legacy → Physics Mode vs. Keysight ADS Momentum MW)
+
+| ID | Stack | $L_{\text{qs}}$ (Old → New) | $R_{\text{qs}}$ (Old → New) | $C_{s1}$ / $k$ (Old → New) | $Q_{1,\max}$ (Old → New) | $Q_{d,\max}$ / $Q_2$ (Old → New) | $f_{SR,1}$ (Old → New) | Mean $E_S \le f_{SR}$ (Old → New) | Max $\sigma_1(S)$ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **T01** | SG13G2 | -0.3% → -2.7% | +6.6% → +12.2% | -9.7% → **+0.3%** | +5.8% → -10.6% | +24.3% → **-5.1%** | +10.1% → **+5.8%** | 3.4% → 3.9% | 0.99675 |
+| **T02** | GF180D | +0.6% → **-0.1%** | +5.6% → **+4.8%** | -8.0% → **+0.5%** | -4.0% → -10.4% | -11.0% → -12.8% | +22.8% → **+9.1%** | 7.5% → **5.6%** | 0.99784 |
+| **T03** | CMOS (`1 mΩ·cm`) | +25.4% → **+0.0%** | -38.9% → **+3.3%** | -3.6% → **+0.6%** | +294.7% → **-6.3%** | +464.4% → **-6.9%** | -16.9% → **+3.6%** | 28.9% → **3.8%** | 1.00000 |
+| **T04** | SG13G2 | -2.7% → -5.5% | +5.4% → +12.5% | -10.3% → **-1.2%** | +19.2% → **-7.9%** | +61.2% → **+5.6%** | +13.3% → **+9.2%** | 4.9% → 6.3% | 0.99787 |
+| **T05** | SG13G2 | -1.5% → -4.2% | -1.0% → +4.2% | -11.3% → **-1.2%** | +13.0% → **-5.7%** | +40.7% → **+5.2%** | +17.2% → **+12.3%** | 6.2% → 6.8% | 0.99637 |
+| **T06\*** | SG13G2 (short) | +91.2% → +86.3% | -12.0% → -6.7% | -9.3% → **+0.3%** | +92.0% → +57.9% | +159.7% → +90.8% | -32.4% → -35.2% | 48.7% → 49.3% | 0.99708 |
+| **T07** | SG13G2 | -2.2% → -4.2% | +31.9% → +40.6% | -12.0% → **-0.4%** | -15.7% → -26.9% | -10.2% → -25.9% | +21.5% → **+15.8%** | 8.1% → 8.9% | 0.99265 |
+| **T08** | SG13G2 | +0.2% → -2.0% | +0.2% → +1.8% | -9.1% → **-0.7%** | -0.1% → -9.3% | +6.1% → -12.6% | +16.4% → **+10.3%** | 3.4% → 3.7% | 0.99626 |
+| **T09** | GF180D | +0.3% → **-0.4%** | -0.3% → **-0.4%** | -6.2% → **-1.0%** | +3.4% → **-0.1%** | +1.6% → **-0.9%** | +25.2% → **+10.2%** | 4.4% → **2.9%** | 0.99840 |
+| **T10** | SG13G2 (`MMSQ`) | -11.5% → **-6.1%** | +29.9% → +36.9% | -18.0% → **-1.9%** | -48.7% → **-47.0%** | -50.9% → **-48.0%** | +22.4% → +23.4% | 14.8% → **13.0%** | 0.99668 |
+| **T11** | SG13G2 (60G) | -1.2% → -6.1% | -6.1% → **-2.3%** | -5.6% → **+3.7%** | +111.7% → **+62.7%** | +96.8% → **+64.8%** | — | 2.6% → 3.6% | 0.99817 |
+| **T12** | SG13G2 (Wire) | +3.7% → -4.2% | -4.7% → **-1.8%** | +1.9% → +9.9% | +114.9% → **+47.9%** | +122.7% → **+48.4%** | — | 1.2% → 1.5% | 0.99972 |
+| **T13** | SG13G2 (Coupled) | +2.4% → -5.5% | +2.4% → +6.0% | +5.9% → +6.9% ($k$) | +102.3% → **+50.1%** | +106.5% → **+53.6%** | — | 4.6% → 4.9% | 0.99108 |
+| **T14** | SG13G2 (`TRANS`) | +1.2% → -1.4% | -0.5% → +4.3% | +4.3% → +7.7% ($k$) | +16.2% → **-8.7%** | +22.0% → **-5.8%** | -42.2% → -47.4% | 46.8% → 54.5% | 0.97799 |
+| **T15** | SG13G2 (`BALUN`) | -1.9% → -4.9% | -8.6% → **-7.9%** | +2.7% → +6.1% ($k$) | +22.3% → **-1.2%** | +20.2% → **-9.2%** | +26.1% → **+17.9%** | 9.6% → 10.5% | 0.97381 |
+| **T16** | BiCMOS (`0.1 Ω·cm`) | +0.7% → -1.2% | +9.3% → +10.5% | -14.9% → **+0.9%** | -2.4% → -12.2% | -5.8% → -16.0% | +24.8% → **+4.3%** | 13.4% → **5.1%** | 0.99855 |
+| **T17** | BiCMOS (`SYMSQ`) | -0.8% → -2.7% | +0.4% → +2.0% | -13.2% → **+0.9%** | +4.1% → -7.9% | +10.9% → **-3.5%** | +15.9% → **+2.1%** | 13.1% → **5.5%** | 0.99919 |
+| **T18** | SG13G2 (`300 µm`) | +0.1% → -2.5% | +3.3% → +6.9% | -2.5% → **+1.6%** | +0.8% → -7.9% | +16.8% → **-2.4%** | +11.6% → **+9.3%** | 4.4% → 5.1% | 0.99441 |
+
+*Notes*: All **18/18 structures are strictly passive** ($\max \sigma_1(S) = 1.00000$). The small `-2%` to `-4%` downward shift in $L_{\text{qs}}$ on `SG13G2` thick `3 µm` `TM2` structures reflects true mesh convergence removing legacy ASITIC's `+3.5%–4.6%` `filaments`/`parallel` error cancellation (verified against exact Rosa-PEC on `T12`: `0.15120 → 0.15103 → 0.15096 nH` as $T: 3 \to 1 \to 0.5\;\mu\text{m}$ vs. Rosa `0.15127 nH`). Remaining large outliers (`T06` `SYMPOLY` layout short, `T14` lumped `CALCTRANS` ground junction, and `T11`–`T13` >40 GHz radiation) are topological/full-wave effects outside quasi-static PEEC (§4 #4, #6, #7).
+
+### 6.3 Four-Decade Substrate Eddy-Current Validation (`50 → 10 → 0.1 → 0.001 Ω·cm` @ 5 GHz)
+
+| Case & Substrate $\rho$ | Mode | $L_{\text{eff}}$ @ 5G (nH, Err) | $R_{\text{eff}}$ @ 5G ($\Omega$, Err) | $Q_1$ @ 5G (Err) | $Q_{1,\max}$ Err | $f_{SR,1}$ Err | Mean $E_S \le f_{SR}$ |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`T01`** SG13G2 (`50/20 Ω·cm`) | ADS MW | `1.634` | `2.32` | `17.67` | — | — | — |
+| | Legacy `EDDY ON m1` | `1.613` (-1.3%) | `3.89` (+68.2%) | `11.36` (-35.7%) | -30.2% | +10.1% | 3.63% |
+| | **Physics Mode** | `1.570` (-3.9%) | `2.72` (+17.4%) | `14.94` (-15.4%) | -10.6% | **+5.8%** | 3.93% |
+| **`T02`** GF180D (`10 Ω·cm`) | ADS MW | `1.672` | `5.82` | `6.19` | — | — | — |
+| | Legacy `EDDY ON m1 [0,0]` | `1.672` (-0.0%) | `8.19` (+40.8%) | `4.98` (-19.6%) | -18.4% | +22.7% | 7.72% |
+| | **Physics Mode** | `1.650` (-1.3%) | `6.52` (+12.1%) | `5.64` (-8.9%) | -10.4% | **+9.1%** | **5.61%** |
+| **`T16`** BiCMOS (`10 + 0.1 Ω·cm`) | ADS MW | `1.627` | `2.42` | `8.81` | — | — | — |
+| | Legacy `EDDY ON m1 / m2` | `1.653 / 1.668` | `5.06 / 19.55` (+109% / +707%) | `6.62 / 2.22` (-25% / -75%) | -24.6% / -74.7% | +24.8% / +16.9% | 13.53% / 22.75% |
+| | **Physics Mode** | `1.584` (-2.7%) | `3.17` (+31.0%) | `7.75` (-11.9%) | -12.2% | **+4.3%** | **5.08%** |
+| **`T17`** BiCMOS `SYMSQ` (`0.1 Ω·cm`) | ADS MW | `1.007` | `2.54` | `9.18` | — | — | — |
+| | Legacy `EDDY ON m2` | `1.006` (-0.1%) | `11.37` (+348.2%) | `2.49` (-72.9%) | -74.0% | +10.8% | 20.95% |
+| | **Physics Mode** | `0.971` (-3.6%) | `2.77` (+9.3%) | `8.45` (-8.0%) | **-7.9%** | **+2.1%** | **5.53%** |
+| **`T03`** CMOS (`0.001 Ω·cm` p++) | ADS MW | `1.142` | `13.19` | `2.44` | — | — | — |
+| | Legacy `EDDY OFF / m1 [0,0]` | `1.600 / 1.601` (+40%) | `5.47 / 9.43` (-59% / -29%) | `8.03 / 4.82` (+229% / +98%) | +294.7% / +130.8% | -16.9% / -17.2% | 28.90% / 26.59% |
+| | **Physics Mode** | **`1.125` (-1.5%)** | **`13.87` (+5.2%)** | **`2.29` (-6.2%)** | **`-6.3%`** | **`+3.6%`** | **`3.75%`** |
+
+---
+
+## 7. Reproducibility & Archived Benchmark Artifacts
 
 All inputs, scripts, raw solver outputs, Touchstone S-parameters, and figures are archived under `benchmarks/ads-accuracy/`:
 

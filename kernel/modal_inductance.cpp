@@ -545,6 +545,7 @@ struct KeyHeader {
     int segment_count;
     int filament_count;
     int sparse_blocks;
+    int physics_mode;
 };
 
 struct KeySegment {
@@ -582,6 +583,7 @@ bool build_cache_key(const asitic::InductanceContext& ctx,
     hdr.segment_count = ctx.segment_count;
     hdr.filament_count = ctx.filament_count;
     hdr.sparse_blocks = REASITIC_OPT_SPARSE_BLOCKS ? 1 : 0;
+    hdr.physics_mode = reasitic::physics_mode() ? 1 : 0;
     __builtin_memcpy(p, &hdr, sizeof(hdr));
     p += sizeof(hdr);
 

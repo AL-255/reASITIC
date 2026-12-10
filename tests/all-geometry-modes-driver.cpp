@@ -22,6 +22,7 @@ void set_metal(int, double, double, double, int);
 void set_layer_name(int, int, const char*);
 void set_via(int, int, int, double, double, double, double, double);
 void set_reference_numerics(int);
+void set_physics_mode(int);
 void set_potential_memo(int);
 int set_max_width_cells(int);
 double normalize_value(double, int, double, int);
@@ -72,6 +73,7 @@ int main() {
         else if (strcmp(cmd, "SET_LAYER_NAME") == 0) { set_layer_name(atoi(a[1]), atoi(a[2]), a[3]); puts("OK"); }
         else if (strcmp(cmd, "SET_VIA") == 0) { set_via(atoi(a[1]), atoi(a[2]), atoi(a[3]), strtod(a[4], nullptr), strtod(a[5], nullptr), strtod(a[6], nullptr), strtod(a[7], nullptr), strtod(a[8], nullptr)); puts("OK"); }
         else if (strcmp(cmd, "SET_REF_NUM") == 0) { set_reference_numerics(atoi(a[1])); puts("OK"); }
+        else if (strcmp(cmd, "SET_PHYSICS_MODE") == 0) { set_physics_mode(atoi(a[1])); puts("OK"); }
         else if (strcmp(cmd, "SET_MEMO") == 0) { set_potential_memo(atoi(a[1])); puts("OK"); }
         else if (strcmp(cmd, "SET_MAXNW") == 0) { printf("%d\n", set_max_width_cells(atoi(a[1]))); }
         else if (strcmp(cmd, "NORM") == 0) { printf("%.17g\n", normalize_value(strtod(a[1], nullptr), atoi(a[2]), strtod(a[3], nullptr), atoi(a[4]))); }

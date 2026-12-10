@@ -179,6 +179,12 @@
             <div class="wb-config-pills" id="wb-config-pills"></div>
           </div>
 
+          <div class="mesh-group-label">Physics Engine</div>
+          <label class="checkbox-row" title="Enable Maxwell-derived 3D finite-thickness electrostatics, exact vertical skin-effect filament spacing, Ewald open-wafer substrate boundary, and 3D layered-substrate Sommerfeld eddy-current screening (verified against Keysight ADS Momentum MW). Uncheck for strict 1999 ASITIC parity.">
+            <input id="physics-mode" type="checkbox">
+            <span>Enhanced 3D Physics (ADS-verified)</span>
+          </label>
+
           <div class="mesh-group-label">Quick FFT &amp; Mesh Overrides</div>
           <div class="rail-grid-2">
             <label>X FFT cells<input id="cap-fftx" type="number" min="1" max="2147483647" step="1" value="256" list="fft-grid-sizes"></label>
@@ -1021,6 +1027,11 @@
           <span class="vp-badge">SUBSTRATE</span>
         </header>
         <div class="config-card-body config-fields-2">
+          <label class="cfg-field cfg-field-check span-2" data-cfg-search="enhanced 3d physics ads verified maxwell sommerfeld eddy sidewall ewald">
+            <input id="cfg-physics-mode" type="checkbox">
+            <span>Enhanced 3D Physics (ADS-verified)</span>
+            <small>Exact 3D conducting-slab &amp; open-wafer Green's function, true thickness-filament Z-spacing + GMD, layered-substrate 3D TE Sommerfeld eddy currents, and exact 2-port S11. Off preserves strict 1999 ASITIC parity.</small>
+          </label>
           <label class="cfg-field span-2" data-cfg-search="eddy mode current substrate folding">
             <span>Eddy calculation mode</span>
             <select id="eddy-mode">

@@ -120,6 +120,7 @@ function replayStateSnapshot(snapshot){
   if(!snapshot)return;
   if(typeof kernel._set_potential_memo==='function')kernel._set_potential_memo(snapshot.potentialMemo?1:0);
   if(typeof kernel._set_reference_numerics==='function')kernel._set_reference_numerics(snapshot.referenceNumerics?1:0);
+  if(typeof kernel._set_physics_mode==='function')kernel._set_physics_mode(snapshot.physicsMode?1:0);
   if(typeof kernel._set_compact_output==='function')kernel._set_compact_output(snapshot.compactOutput?1:0);
   hasLayout=false;
   currentLayout=null;
@@ -202,6 +203,11 @@ if(isPoolWorker){
 
   self.onmessage=async({data})=>{
     const task=++epoch;const action=data.action??'generate';
+    if(data.physics_mode!==undefined){
+      const pm=data.physics_mode?1:0;
+      if(typeof kernel._set_physics_mode==='function')kernel._set_physics_mode(pm);
+      stateTracker.setPhysicsMode(pm);
+    }
     sweepPool.cancelActive();
     try{
       if(action==='cancel'){postMessage({id:data.id,cancelled:true});return;}
@@ -212,6 +218,7 @@ if(isPoolWorker){
           target=await createKernel();if(task!==epoch)return;
           target._set_potential_memo(1);optimizationKernel=target;
         }
+        if(typeof target._set_physics_mode==='function'&&data.physics_mode!==undefined)target._set_physics_mode(data.physics_mode?1:0);
         if(task!==epoch)return;
         configureKernel(target,technology);
         const planningKernel=processTechnology?.source===technology.source?kernel:target;

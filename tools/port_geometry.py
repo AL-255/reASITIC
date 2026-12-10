@@ -188,7 +188,59 @@ using namespace asitic;
     }
 #endif
 """
-        return '#include "pi_shunts.hpp"\n#include "numerical_policy.hpp"\n'+s.replace(signature,signature+dispatch,1)
+        s11_old='''    const long double t42=t41*t4;
+    const long double t43=t40*t2;
+    const long double t44=t43-t42;
+    [[maybe_unused]] double s28_45;store(s28_45,t41);
+    const long double t46=t41*t2;
+    [[maybe_unused]] double s20_47;store(s20_47,t2);
+    [[maybe_unused]] double s18_48;store(s18_48,t4);
+    [[maybe_unused]] double s30_49;store(s30_49,t40);
+    const long double t50=t4*t40;'''
+        s11_new='''    const long double p_re=reasitic::physics_mode()?t8:t2,p_im=reasitic::physics_mode()?t9:t4;
+    const long double t42=t41*p_im;
+    const long double t43=t40*p_re;
+    const long double t44=t43-t42;
+    [[maybe_unused]] double s28_45;store(s28_45,t41);
+    const long double t46=t41*p_re;
+    [[maybe_unused]] double s20_47;store(s20_47,p_re);
+    [[maybe_unused]] double s18_48;store(s18_48,p_im);
+    [[maybe_unused]] double s30_49;store(s30_49,t40);
+    const long double t50=p_im*t40;'''
+        assert s.count(s11_old)==1
+        return '#include "pi_shunts.hpp"\n#include "numerical_policy.hpp"\n'+s.replace(signature,signature+dispatch,1).replace(s11_old,s11_new,1)
+    if name=='parallel':
+        s=(ROOT/'vendor/asitic/src/parallel.cpp').read_text()
+        old='''    long double ysep = abs(static_cast<long double>(a[1])-b[1]);
+    if (eps < sep) {
+        if (abs(ysep-sep) < eps) ysep = 0;
+        else ysep = x87::sqrt(static_cast<long double>(sep)*sep+ysep*ysep);
+    }
+    const double radius = binary64(effective_separation(a[6],b[6],a[7],b[7],binary64(ysep),sep));'''
+        new='''    long double ysep = abs(static_cast<long double>(a[1])-b[1]);
+    long double gmd_x = ysep;
+    if (reasitic::physics_mode()) {
+        // canonicalize_segment_pair puts 3D transverse distance sqrt(dy^2+dz^2) into b[1].
+        // Recover horizontal separation dy = sqrt(max(0, ysep^2 - sep^2)) for GMD, while
+        // keeping 3D transverse distance ysep for the collinear/overlap guards below.
+        if (eps < sep) {
+            const long double d2 = ysep*ysep - static_cast<long double>(sep)*sep;
+            gmd_x = d2 > 0.0L ? x87::sqrt(d2) : 0.0L;
+        }
+    } else if (eps < sep) {
+        if (abs(ysep-sep) < eps) ysep = 0;
+        else ysep = x87::sqrt(static_cast<long double>(sep)*sep+ysep*ysep);
+        gmd_x = ysep;
+    }
+    const double radius = binary64(effective_separation(a[6],b[6],a[7],b[7],binary64(gmd_x),sep));'''
+        assert s.count(old)==1
+        return '#include "numerical_policy.hpp"\n'+s.replace(old,new,1)
+    if name=='filaments':
+        s=(ROOT/'vendor/asitic/src/filaments.cpp').read_text()
+        z_old='    const double z=binary64((layer_thickness*0.5L+a[2])\n                            -(static_cast<long double>(zi)+1.0L)/(static_cast<long double>(nz)+1.0L));'
+        z_new='    const double z=reasitic::physics_mode()\n        ?binary64(a[2]+((static_cast<long double>(zi)+0.5L)/static_cast<long double>(nz))*layer_thickness)\n        :binary64((layer_thickness*0.5L+a[2])-(static_cast<long double>(zi)+1.0L)/(static_cast<long double>(nz)+1.0L));'
+        assert s.count(z_old)==1
+        return '#include "numerical_policy.hpp"\n'+s.replace(z_old,z_new,1)
     if name=='network':
         s=(ROOT/'vendor/asitic/src/network.cpp').read_text()
         begin=s.index('PiEquivalent extract_pi_equivalent(');end=s.rfind('\n}')
@@ -242,6 +294,34 @@ using namespace asitic;
                 s=s.replace(product,'(reasitic::reference_numerics()?'+product+':reasitic::potential_index_product(g.'+axis+',g.'+axis+'))')
             old='wrap_mul(rows[row],wrap_add(g.nx,1))'
             new='wrap_mul(rows[row],wrap_add(reasitic::reference_numerics()?g.nx:g.ny,1))'
+            z0_old='''    const long double source_half=a.metal==b.metal?0:(long double)g.metals[a.metal].thickness*0.5L,
+        target_half=a.metal==b.metal?0:(long double)g.metals[b.metal].thickness*0.5L;
+    ComplexValue term=source_height<target_height?
+        potential_zero_b(source_layer,target_layer,binary64((long double)source_height+source_half),binary64((long double)target_height-target_half),g.layers):
+        potential_zero_a(source_layer,target_layer,binary64((long double)source_height-source_half),g.layers);'''
+            z0_new='''    ComplexValue term;
+    if(reasitic::physics_mode()) {
+#if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_POTENTIAL)
+        // Ewald open-wafer low-k Hankel integral replaces the finite-box (0,0) DC term.
+        term=reasitic::portable_potential_low_k(a,b,g);
+#else
+        term=source_height<target_height?
+            potential_zero_b(source_layer,target_layer,source_height,target_height,g.layers):
+            potential_zero_a(source_layer,target_layer,source_height,g.layers);
+        term=divide_real(divide_real(term,g.width),g.height);
+#endif
+    } else {
+        const long double source_half=a.metal==b.metal?0:(long double)g.metals[a.metal].thickness*0.5L,
+            target_half=a.metal==b.metal?0:(long double)g.metals[b.metal].thickness*0.5L;
+        term=source_height<target_height?
+            potential_zero_b(source_layer,target_layer,binary64((long double)source_height+source_half),binary64((long double)target_height-target_half),g.layers):
+            potential_zero_a(source_layer,target_layer,binary64((long double)source_height-source_half),g.layers);
+        term=divide_real(divide_real(term,g.width),g.height);
+    }'''
+            z0_old_full=z0_old+'\n    term=divide_real(divide_real(term,g.width),g.height);'
+            assert s.count(z0_old_full)==1
+            s=s.replace(z0_old_full,z0_new,1)
+            s='#include "portable_potential.hpp"\n'+s
         else:
             signature='void generate_potential_tables(int source,int target,const PotentialTableGeometry& g,PotentialTableOutput out,SolverMemory memory,WarningSink status) {'
             assert s.count(signature)==1
@@ -390,9 +470,52 @@ using namespace asitic;
         timer_stop(reduce,reporting);
     }
     snapshot(options,"Ysmall.out",output);progress_dot(reporting);'''
-        assert s.count(sym_sig)==1 and s.count(gen_sig)==1 and s.count(core_old)==1
-        s=s.replace(sym_sig,sym_sig+sym_fast,1).replace(gen_sig,gen_sig+gen_fast,1).replace(core_old,core_new,1)
-        return '#include "opt_config.hpp"\n#include "numerical_policy.hpp"\n#include "portable_lapack.hpp"\n#include "modal_inductance.hpp"\n'+s
+        eddy_old='''    const bool enabled=eddy && eddy->mode!=0;
+    if(options.impedance || ctx.via_count!=0 || enabled) {
+        timer_start(invert,reporting);
+        invert_matrix_allocated(output,true,memory,warnings);
+        timer_stop(invert,reporting);timer_start(eddy_timer,reporting);
+        if(enabled) {
+            const int kind=*reinterpret_cast<const int*>(bytes+0x50);
+            if(kind==0 && eddy->mode==1) {
+                const SquareSpiralGeometry geometry{*reinterpret_cast<const double*>(bytes+0x70),
+                    *reinterpret_cast<const double*>(bytes+0x88),*reinterpret_cast<const double*>(bytes+0x90),
+                    *reinterpret_cast<const double*>(bytes+0x98)};
+                const double height=eddy->layer_count==0?0:eddy->metal_heights[*reinterpret_cast<const int*>(bytes+0x68)];
+                add_eddy_square(output.view(),geometry,frequency,{eddy->layer_count,kind,height,eddy->snapshot,eddy->snapshot_user},
+                    eddy->environment,memory,warnings);
+            } else fold_eddy_segments(shape,output.view(),output.rows,frequency,options.metal_count,eddy->environment);
+        }'''
+        eddy_new='''#if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_GREEN)
+    const bool physics_eddy=reasitic::physics_mode();
+#else
+    const bool physics_eddy=false;
+#endif
+    const bool enabled=(eddy && eddy->mode!=0) || physics_eddy;
+    if(options.impedance || ctx.via_count!=0 || enabled) {
+        timer_start(invert,reporting);
+        invert_matrix_allocated(output,true,memory,warnings);
+        timer_stop(invert,reporting);timer_start(eddy_timer,reporting);
+        if(enabled) {
+            if(physics_eddy) {
+#if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_GREEN)
+                reasitic::portable_add_layered_eddy_3d(ctx,frequency,reinterpret_cast<double*>(output.data),output.stride);
+#endif
+            } else {
+                const int kind=*reinterpret_cast<const int*>(bytes+0x50);
+                if(kind==0 && eddy->mode==1) {
+                    const SquareSpiralGeometry geometry{*reinterpret_cast<const double*>(bytes+0x70),
+                        *reinterpret_cast<const double*>(bytes+0x88),*reinterpret_cast<const double*>(bytes+0x90),
+                        *reinterpret_cast<const double*>(bytes+0x98)};
+                    const double height=eddy->layer_count==0?0:eddy->metal_heights[*reinterpret_cast<const int*>(bytes+0x68)];
+                    add_eddy_square(output.view(),geometry,frequency,{eddy->layer_count,kind,height,eddy->snapshot,eddy->snapshot_user},
+                        eddy->environment,memory,warnings);
+                } else fold_eddy_segments(shape,output.view(),output.rows,frequency,options.metal_count,eddy->environment);
+            }
+        }'''
+        assert s.count(sym_sig)==1 and s.count(gen_sig)==1 and s.count(core_old)==1 and s.count(eddy_old)==1
+        s=s.replace(sym_sig,sym_sig+sym_fast,1).replace(gen_sig,gen_sig+gen_fast,1).replace(core_old,core_new,1).replace(eddy_old,eddy_new,1)
+        return '#include "opt_config.hpp"\n#include "numerical_policy.hpp"\n#include "portable_lapack.hpp"\n#include "portable_green.hpp"\n#include "modal_inductance.hpp"\n'+s
     if name=='green':
         s=(ROOT/'vendor/asitic/src/green.cpp').read_text()
         osc_sig='long double green_oscillating_kernel(double k,double frequency,const GreenLayers& layers,\n                                     double height,double separation) {'

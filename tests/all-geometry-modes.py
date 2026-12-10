@@ -47,7 +47,7 @@ ADAPTED = [
     "extended_analysis", "frequency_geometry", "geometry_parser",
     "geometry_dispatch", "composite_geometry", "self_resonance",
     "capacitor_ports", "optimization_plan", "potential", "potential_tables",
-    "impedance", "solver", "green",
+    "impedance", "solver", "green", "filaments", "parallel", "two_port_output",
 ]
 
 # ---------------------------------------------------------------------------
@@ -323,6 +323,7 @@ def build_runner(force: bool = False) -> Path:
         str(ROOT / "kernel/portable_green.cpp"),
         str(ROOT / "kernel/bridge.cpp"),
         str(ROOT / "kernel/simulation.cpp"),
+        str(ROOT / "kernel/filament_current.cpp"),
         str(ROOT / "kernel/coupling.cpp"),
         str(ROOT / "kernel/capacitance.cpp"),
         str(ROOT / "kernel/two_port_records.cpp"),
