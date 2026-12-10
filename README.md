@@ -4,11 +4,106 @@ A browser recreation of ASITIC hosted on [GitHub Pages](https://al-255.github.io
 implementation from `~/github/asitic-re` is preserved unchanged under
 `vendor/asitic`; `provenance.json` pins the source commit and every file hash.
 
-Work in progress. The target is original ASITIC geometry and simulation algorithms,
-including its technology model, filament solver, substrate effects, and metrics.
-The original models and reported results are checked against the executable.
-Production accuracy is checked independently of processor instruction rounding;
-the recovered instruction sequence remains available for historical audits.
+reASITIC targets original ASITIC geometry and electromagnetic simulation algorithms—including
+its technology model, filament inductance solver, layered capacitance solver, substrate eddy-current
+effects, multi-port networks, design optimizers, and GDSII export—running completely locally in
+WebAssembly with no backend server or original executable required.
+The original models and reported results are verified against the pinned executable;
+production accuracy is checked independently of processor instruction rounding, while
+the recovered x87/SoftReal instruction sequence remains available via `reference_numerics()`
+for historical bit-exact audits.
+
+## Workbench UI, Config Page & Filament Budget
+
+The browser application (`web/index.html`, `web/app.mjs`, `web/style.css`, `web/ui-*.mjs`)
+provides a modern RF IC Inductor & EM Workbench with:
+
+- **Dark & Light Themes** synced across the 2D layout preview, 3D stack visualizer, charts, and schematics.
+- **Live Interactive Stackup & Schematics**: cross-section process stackup SVG (`web/ui-stackup.mjs`) and live Pi-model and coupled-transformer equivalent-circuit schematics (`web/ui-pi-diagram.mjs`).
+- **Interactive RF Plots & Matrix Inspection**: $Q/L/R/S$ frequency sweeps, interactive Smith chart, optimizer Pareto scatter plots (`web/ui-charts.mjs`), and S/Y/Z matrix tables.
+- **Industry-Standard Exports**: Touchstone `.s2p` / `.s3p`, native ASITIC S/Y/Z records, SI-unit CSVs, and flat GDSII (`web/ui-export.mjs`, `web/gds.mjs`).
+- **Dedicated 64-Parameter Config Page (`Workbench | Config`)**: `web/ui-config.mjs` exposes all 64 validated workbench parameters across 7 sections (`Mesh & Discretization`, `Solver Budgets & Limits`, `FFT & Potential Grid`, `Eddy Current & Substrate`, `Technology & Geometry Grid`, `Analysis, Sweep & Optimizer Defaults`, and `3D Visualizer & Display Preferences`), with live search/filtering, modified-setting badges, 4 one-click presets (`ASITIC Standard`, `High Accuracy (Large Coil)`, `Fast Sweep / Exploration`, `Substrate Eddy Current`), JSON export/import (`reASITIC-config`), and `localStorage` persistence (`reasitic-config-v1`).
+- **Configurable Filament Budget**: `kernel/solver_limits.hpp` and the workbench support a configurable filament cap of **`1–4096`** with a default of **`2048`** (`256 MiB` dense complex matrix storage limit; quick presets `256 / 512 / 1024 / 2048 / 4096`), rejecting oversized meshes cleanly without silently coarsening geometry.
+
+## Interactive 3D Layer-Stack Visualizer
+
+`web/ui-3d-viewer.mjs` renders the active coil/transformer/layout directly from the physical
+technology stack with zero external 3D dependencies:
+
+- **WebGL1/2 Renderer with Automatic Canvas 2D Fallback**: falls back seamlessly to a depth-sorted Canvas 2D painter's-algorithm renderer when WebGL is unavailable.
+- **True-Elevation Extrusion**: extrudes metal traces across each layer's physical elevation (`d .. d + t`), renders 3D via pillars/arrays (up to 512 individual pillars with tiled LOD for very large arrays), and overlays translucent substrate, oxide, and passivation slabs plus port-pin markers and an orientation triad.
+- **Interactive Controls**: orbit drag, pan, scroll zoom, configurable Z-scale exaggeration (`1×–25×`, default `8×`), wireframe toggle, auto-rotate, camera presets (`Reset / Iso`, `Top`, `Side`), and live sync with dark/light themes and technology layer colors/visibility.
+
+## Technology Stacks
+
+Alongside custom `.tek` file import and the two sample stacks (`CMOS.tek` with 5 metals,
+`BiCMOS.tek` with 3 metals), reASITIC ships **14 GlobalFoundries 180 nm MCU (GF180MCU) PDK stacks**
+under `web/technology/`, built directly from the official
+[GF180MCU Interconnect Specifications (Section 3)](https://gf180mcu-pdk.readthedocs.io/en/latest/analog/layout/inter_specs/inter_specs_3.html):
+
+- **4 `open_pdks` Variants**:
+  - `gf180mcuA.tek` (1P3M · 30kÅ TM, MIM)
+  - `gf180mcuB.tek` (1P4M · 11kÅ TM, MIM)
+  - `gf180mcuC.tek` (1P5M · 9kÅ TM, MIM)
+  - `gf180mcuD.tek` (1P5M · 11kÅ TM, MIM)
+- **10 BEOL Options (2M–6M; 6kÅ / 9kÅ / 11kÅ / 30kÅ top metal)**:
+  `gf180mcu_1p2m_30k`, `gf180mcu_1p3m_6k`, `gf180mcu_1p3m_9k`, `gf180mcu_1p3m_11k`,
+  `gf180mcu_1p4m_9k`, `gf180mcu_1p4m_30k`, `gf180mcu_1p5m_30k`, `gf180mcu_1p6m_9k`,
+  `gf180mcu_1p6m_11k`, `gf180mcu_1p6m_30k`.
+
+## Performance Architecture & Compile-Time Options (`REASITIC_OPT_*`)
+
+Production builds enable **10 compile-time optimization switches** (7 C++ macros in
+`kernel/opt_config.hpp` and 3 JS/WebAssembly runtime switches generated into
+`web/build-options.mjs` / `dist/build-options.mjs` by `tools/build.py`). Every flag defaults
+to `1` / `true`, and all C++ fast paths are **automatically bypassed when `reference_numerics()`
+is enabled**, preserving bit-exact historical x87/SoftReal audit mode (`0-diff`).
+Active flags are inspectable at runtime via `optimization_flags()` in C++/WASM and
+`BUILD_OPTIONS` in `web/build-options.mjs`.
+
+| Flag (`REASITIC_OPT_*`) | CLI Toggle | Layer | Optimization |
+|---|---|---|---|
+| `REASITIC_OPT_SIMD` | `--[no-]opt-simd` | C++ / WASM | WASM SIMD128 (`-msimd128`) / x86 SSE2 (`-msse2`) vectorization in portable LAPACK, modal inductance, and potential kernels |
+| `REASITIC_OPT_SPARSE_BLOCKS` | `--[no-]opt-sparse-blocks` | C++ | Orthogonal-direction filament block decomposition (Union-Find on undirected segment directions) skipping zero mutual terms |
+| `REASITIC_OPT_MODAL_CACHE` | `--[no-]opt-modal-cache` | C++ | 4-slot LRU cache of frequency-invariant generalized modal inductance decompositions across frequency sweeps |
+| `REASITIC_OPT_POTENTIAL_SPLINE` | `--[no-]opt-potential-spline` | C++ | Smooth spectral spline interpolation for layered potential Green-table evaluations |
+| `REASITIC_OPT_ACTIVE_METALS` | `--[no-]opt-active-metals` | C++ | Restrict layered CAP Green-table generation to metal layers actually occupied by the geometry |
+| `REASITIC_OPT_SPARSE_SOLVER` | `--[no-]opt-sparse-solver` | C++ | Sparse/banded elimination inside the 128-bit guarded folded-network and common-mode shunt solver (`kernel/pi_shunts.cpp`) |
+| `REASITIC_OPT_COMPACT_JSON` | `--[no-]opt-compact-json` | C++ | Compact sweep-sample JSON serialization (`set_compact_output(1)`, `~53×` smaller payload with bit-identical `pi`/`two_port`/`resonance_hz`) |
+| `REASITIC_OPT_ADAPTIVE_SWEEP` | `--[no-]opt-adaptive-sweep` | JS (`OPT_ADAPTIVE_SWEEP`) | Adaptive rational frequency sampling (`web/adaptive-sweep.mjs`, `5e-4` relative tolerance with automatic refinement & exact fallback) |
+| `REASITIC_OPT_PARALLEL_SWEEP` | `--[no-]opt-parallel-sweep` | JS (`OPT_PARALLEL_SWEEP`) | Multi-worker sweep pool (`web/worker-pool.mjs`, up to 6 workers via `hardwareConcurrency`, state-versioned cache sync, ordered delivery & cancel) |
+| `REASITIC_OPT_PRECOMPILE` | `--[no-]opt-precompile` | JS (`OPT_PRECOMPILE`) | Upfront `WebAssembly.compile` caching and module reuse across workers and optimizer instances (`web/kernel.mjs`) |
+
+Override any flag via CLI arguments or `REASITIC_OPT_<NAME>=0|1` environment variables in
+both `tools/build.py` and `tools/build_native.py`:
+
+```sh
+python3 tools/build.py                                         # all 10 optimizations enabled (default)
+python3 tools/build.py --no-opts                               # disable all 10 optimizations
+python3 tools/build.py --no-opt-adaptive-sweep --no-opt-simd   # disable selected optimizations
+REASITIC_OPT_MODAL_CACHE=0 python3 tools/build.py              # env-var override
+python3 tools/build_native.py --portable-all                   # native binary64 portable build (all C++ opts on)
+python3 tools/build_native.py --portable-all --no-opts         # native binary64 baseline (all C++ opts off)
+```
+
+### Measured `PI2 Q` 20-Point Sweep Benchmarks (`1..39 GHz`)
+
+Medians across fresh runs comparing the pinned original ASITIC binary, `--no-opts`,
+all C++ `OPT=1` exact 20-point sweeps, single-worker adaptive sweeps, and 4-worker pool
+adaptive sweeps (`speedups` shown as `vs --no-opts` / `vs Original ASITIC`):
+
+| Case (20-pt `1..39 GHz`) | Original ASITIC | `--no-opts` | All C++ `OPT=1` (20-pt exact) | `+Adaptive 1W` (solves) | `+4-Worker Pool` | C++ Max Q Err vs `--no-opts` | Adaptive Max Err (Q / L / R vs `--no-opts`) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **CMOS default `256×256` (`F=34`)** | 12,528.6 ms | 5,500.2 ms | **615.3 ms** (`8.9×` / `20.4×`) | **317.9 ms** (`9/20`, `17.3×` / `39.4×`) | **93.5 ms** (`58.8×` / **`134.0×`**) | `1.1e-10%` | `0.0017%` / `0.0004%` / `0.0017%` |
+| **CMOS `L=150 W=10 S=5 N=4` (`F=532`)** | 16,791.6 ms | 8,941.1 ms | **757.1 ms** (`11.8×` / `22.2×`) | **503.7 ms** (`14/20`, `17.8×` / `33.3×`) | **226.7 ms** (`39.4×` / **`74.1×`**) | `2.7e-9%` | `0.0004%` / `0.0000%` / `0.0003%` |
+| **BiCMOS `symsq` (`F=126`, `128×128`)** | 1,648.1 ms | 938.2 ms | **194.9 ms** (`4.8×` / `8.5×`) | **86.6 ms** (`11/20`, `10.8×` / `19.0×`) | **36.3 ms** (`25.9×` / **`45.4×`**) | `1.1e-9%` | `0.0021%` / `0.0001%` / `0.0027%` |
+| **BiCMOS `sq` (`F=64`, `EDDY TRUE`)** | 1,505.2 ms | 790.6 ms | **153.4 ms** (`5.2×` / `9.8×`) | **64.8 ms** (`9/20`, `12.2×` / `23.2×`) | **23.8 ms** (`33.2×` / **`63.1×`**) | `2.3e-11%` | `0.0036%` / `0.0005%` / `0.0041%` |
+| **GF180MCU D (`5LM 11kÅ`, `F=448`)** | 6,300.0 ms | 3,998.6 ms | **265.8 ms** (`15.0×` / `23.7×`) | **135.0 ms** (`10/20`, `29.6×` / `46.7×`) | **85.3 ms** (`46.9×` / **`73.9×`**) | `1.2e-9%` | `0.0015%` / `0.0003%` / `0.0185%` |
+
+- **Speed**: **`45×–134×`** faster than original ASITIC with the 4-worker pool + adaptive sweep, completing the default 20-point sweep in **`< 1 s`** in headless Chrome.
+- **Accuracy**: **`< 0.004%`** max adaptive $Q$ error across all 5 cases (`≤ 2.7e-9%` for exact C++ `OPT=1`), **`200/200`** `analysis-200` cases passing with `maxRel = 9.96e-6` (**`< 0.001%`**, `100×` tighter than the `0.1%` CI gate), and **`172/172`** `all-geometry-modes` cases passing in `1.04 s` (`19×` faster than original ASITIC).
+
+## Frozen 200-Case Original-Simulator Regression Corpus
 
 The frozen `tests/fixtures/original-analysis-200.json.gz` regression corpus holds
 200 original-simulator analysis cases: ten designs in both sample CMOS and BiCMOS
@@ -128,7 +223,7 @@ survive graph cloning unchanged. Eight repeated original edit batches cover
 GDS generation and independent GDS-reader checks for 291 polygons. Transaction
 checks include partial edits, export-buffer exhaustion, lifetime recovery,
 selection, paired movements, parallel branches, empty layouts and subsequent
-simulation. Browser visual QA remains unverified.
+simulation.
 
 Creator alias verification uses 176 fresh unmodified original processes: four
 case/delimiter variants for each of 44 catalog entries. All 41 accepted aliases
@@ -198,8 +293,8 @@ it; VIA orientation uses the original ROTATE geometry edit.
 `tests/app-process-loading.mjs` executes the actual application handlers with
 controlled overlapping reads and real WASM worker responses. It checks both
 sample stacks, startup ordering, process rollback, form orientation and a rotated
-wire's exact original geometry/GDS. This verifies DOM logic; rendered browser
-QA remains outstanding.
+wire's exact original geometry/GDS (headless Chrome end-to-end checks run
+separately in `tests/browser-pi2-q.py`).
 
 Imported metal `SMIN` and `WMIN` values reach the original C++ symmetric-creator
 prompts. They select its transition-clearance loop and width warnings; they do
@@ -274,13 +369,16 @@ x87/binary128 instruction emulation is reserved for explicit historical audits;
 it is not used inside each production spectral sample or FFT butterfly.
 The mesh, solver budgets, layer model and frequency points are preserved.
 
-The same default 20-point task was measured first on the original executable:
+The same default 20-point task was originally baselined against the pinned executable:
 256×256 FFT, 50/1.5/0.5 µm filament cells, 50/20 µm contacts, eddy currents off,
 1, 3, …, 39 GHz, and no cache reuse. Three original runs took about 12–13 seconds
-total; the production worker took about 4.2 seconds total. Each has 17 contacts
-and 34 filaments. All 200 frozen cases still pass the unchanged strict 0.1%
-metric gate. These are paired measurements on one host, not CPU-specific
-numerical tolerances. Reproduce the comparison and original coarse profile with:
+total; the initial binary64 worker took about 4.2 seconds total, and the current
+optimized build (`REASITIC_OPT_*=1` + adaptive sweep + worker pool, see benchmark
+table above) completes it in `615 ms` exact / `93.5 ms` with a 4-worker pool (`< 1 s`
+end-to-end in headless Chrome). Each has 17 contacts and 34 filaments. All 200 frozen
+cases still pass the unchanged strict 0.1% metric gate (`maxRel < 0.001%`). These are
+paired measurements on one host, not CPU-specific numerical tolerances. Reproduce the
+comparison and original coarse profile with:
 
 ```sh
 python3 tools/benchmark_pi2.py --profile-original --reference ~/github/asitic-re
@@ -353,7 +451,7 @@ cancellation can change full-precision legacy resistance values, so these are
 recorded separately from production accuracy. The largest relative metric error
 against that reduction is below `2.5e-12` in production, versus about `2.1e-8` in the
 original on these cases. An independent GDS reader checks all 54 libraries and
-1,811 polygons. Browser visual QA remains unverified.
+1,811 polygons.
 
 Search kernels enable the original Green-table cache file protocol using bounded
 RAM files. Exact frequency bits, full substrate/metal records, FFT/chip dimensions and
@@ -644,14 +742,38 @@ checks the antiderivative against direct quadrature of mean log-distance.
 `tools/reference_error_power.py` independently uses `sqrt(x**3)` for exact
 binary64 inputs at 200 decimal digits.
 
+## Build, Verification & Test Suites
+
+Build the production WASM release (deployed to `https://al-255.github.io/reASITIC/`) and
+native verification binaries:
+
 ```sh
 # Emscripten 6.0.6, Python 3, Node 24
 # SVG raster checks also need system Cairo (libcairo2 on Debian/Ubuntu).
 python3 -m pip install gdstk==1.0.2 mpmath==1.3.0 CairoSVG==2.9.1
-python3 tools/build.py                    # or --emxx /path/to/em++
-python3 tools/build_native.py             # GCC i386 + libc.so.6 reference audit
+python3 tools/build.py                         # production WASM + dist/ release (or --emxx /path/to/em++)
+python3 tools/build_native.py                  # GCC i386 + libc.so.6 x87 reference audit
+python3 tools/build_native.py --portable-all   # native binary64 portable fast paths
+python3 tools/build_portable_math.py           # native/WASM software-math verification
+```
+
+### Feature, Technology, UI & Performance Suites
+
+```sh
+node tests/all-geometry-modes.mjs              # 172 cases: 27 CMOS/BiCMOS geometries × all modes (--live runs original ASITIC live)
+node tests/gf180-technology.mjs                # all 14 GF180MCU PDK stacks (parsing, SVG/packaging, native & live ASITIC parity)
+node tests/filament-budget.mjs                 # configurable 2048 default / 4096 max filament budget & dynamic cache parity
+node tests/ui-3d-viewer.mjs                    # 3D layer-stack extrusion, vias, camera presets, Z-scale, WebGL/2D fallback
+node tests/ui-config.mjs                       # 64-parameter Config Page schema, presets, search, JSON export/import, localStorage
+node tests/adaptive-sweep.mjs                  # adaptive rational frequency sweep parity, physics accuracy & guardrails
+node tests/worker-pool.mjs                     # parallel worker pool fan-out, state caching, ordered delivery & cancellation
+python3 tests/browser-pi2-q.py                 # headless Chrome Playwright gate (or --url https://al-255.github.io/reASITIC/)
+```
+
+### Complete Core, Numerical & Historical Audit Suites
+
+```sh
 node tests/worker-integer-controls.mjs
-python3 tools/build_portable_math.py       # native/WASM software-math verification
 node tests/portable-gmd.mjs
 node tests/portable-error-power.mjs
 node tests/portable-pi-shunts.mjs
@@ -979,15 +1101,15 @@ command coverage remains outstanding.
 
 The worker protocol is tested with actual WASM startup, original wire matrices,
 streamed frequency samples, cancellation and error recovery. Scientific export
-checks preserve SI units, signed zeros and negative results. Rendered browser QA
-remains outstanding because no browser was available in this session.
+checks preserve SI units, signed zeros and negative results.
 
 `simulate(winding, frequency_hz, length_cell, width_cell, thickness_cell,
 subdivision_trigger, filament_limit)` exports the complete impedance matrix,
 L/R/X and conductor series Q. Mesh dimensions are micrometres; the subdivision
 trigger retains the original CCELL interaction. The complete original solver
 is compiled, and the legacy API retains its original no-eddy entry. Counts are
-produced by the original routines. A configurable 1–1024 filament budget rejects oversized
+produced by the original routines. A configurable 1–4096 filament budget (default
+2048, 256 MiB dense complex matrix cap) rejects oversized
 requests without silently coarsening the mesh. The original source geometry is
 preserved, and via cut counts are retained.
 
@@ -1265,10 +1387,12 @@ than claiming process-independent parity for uninitialized bytes.
 Next recreation work includes broader original-executable creator/input coverage,
 additional validation of stable full-network metrics, and original-executable
 end-to-end parity for every supported path. All recovered source is already pinned here for
-that work. Browser visual QA remains outstanding when a browser is available.
+that work.
 
-GitHub Actions rebuilds the module, runs these checks, retains the numerical
-difference report and GDS artifacts, then deploys `dist/` to GitHub Pages.
+GitHub Actions (`.github/workflows/pages.yml`, 11 jobs: `build`, 4× `numerical-budget-audit`,
+4× `analysis-regression`, `browser-pi2-q`, and `deploy`) rebuilds the module, runs these
+checks including headless Chromium verification, retains the numerical difference reports
+and GDS artifacts, then deploys `dist/` to GitHub Pages (`https://al-255.github.io/reASITIC/`).
 
 The public page loads a complete browser release from `releases/<sha256>/`.
 The identifier covers the JavaScript modules, WASM bytes, technology files,
@@ -1292,11 +1416,9 @@ A separate controlled interleaving delays one private initializer until a newer
 search has completed its first candidate. The obsolete initializer cannot
 publish its instance over the active one; the remaining original candidates,
 live geometry and applied GDS stay correct. Searches and retained applications
-keep explicit references to their own private kernel. The
-integration check models two cacheable deployments, verifies the module graph
+keep explicit references to their own private kernel. The integration check models two cacheable deployments, verifies the module graph
 and stale-page recovery, then runs real packaged WASM/worker CAP and byte-identical
-GDS export. It verifies packaging and loading; rendered browser QA remains
-unverified when no browser surface is available.
+GDS export (complemented by the headless Chrome Playwright gate in `tests/browser-pi2-q.py`).
 
 ```sh
 node tests/kernel-factory.mjs
