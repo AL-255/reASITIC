@@ -1,8 +1,9 @@
-import { geometryPrimitives, arrayRectangle, segmentRecords } from './gds.mjs';
+import { geometryPrimitives, arrayRectangle, shapePortEndpoints } from './gds.mjs';
 
 export const DEFAULT_LAYER_COLORS = [
   '#e6b85c', '#5eb3f6', '#b78ef6', '#56d697',
   '#f09362', '#e879a9', '#4fd1c5', '#f5e17b',
+  '#7dd3fc', '#c084fc', '#fb7185', '#a3e635',
 ];
 
 const MAX_ELEVATION = 1.545; // ~88.5 deg, prevents gimbal lock at zenith/nadir
@@ -404,43 +405,31 @@ export function buildInductorMesh(layout, technology, {
       }
     }
 
-    // Extract 3D port terminal markers (first & last visible metal endpoints per shape)
+    // Extract 3D port terminal markers (true free metal endpoints per shape)
     if (showPorts) {
       for (const shape of layout.shapes) {
         if (shape.hidden) continue;
-        const ox = shape.origin?.[0] ?? 0;
-        const oy = shape.origin?.[1] ?? 0;
-        const recs = [...segmentRecords(shape.segments || [])].filter(
-          (s) => s.metal < technology.metals.length
-            && !hidden.has(s.metal + 1)
-            && Array.isArray(s.points)
-            && s.points.length >= 2,
-        );
-        if (!recs.length) continue;
-
-        const first = recs[0];
-        const last = recs[recs.length - 1];
-        const m1 = stackup.metals[first.metal];
-        const m2 = stackup.metals[last.metal];
-        const p1 = first.points[0];
-        const p2 = last.points[1];
-        if (p1 && m1 && Number.isFinite(p1[0]) && Number.isFinite(p1[1])) {
+        const terminals = shapePortEndpoints(shape, technology.metals.length, hidden);
+        if (!terminals) continue;
+        const m1 = terminals.first ? stackup.metals[terminals.first.metal] : null;
+        const m2 = terminals.last ? stackup.metals[terminals.last.metal] : null;
+        if (terminals.first && m1) {
           ports.push({
             label: `${shape.name}:P1`,
             shapeName: shape.name,
             portIndex: 1,
-            x: p1[0] + ox,
-            y: p1[1] + oy,
+            x: terminals.first.x,
+            y: terminals.first.y,
             z: m1.z1,
           });
         }
-        if (p2 && m2 && Number.isFinite(p2[0]) && Number.isFinite(p2[1])) {
+        if (terminals.last && m2) {
           ports.push({
             label: `${shape.name}:P2`,
             shapeName: shape.name,
             portIndex: 2,
-            x: p2[0] + ox,
-            y: p2[1] + oy,
+            x: terminals.last.x,
+            y: terminals.last.y,
             z: m2.z1,
           });
         }

@@ -357,4 +357,33 @@ const bicmos = parseTechnology(readFileSync('web/technology/BiCMOS.tek', 'utf8')
   viewer.destroy();
 }
 
-console.log('ui-3d-viewer: CMOS & BiCMOS stackup Z profiles, 37 real ASITIC layouts, huge via collapse, camera math, and Canvas 2D fallback passed');
+// 7. True free-terminal port extraction for reversed-direction shapes (BALUN secondary & PHASE=-1)
+{
+  const coverage = JSON.parse(readFileSync('tests/fixtures/original-creator-coverage.json', 'utf8'));
+  const balun = coverage.cases.find((c) => c.name.includes('balun'));
+  assert.ok(balun, 'Expected a balun case in original-creator-coverage.json');
+  const mesh = buildInductorMesh({ shapes: balun.shapes }, cmos);
+  for (const shape of balun.shapes) {
+    const p1 = mesh.ports.find((p) => p.label === `${shape.name}:P1`);
+    const p2 = mesh.ports.find((p) => p.label === `${shape.name}:P2`);
+    assert.ok(p1 && p2, `${shape.name} must emit both P1 and P2`);
+    const metalSegs = shape.segments.filter((s) => s.metal < cmos.metals.length);
+    if (metalSegs.length >= 2) {
+      const [ox, oy] = shape.origin;
+      // Verify neither port sits on an interior corner shared with the adjacent segment
+      const d1 = Math.min(
+        Math.hypot(p1.x - (metalSegs[1].points[0][0] + ox), p1.y - (metalSegs[1].points[0][1] + oy)),
+        Math.hypot(p1.x - (metalSegs[1].points[1][0] + ox), p1.y - (metalSegs[1].points[1][1] + oy)),
+      );
+      const prev = metalSegs[metalSegs.length - 2];
+      const d2 = Math.min(
+        Math.hypot(p2.x - (prev.points[0][0] + ox), p2.y - (prev.points[0][1] + oy)),
+        Math.hypot(p2.x - (prev.points[1][0] + ox), p2.y - (prev.points[1][1] + oy)),
+      );
+      assert.ok(d1 > 1, `${shape.name}:P1 must be on the free gap terminal, not corner (d=${d1})`);
+      assert.ok(d2 > 1, `${shape.name}:P2 must be on the free gap terminal, not corner (d=${d2})`);
+    }
+  }
+}
+
+console.log('ui-3d-viewer: CMOS & BiCMOS stackup Z profiles, 37 real ASITIC layouts, BALUN free-terminal ports, huge via collapse, camera math, and Canvas 2D fallback passed');

@@ -1,0 +1,121 @@
+; IHP OpenIntM4TM2 RF Silicon Interposer (reduced SG13G2 BEOL: M4, M5, TM1, TM2)
+; Authoritative upstream sources (archived in pdk-sources/ihp/):
+; - openEMS & Palace XML stackups: IHP-GmbH/OpenIntM4TM2 @ 5e7682b0ec0428ad2c57ac6eac20247bec3f974c
+;   (libs.tech/openems/openems_intm4tm2/workflow/INTM4TM2.xml, libs.tech/palace/workflow/INTM4TM2.xml)
+; - Canonical physical stack JSON: libs.tech/intm4tm2_stack.json
+; - Interconnect Technology File: libs.tech/parasitics/itf/intm4tm2_typ.itf
+; - DRC / Layout rules: libs.tech/klayout/tech/drc/rule_decks/interposer_tech_default.json
+;
+; Stackup notes & conversions:
+; - Bulk Si carrier (<layer> 0): sigma = 2.0 S/m -> rho = 50 ohm-cm, t = 250 um (nominal fabricated interposer carrier), eps = 11.9.
+;   No EPI layer is present in the interposer stackup (Metal4 sits on 0.64 um base oxide directly above the Si carrier).
+; - BEOL SiO2 (<layer> 1): t = 12.3103 um (1.50 um planar passivation oxide TPASS1 above TopMetal2 Zmax = 10.8103 um), eps = 4.1.
+; - SiN Passivation (<layer> 2): t = 0.40 um (TPASS2), eps = 6.6.
+; - Air (<layer> 3): t = 50 um, eps = 1.0 (upper ambient above thin SiN passivation for ASITIC Green's function stability).
+; - Metal elevations d are bottom-of-metal heights above the Si carrier top, matching INTM4TM2.xml and intm4tm2_stack.json.
+; - Metal sheet resistances rsh = 1000 / (sigma_S_per_m * t_um * 1e-6) mOhm/sq match intm4tm2_typ.itf RPSQ exactly:
+;   M4-M5: 88, TM1 (2 um): 18, TM2 (3 um): 11 mOhm/sq.
+; - Via resistances match intm4tm2_typ.itf RPV and XML via conductivities (Via4: 9 ohm, TopVia1: 2.2 ohm, TopVia2: 1.1 ohm).
+
+<chip>
+	chipx = 512	; chip x-dimension (microns)
+	chipy = 512	; chip y-dimension (microns)
+	fftx = 128	; x-fft size (power of 2)
+	ffty = 128	; y-fft size (power of 2)
+	TechFile = ihp_openint_m4tm2.tek
+	TechPath = .
+	freq = 2	; default analysis frequency (GHz)
+	eddy = 0	; Si carrier substrate eddy-current layer
+
+<layer> 0			; Bulk Silicon interposer carrier (sigma = 2.0 S/m)
+	rho = 50		; ohm-cm
+	t = 250			; microns
+	eps = 11.9
+
+<layer> 1			; BEOL SiO2 (0.64 um base oxide + IMDs + 1.5 um Passivation Oxide TPASS1)
+	rho = 1e10		; ohm-cm
+	t = 12.3103		; microns
+	eps = 4.1
+
+<layer> 2			; SiN Passivation (Passive / TPASS2)
+	rho = 1e10		; ohm-cm
+	t = 0.4			; microns
+	eps = 6.6
+
+<layer> 3			; Air above passivation
+	rho = 1e10		; ohm-cm
+	t = 50			; microns
+	eps = 1.0
+
+<metal> 0			; Metal4 (lowest interposer routing metal, sigma = 2.319e7 S/m)
+	layer = 1		; in BEOL SiO2 layer
+	rsh = 88		; mOhm/sq
+	t = 0.49		; thickness (microns)
+	d = 0.64		; elevation above Si carrier top (microns)
+	wmin = 0.2		; M4.a min width (microns)
+	smin = 0.21		; M4.b min spacing (microns)
+	name = m4
+	color = light green
+
+<metal> 1			; Metal5 (sigma = 2.319e7 S/m)
+	layer = 1		; in BEOL SiO2 layer
+	rsh = 88		; mOhm/sq
+	t = 0.49		; thickness (microns)
+	d = 1.67		; elevation above Si carrier top (microns)
+	wmin = 0.2		; M5.a min width (microns)
+	smin = 0.21		; M5.b min spacing (microns)
+	name = m5
+	color = grey
+
+<metal> 2			; TopMetal1 (2 um thick Al, sigma = 2.780e7 S/m)
+	layer = 1		; in BEOL SiO2 layer
+	rsh = 18		; mOhm/sq
+	t = 2.0			; thickness (microns)
+	d = 3.0103		; elevation above Si carrier top (microns)
+	wmin = 1.64		; TM1.a min width (microns)
+	smin = 1.64		; TM1.b min spacing (microns)
+	name = tm1
+	color = orange
+
+<metal> 3			; TopMetal2 (3 um thick Al, sigma = 3.030e7 S/m)
+	layer = 1		; in BEOL SiO2 layer
+	rsh = 11		; mOhm/sq
+	t = 3.0			; thickness (microns)
+	d = 7.8103		; elevation above Si carrier top (microns)
+	wmin = 2.0		; TM2.a min width (microns)
+	smin = 2.0		; TM2.b min spacing (microns)
+	name = tm2
+	color = red
+
+<via> 0			; Metal4 to Metal5 (Via4, h = 0.54 um)
+	top = 1
+	bottom = 0
+	r = 9			; ohm/via (intm4tm2_typ.itf RPV)
+	width = 0.19		; V4.a (microns)
+	space = 0.22		; V4.b (microns)
+	overplot1 = 0.05	; V4.c1 M4 endcap enclosure (microns)
+	overplot2 = 0.05	; M5.c1 M5 endcap enclosure (microns)
+	name = via4
+	color = blue
+
+<via> 1			; Metal5 to TopMetal1 (TopVia1, h = 0.8503 um)
+	top = 2
+	bottom = 1
+	r = 2.2			; ohm/via (intm4tm2_typ.itf RPV)
+	width = 0.42		; TV1.a (microns)
+	space = 0.42		; TV1.b (microns)
+	overplot1 = 0.1		; TV1.c M5 enclosure (microns)
+	overplot2 = 0.42	; TV1.d TM1 enclosure (microns)
+	name = topvia1
+	color = red
+
+<via> 2			; TopMetal1 to TopMetal2 (TopVia2, h = 2.80 um)
+	top = 3
+	bottom = 2
+	r = 1.1			; ohm/via (intm4tm2_typ.itf RPV)
+	width = 0.9		; TV2.a (microns)
+	space = 1.06		; TV2.b (microns)
+	overplot1 = 0.5		; TV2.c TM1 enclosure (microns)
+	overplot2 = 0.5		; TV2.d TM2 enclosure (microns)
+	name = topvia2
+	color = white

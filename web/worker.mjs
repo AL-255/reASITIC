@@ -407,6 +407,20 @@ if(isPoolWorker){
         const result=JSON.parse(kernel.UTF8ToString(kernel._simulate_capacitance(winding,ground,hz,...parsed,domain.x,domain.y,...fftGrid(data),contactBudget(data),data.unfolded?1:0)));
         meshResult(result,selection);postMessage({id:data.id,capacitance:result,warnings:kernel.UTF8ToString(kernel._last_warnings())});return;
       }
+      if(action==='filament-currents'){
+        if(!processTechnology||!hasLayout)throw Error('Generate a layout before solving filament currents.');
+        if(typeof kernel._simulate_filament_currents!=='function')throw Error('Filament current solver is unavailable in this kernel build. Rebuild or reload the workbench.');
+        const winding=windingIndex(data.winding,0,currentLayout);
+        const limit=filamentBudget(kernel,data.filament_limit!==undefined?data.filament_limit:data.filament_budget);
+        const hz=frequency(data);
+        const selection=solverCells(kernel,data,hz,'inductance');
+        const [lengthCell,widthCell,thicknessCell]=selection.cells;
+        const maxWidth=Number.isInteger(data.max_width_cells)?data.max_width_cells:0;
+        const result=JSON.parse(kernel.UTF8ToString(kernel._simulate_filament_currents(winding,hz,lengthCell,widthCell,thicknessCell,maxWidth,limit)));
+        if(result.error)throw Error(result.error);
+        meshResult(result,selection);
+        postMessage({id:data.id,filament_currents:result,warnings:kernel.UTF8ToString(kernel._last_warnings())});return;
+      }
       if(action==='simulate'){
         const simulation=solve(data,frequency(data));postMessage({id:data.id,simulation,warnings:kernel.UTF8ToString(kernel._last_warnings())});return;
       }

@@ -1,5 +1,14 @@
 import {geometryPrimitives,arrayRectangle} from './gds.mjs';
 const SVG='http://www.w3.org/2000/svg';
+// Physical Z-order rank matching original ASITIC X11 (x11_render.cpp:84-88):
+// lower metals first, higher metals on top, with each via drawn immediately
+// above the higher of the two metals it connects.
+export function previewLayerRank(layer,technology){
+  if(layer<100)return (layer-1)*2;
+  const via=technology?.vias?.[layer-100];
+  const topMetal=via?Math.max(via.bottom,via.top):(technology?.metals?.length??0);
+  return topMetal*2+1;
+}
 // Native via grids remain repeated vector tiles, including after rotation or
 // reflection. DOM size depends on conductor records, not the number of cuts.
 export function renderGeometryPreview(svg,layout,technology,{colors,idPrefix='layout-via-'}={}){
@@ -8,7 +17,8 @@ export function renderGeometryPreview(svg,layout,technology,{colors,idPrefix='la
   const nodes=[],defs=element('defs'),layers=new Set();let bounds=null,arrays=0,polygons=0,cuts=0;
   const include=points=>{for(const [x,y]of points){if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('Nonfinite preview geometry');if(!bounds)bounds=[x,y,x,y];else{bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y);}}};
   const polygon=(points,color,outline=true)=>{include(points);nodes.push(element('polygon',{points:points.map(([x,y])=>`${x},${-y}`).join(' '),fill:color,'fill-opacity':'.77',...(outline?{stroke:color,'stroke-width':'.15'}:{})}));polygons++;};
-  for(const p of geometryPrimitives(layout,technology,{visibleOnly:true})){
+  const ordered=[...geometryPrimitives(layout,technology,{visibleOnly:true})].sort((a,b)=>previewLayerRank(a.layer,technology)-previewLayerRank(b.layer,technology));
+  for(const p of ordered){
     layers.add(p.layer);const color=colors[(p.layer-1)%colors.length];
     if(p.kind==='polygon'){polygon(p.points,color);continue;}
     cuts+=p.nx*p.ny;

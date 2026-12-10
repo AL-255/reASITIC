@@ -1,0 +1,246 @@
+; NCSU FreePDK45 (v1.4) 45nm Predictive Bulk CMOS PDK technology file (10 metals: M1-M10)
+;
+; Authoritative upstream references (archived in pdk-sources/academic/):
+; - Metal stack & DRC rules: https://eda.ncsu.edu/freepdk/freepdk45/ (NCSU FreePDK45 Metal Layers)
+; - Calibre xRC stackup profile: FreePDK45/ncsu_basekit/techfile/calibre/calibrexRC.rul
+;   (mirror: baichen318/FreePDK45 @ a75cb116a3efd1d3ae05b695285452e6ffbc7ca5)
+; - Tech LEF & Encounter captable: mflowgen/freepdk-45nm rtk-tech.lef & rtk-typical.captable
+;   (@ d3be42a72ca6eabff54a4f3be50c16613f69f1b6)
+;
+; Stackup notes & assumptions:
+; - Bulk P-type Silicon (<layer> 0): nominal 10 ohm-cm, 725 um (standard 200/300 mm bulk Si wafer;
+;   FreePDK45 calibrexRC.rul references all metal Z-coords to field_base top at z = 0).
+; - BEOL Porous SiOCH Low-k (<layer> 1): eps=2.5 (Arnal et al. IITC 2006 / NCSU FreePDK45),
+;   total thickness 14.09 um matching calibrexRC.rul Z-COORD profile: field_base_diel (0.20 um,
+;   eps=3.9 folded into M1 elevation 0.37 um) + poly (0.085) + poly_diel (0.085) + M1-M10 +
+;   ILD1-ILD9 + metal10_diel top cap (2.00 um above M10 top at 12.09 um).
+; - Air (<layer> 2): 50 um, eps=1.0 (calibrexRC.rul specifies Background Dielectric = 1 above 14.09 um).
+; - Metal hierarchy: M1 local (0.13 um, 380 mOhm/sq), M2-M3 intermediate (0.14 um, 250 mOhm/sq),
+;   M4-M6 semi-global (0.28 um, 210 mOhm/sq), M7-M8 thin-global (0.80 um, 75 mOhm/sq),
+;   M9-M10 global (2.00 um, 30 mOhm/sq).
+; - Vias (via1-via9): CVD tungsten plug model (rho=20 uOhm-cm) per NCSU FreePDK45 Metal Layers
+;   table and Calibre DRC rules (VIA1..VIA9 width/space & METAL*.3/.4 enclosures).
+
+<chip>
+	chipx = 512	; chip x-dimension (microns)
+	chipy = 512	; chip y-dimension (microns)
+	fftx = 128	; x-fft size (power of 2)
+	ffty = 128	; y-fft size (power of 2)
+	TechFile = freepdk45.tek
+	TechPath = .
+	freq = 5	; default analysis frequency (GHz)
+	eddy = 0	; substrate eddy-current layer
+
+<layer> 0			; Bulk P-type Silicon substrate
+	rho = 10		; ohm-cm
+	t = 725			; microns
+	eps = 11.9
+
+<layer> 1			; BEOL Porous SiOCH Low-k ILD/IMD (0 to 14.09 um)
+	rho = 1e10		; ohm-cm
+	t = 14.09		; microns
+	eps = 2.5
+
+<layer> 2			; Air above BEOL cap dielectric
+	rho = 1e10		; ohm-cm
+	t = 50			; microns
+	eps = 1.0
+
+<metal> 0			; Metal 1 (local)
+	layer = 1
+	rsh = 380		; mOhm/sq (0.38 ohm/sq)
+	t = 0.13		; thickness (microns)
+	d = 0.37		; elevation above Si substrate (microns)
+	wmin = 0.065		; METAL1.1 (microns)
+	smin = 0.065		; METAL1.2 (microns)
+	name = m1
+	color = yellow
+
+<metal> 1			; Metal 2 (intermediate)
+	layer = 1
+	rsh = 250		; mOhm/sq (0.25 ohm/sq)
+	t = 0.14		; thickness (microns)
+	d = 0.62		; elevation above Si substrate (microns)
+	wmin = 0.07		; METALINT.1 (microns)
+	smin = 0.07		; METALINT.2 (microns)
+	name = m2
+	color = LightSkyBlue1
+
+<metal> 2			; Metal 3 (intermediate)
+	layer = 1
+	rsh = 250		; mOhm/sq (0.25 ohm/sq)
+	t = 0.14		; thickness (microns)
+	d = 0.88		; elevation above Si substrate (microns)
+	wmin = 0.07		; METALINT.1 (microns)
+	smin = 0.07		; METALINT.2 (microns)
+	name = m3
+	color = medium purple
+
+<metal> 3			; Metal 4 (semi-global)
+	layer = 1
+	rsh = 210		; mOhm/sq (0.21 ohm/sq)
+	t = 0.28		; thickness (microns)
+	d = 1.14		; elevation above Si substrate (microns)
+	wmin = 0.14		; METALSMG.1 (microns)
+	smin = 0.14		; METALSMG.2 (microns)
+	name = m4
+	color = light green
+
+<metal> 4			; Metal 5 (semi-global)
+	layer = 1
+	rsh = 210		; mOhm/sq (0.21 ohm/sq)
+	t = 0.28		; thickness (microns)
+	d = 1.71		; elevation above Si substrate (microns)
+	wmin = 0.14		; METALSMG.1 (microns)
+	smin = 0.14		; METALSMG.2 (microns)
+	name = m5
+	color = orange
+
+<metal> 5			; Metal 6 (semi-global)
+	layer = 1
+	rsh = 210		; mOhm/sq (0.21 ohm/sq)
+	t = 0.28		; thickness (microns)
+	d = 2.28		; elevation above Si substrate (microns)
+	wmin = 0.14		; METALSMG.1 (microns)
+	smin = 0.14		; METALSMG.2 (microns)
+	name = m6
+	color = magenta
+
+<metal> 6			; Metal 7 (thin-global)
+	layer = 1
+	rsh = 75		; mOhm/sq (0.075 ohm/sq)
+	t = 0.8			; thickness (microns)
+	d = 2.85		; elevation above Si substrate (microns)
+	wmin = 0.4		; METALTNG.1 (microns)
+	smin = 0.4		; METALTNG.2 (microns)
+	name = m7
+	color = cyan
+
+<metal> 7			; Metal 8 (thin-global)
+	layer = 1
+	rsh = 75		; mOhm/sq (0.075 ohm/sq)
+	t = 0.8			; thickness (microns)
+	d = 4.47		; elevation above Si substrate (microns)
+	wmin = 0.4		; METALTNG.1 (microns)
+	smin = 0.4		; METALTNG.2 (microns)
+	name = m8
+	color = gold
+
+<metal> 8			; Metal 9 (global)
+	layer = 1
+	rsh = 30		; mOhm/sq (0.030 ohm/sq)
+	t = 2.0			; thickness (microns)
+	d = 6.09		; elevation above Si substrate (microns)
+	wmin = 0.8		; METALG.1 (microns)
+	smin = 0.8		; METALG.2 (microns)
+	name = m9
+	color = grey
+
+<metal> 9			; Metal 10 (global top metal)
+	layer = 1
+	rsh = 30		; mOhm/sq (0.030 ohm/sq)
+	t = 2.0			; thickness (microns)
+	d = 10.09		; elevation above Si substrate (microns)
+	wmin = 0.8		; METALG.1 (microns)
+	smin = 0.8		; METALG.2 (microns)
+	name = m10
+	color = red
+
+<via> 0			; m1 to m2
+	top = 1
+	bottom = 0
+	r = 6			; ohm/via (NCSU ILD 1 table)
+	width = 0.065		; VIA1.1 (microns)
+	space = 0.075		; VIA1.2 (microns)
+	overplot1 = 0.035	; METAL1.4 (microns)
+	overplot2 = 0.035	; METALINT.3 (microns)
+	name = via1
+	color = purple
+
+<via> 1			; m2 to m3
+	top = 2
+	bottom = 1
+	r = 5			; ohm/via (NCSU ILD 2-3 table)
+	width = 0.07		; VIA[2-3].1 (microns)
+	space = 0.085		; VIA[2-3].2 (microns)
+	overplot1 = 0.035	; METALINT.4 (microns)
+	overplot2 = 0.035	; METALINT.4 (microns)
+	name = via2
+	color = cyan1
+
+<via> 2			; m3 to m4
+	top = 3
+	bottom = 2
+	r = 5			; ohm/via (NCSU ILD 2-3 table)
+	width = 0.07		; VIA[2-3].1 (microns)
+	space = 0.085		; VIA[2-3].2 (microns)
+	overplot1 = 0.035	; METALINT.4 (microns)
+	overplot2 = 0.035	; Via3Array-0 LEF enclosure (microns)
+	name = via3
+	color = red
+
+<via> 3			; m4 to m5
+	top = 4
+	bottom = 3
+	r = 3			; ohm/via (NCSU ILD 4-6 table)
+	width = 0.14		; VIA[4-6].1 (microns)
+	space = 0.16		; VIA[4-6].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	name = via4
+	color = white
+
+<via> 4			; m5 to m6
+	top = 5
+	bottom = 4
+	r = 3			; ohm/via
+	width = 0.14		; VIA[4-6].1 (microns)
+	space = 0.16		; VIA[4-6].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	name = via5
+	color = green
+
+<via> 5			; m6 to m7
+	top = 6
+	bottom = 5
+	r = 3			; ohm/via
+	width = 0.14		; VIA[4-6].1 (microns)
+	space = 0.16		; VIA[4-6].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALSMG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALTNG.3=0 nm; ASITIC requires >0)
+	name = via6
+	color = yellow
+
+<via> 6			; m7 to m8
+	top = 7
+	bottom = 6
+	r = 1			; ohm/via (NCSU ILD 7-8 table)
+	width = 0.4		; VIA[7-8].1 (microns)
+	space = 0.44		; VIA[7-8].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALTNG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALTNG.3=0 nm; ASITIC requires >0)
+	name = via7
+	color = blue
+
+<via> 7			; m8 to m9
+	top = 8
+	bottom = 7
+	r = 1			; ohm/via
+	width = 0.4		; VIA[7-8].1 (microns)
+	space = 0.44		; VIA[7-8].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALTNG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALG.3=0 nm; ASITIC requires >0)
+	name = via8
+	color = orange
+
+<via> 8			; m9 to m10
+	top = 9
+	bottom = 8
+	r = 0.5			; ohm/via (NCSU ILD 9 table)
+	width = 0.8		; VIA[9].1 (microns)
+	space = 0.88		; VIA[9].2 (microns)
+	overplot1 = 0.0025	; 1 mfg grid (METALG.3=0 nm; ASITIC requires >0)
+	overplot2 = 0.0025	; 1 mfg grid (METALG.3=0 nm; ASITIC requires >0)
+	name = via9
+	color = magenta

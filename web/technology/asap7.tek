@@ -1,0 +1,241 @@
+; ASU / ARM ASAP7 (r1p7) 7nm FinFET Predictive PDK technology file (9 routing metals: M1-M9)
+;
+; Authoritative upstream references (archived in pdk-sources/academic/):
+; - Stackup elevations & passivation: snishizawa/asap7_snps starrc/asap07.itf.x1
+;   (derived from V. Vashishtha et al., "Design Technology Co-Optimization of Back End
+;    of Line Design Rules for a 7 nm Predictive Process Design Kit," ISQED 2017, pp. 149-154)
+; - Sheet & via resistances, low-k permittivity: Vashishtha et al., ISQED 2017 Table II;
+;   OpenROAD-flow-scripts flow/platforms/asap7/setRC.tcl; lambdapdk/asap7/__init__.py
+; - Min width/spacing & via DRC rules: ASU ASAP7 PDK r1p7 DRM (docs/asap7_drm_201207a.pdf)
+;   and OpenROAD asap7_tech_1x_201209.lef (1x unscaled physical dimensions)
+;
+; Stackup notes & assumptions:
+; - Bulk P-type Silicon (<layer> 0): nominal 10 ohm-cm, 775 um (standard 300 mm FinFET wafer;
+;   exact starting-wafer resistivity/thickness are not tabulated in ASAP7 DRM).
+; - BEOL Low-k ILD/IMD (<layer> 1): eps=2.9 (Vashishtha ISQED 2017), total height 1.6358 um
+;   from Si top through FEOL/MOL (0.4756 um to M1 bottom), M1-M9 (2:1 aspect ratio Cu),
+;   IMDs (1.1x metal thickness including 10% etch-stop hard mask), and IMD9 cap (0.215 um
+;   above M9 top at 1.4208 um).
+; - Passivation (<layer> 2 & <layer> 3): Oxide passivation PASS1+PASS2 = 1.15 um (eps=4.2)
+;   and SiN passivation PASS3 = 0.60 um (eps=7.9) per asap07.itf.x1; Air (<layer> 4): 50 um, eps=1.0.
+; - Sheet resistances (Vashishtha ISQED 2017 Table II, accounting for 7nm Cu barrier/scattering):
+;   M1-M3 = 1200 mOhm/sq (36 nm), M4-M5 = 770 mOhm/sq (48 nm), M6-M7 = 500 mOhm/sq (64 nm),
+;   M8-M9 = 360 mOhm/sq (80 nm). (Note: snishizawa asap07.itf.x1 placeholder RPSQ=0.078 is
+;   unphysical for 36-80 nm Cu and is NOT used.)
+; - Via resistances (ISQED 2017 Table II & OpenROAD setRC.tcl): V1-V3 = 17.2 ohm,
+;   V4-V5 = 11.8 ohm, V6-V7 = 8.2 ohm, V8 = 6.3 ohm.
+; - Chip domain: 256 x 256 um (128 x 128 FFT, 2 um grid) suited for compact scaled RF/mmWave
+;   inductors on M9/M8 at multi-GHz frequencies.
+
+<chip>
+	chipx = 256	; chip x-dimension (microns)
+	chipy = 256	; chip y-dimension (microns)
+	fftx = 128	; x-fft size (power of 2)
+	ffty = 128	; y-fft size (power of 2)
+	TechFile = asap7.tek
+	TechPath = .
+	freq = 10	; default analysis frequency (GHz)
+	eddy = 0	; substrate eddy-current layer
+
+<layer> 0			; Bulk P-type Silicon substrate (nominal 300 mm wafer)
+	rho = 10		; ohm-cm
+	t = 775			; microns
+	eps = 11.9
+
+<layer> 1			; BEOL Low-k ILD/IMD (FEOL/MOL + M1-M9 + IMD9)
+	rho = 1e10		; ohm-cm
+	t = 1.6358		; microns
+	eps = 2.9
+
+<layer> 2			; Oxide Passivation (PASS1 + PASS2)
+	rho = 1e10		; ohm-cm
+	t = 1.15		; microns
+	eps = 4.2
+
+<layer> 3			; SiN Passivation (PASS3)
+	rho = 1e10		; ohm-cm
+	t = 0.6			; microns
+	eps = 7.9
+
+<layer> 4			; Air above passivation
+	rho = 1e10		; ohm-cm
+	t = 50			; microns
+	eps = 1.0
+
+<metal> 0			; Metal 1 (36 nm pitch, 2:1 AR)
+	layer = 1
+	rsh = 1200		; mOhm/sq (1.20 ohm/sq)
+	t = 0.036		; thickness (microns)
+	d = 0.4756		; elevation above Si substrate (microns)
+	wmin = 0.018		; M1.W.1 (microns)
+	smin = 0.018		; M1.S.1 (microns)
+	name = m1
+	color = yellow
+
+<metal> 1			; Metal 2 (36 nm pitch, 2:1 AR)
+	layer = 1
+	rsh = 1200		; mOhm/sq (1.20 ohm/sq)
+	t = 0.036		; thickness (microns)
+	d = 0.5512		; elevation above Si substrate (microns)
+	wmin = 0.018		; min width (microns)
+	smin = 0.018		; min spacing (microns)
+	name = m2
+	color = LightSkyBlue1
+
+<metal> 2			; Metal 3 (36 nm pitch, 2:1 AR)
+	layer = 1
+	rsh = 1200		; mOhm/sq (1.20 ohm/sq)
+	t = 0.036		; thickness (microns)
+	d = 0.6268		; elevation above Si substrate (microns)
+	wmin = 0.018		; min width (microns)
+	smin = 0.018		; min spacing (microns)
+	name = m3
+	color = medium purple
+
+<metal> 3			; Metal 4 (48 nm pitch, 2:1 AR)
+	layer = 1
+	rsh = 770		; mOhm/sq (0.77 ohm/sq)
+	t = 0.048		; thickness (microns)
+	d = 0.7024		; elevation above Si substrate (microns)
+	wmin = 0.024		; M4.W.1 (microns)
+	smin = 0.024		; M4.S.1 (microns)
+	name = m4
+	color = light green
+
+<metal> 4			; Metal 5 (48 nm pitch, 2:1 AR)
+	layer = 1
+	rsh = 770		; mOhm/sq (0.77 ohm/sq)
+	t = 0.048		; thickness (microns)
+	d = 0.8032		; elevation above Si substrate (microns)
+	wmin = 0.024		; min width (microns)
+	smin = 0.024		; min spacing (microns)
+	name = m5
+	color = orange
+
+<metal> 5			; Metal 6 (64 nm pitch, 2:1 AR)
+	layer = 1
+	rsh = 500		; mOhm/sq (0.50 ohm/sq)
+	t = 0.064		; thickness (microns)
+	d = 0.904		; elevation above Si substrate (microns)
+	wmin = 0.032		; M6.W.1 (microns)
+	smin = 0.032		; M6.S.1 (microns)
+	name = m6
+	color = magenta
+
+<metal> 6			; Metal 7 (64 nm pitch, 2:1 AR)
+	layer = 1
+	rsh = 500		; mOhm/sq (0.50 ohm/sq)
+	t = 0.064		; thickness (microns)
+	d = 1.0384		; elevation above Si substrate (microns)
+	wmin = 0.032		; min width (microns)
+	smin = 0.032		; min spacing (microns)
+	name = m7
+	color = cyan
+
+<metal> 7			; Metal 8 (80 nm pitch, 2:1 AR)
+	layer = 1
+	rsh = 360		; mOhm/sq (0.36 ohm/sq)
+	t = 0.08		; thickness (microns)
+	d = 1.1728		; elevation above Si substrate (microns)
+	wmin = 0.04		; M8.W.1 (microns)
+	smin = 0.04		; M8.S.1 (microns)
+	name = m8
+	color = gold
+
+<metal> 8			; Metal 9 (80 nm pitch, 2:1 AR, top routing metal)
+	layer = 1
+	rsh = 360		; mOhm/sq (0.36 ohm/sq)
+	t = 0.08		; thickness (microns)
+	d = 1.3408		; elevation above Si substrate (microns)
+	wmin = 0.04		; M9.W.1 (microns)
+	smin = 0.04		; M9.S.1 (microns)
+	name = m9
+	color = red
+
+<via> 0			; m1 to m2
+	top = 1
+	bottom = 0
+	r = 17.2		; ohm/via (ISQED 2017 / OpenROAD setRC.tcl)
+	width = 0.018		; V1.W.1 (microns)
+	space = 0.018		; V1 spacing (microns)
+	overplot1 = 0.005	; V1.M1.EN.1 (microns)
+	overplot2 = 0.005	; V1.M2.EN.2 (microns)
+	name = v1
+	color = purple
+
+<via> 1			; m2 to m3
+	top = 2
+	bottom = 1
+	r = 17.2		; ohm/via
+	width = 0.018		; V2.W.1 (microns)
+	space = 0.018		; V2 spacing (microns)
+	overplot1 = 0.005	; enclosure (microns)
+	overplot2 = 0.005	; enclosure (microns)
+	name = v2
+	color = cyan1
+
+<via> 2			; m3 to m4
+	top = 3
+	bottom = 2
+	r = 17.2		; ohm/via
+	width = 0.018		; V3.W.1 (microns)
+	space = 0.024		; V3 spacing (microns)
+	overplot1 = 0.005	; enclosure to M3 (microns)
+	overplot2 = 0.011	; enclosure to M4 (microns)
+	name = v3
+	color = red
+
+<via> 3			; m4 to m5
+	top = 4
+	bottom = 3
+	r = 11.8		; ohm/via
+	width = 0.024		; V4.W.1 (microns)
+	space = 0.033		; V4.S.1 (microns)
+	overplot1 = 0.011	; V4.M4.EN.1 (microns)
+	overplot2 = 0.011	; V4.M5.EN.2 (microns)
+	name = v4
+	color = white
+
+<via> 4			; m5 to m6
+	top = 5
+	bottom = 4
+	r = 11.8		; ohm/via
+	width = 0.024		; V5.W.1 (microns)
+	space = 0.033		; V5.S.1 (microns)
+	overplot1 = 0.011	; enclosure (microns)
+	overplot2 = 0.011	; enclosure (microns)
+	name = v5
+	color = green
+
+<via> 5			; m6 to m7
+	top = 6
+	bottom = 5
+	r = 8.2			; ohm/via
+	width = 0.032		; V6.W.1 (microns)
+	space = 0.045		; V6.S.1 (microns)
+	overplot1 = 0.011	; V6.M6.EN.1 (microns)
+	overplot2 = 0.011	; V6.M7.EN.2 (microns)
+	name = v6
+	color = yellow
+
+<via> 6			; m7 to m8
+	top = 7
+	bottom = 6
+	r = 8.2			; ohm/via
+	width = 0.032		; V7.W.1 (microns)
+	space = 0.045		; V7.S.1 (microns)
+	overplot1 = 0.011	; enclosure (microns)
+	overplot2 = 0.011	; enclosure (microns)
+	name = v7
+	color = blue
+
+<via> 7			; m8 to m9
+	top = 8
+	bottom = 7
+	r = 6.3			; ohm/via
+	width = 0.04		; V8.W.1 (microns)
+	space = 0.057		; V8.S.1 (microns)
+	overplot1 = 0.02	; V8.M8.EN.1 (microns)
+	overplot2 = 0.02	; V8.M9.EN.2 (microns)
+	name = v8
+	color = orange
