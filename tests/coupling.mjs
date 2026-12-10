@@ -17,7 +17,7 @@ const worker=new Worker(new URL('data:text/javascript,'+encodeURIComponent(boots
 worker.on('message',data=>waiters.length?waiters.shift()(data):inbox.push(data));
 function next(){if(inbox.length)return Promise.resolve(inbox.shift());return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Coupling worker timeout')),30000);waiters.push(data=>{clearTimeout(timer);resolve(data);});});}
 let id=0;async function send(data){worker.postMessage({id:++id,...data});const result=await next();assert.equal(result.id,id);return result;}
-const k=await make(),reports=[],hostRounding=[];let exactHistoricalFields=0,worstRelativeError=0;
+const k=await make(),reports=[],hostRounding=[];k._set_physics_mode(0);let exactHistoricalFields=0,worstRelativeError=0;
 const solve=(first,second,limit=250000)=>JSON.parse(k.UTF8ToString(k._coupling(first,second,limit)));
 try{
   assert.equal((await next()).ready,true);
@@ -47,7 +47,7 @@ try{
     }
     for(const [i,creator]of creators.entries()){const response=await send({technology:technology.text,creator,options:{append:i>0}});assert.ok(!response.error,response.error);}
     if(c.edits){const edited=await send({action:'edit',commands:c.edits});assert.ok(!edited.error,edited.error);}
-    const response=await send({action:'coupling',first,second});assert.ok(!response.error,response.error);assert.deepEqual(response.coupling,actual,c.name+' worker coupling');
+    const response=await send({action:'coupling',physics_mode:false,first,second});assert.ok(!response.error,response.error);assert.deepEqual(response.coupling,actual,c.name+' worker coupling');
     const after=await send({action:'edit',commands:'UNSELECT'});assert.ok(!after.error,after.error);assert.deepEqual(clean(after.layout),before,c.name+' worker source mutation');
     reports.push({name:c.name,original_mutated:original.original_mutated,segment_pairs:actual.segment_pairs,evaluation_pairs:actual.evaluation_pairs});
   }

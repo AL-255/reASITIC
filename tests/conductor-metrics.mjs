@@ -19,7 +19,7 @@ const worker=new Worker(new URL('data:text/javascript,'+encodeURIComponent(boots
 worker.on('message',data=>waiters.length?waiters.shift()(data):inbox.push(data));
 function next(){if(inbox.length)return Promise.resolve(inbox.shift());return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Conductor metric worker timeout')),30000);waiters.push(data=>{clearTimeout(timer);resolve(data);});});}
 let id=0;async function send(data){worker.postMessage({id:++id,...data});const result=await next();assert.equal(result.id,id);return result;}
-const k=await make(),reports=[];let fields=0,scalarSpills=0,shuntCases=0,maxIndependentError=0,maxOriginalError=0;
+const k=await make(),reports=[];k._set_physics_mode(0);let fields=0,scalarSpills=0,shuntCases=0,maxIndependentError=0,maxOriginalError=0;
 const analyze=hz=>JSON.parse(k.UTF8ToString(k._analyze(hz)));
 try{
   assert.equal((await next()).ready,true);
@@ -34,7 +34,7 @@ try{
     for(const frequency of fixture.frequencies_ghz){
       const hz=k._normalize_value(Number(frequency),5,.1,0),actual=analyze(hz);assert.ok(!actual.error,c.name+': '+actual.error);
       k._set_reference_numerics(1);const historical=analyze(hz);k._set_reference_numerics(0);assert.ok(!historical.error,historical.error);
-      const workerResult=await send({action:'analyze',frequency_ghz:Number(frequency)});assert.ok(!workerResult.error,workerResult.error);assert.deepEqual(workerResult.analysis,actual,c.name+' worker metrics');
+      const workerResult=await send({action:'analyze',physics_mode:false,frequency_ghz:Number(frequency)});assert.ok(!workerResult.error,workerResult.error);assert.deepEqual(workerResult.analysis,actual,c.name+' worker metrics');
       for(const observed of original.observations.filter(v=>v.frequency_hz===null||v.frequency_hz===hz)){
         const w=actual.windings.find(v=>v.name===observed.name);assert.ok(w,c.name+' missing '+observed.name);
         assert.equal(w[observed.key]===null,observed.value===null,c.name+' '+observed.key+' classification');

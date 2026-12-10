@@ -276,7 +276,7 @@ jobs:
       - name: Install browser test runtime
         run: |
           pip install playwright==1.63.0
-          python -m playwright install --with-deps chromium
+          command -v google-chrome || python -m playwright install --with-deps chromium
       - name: Sweep PI2 Q through the webpage with untouched defaults
         run: python tests/browser-pi2-q.py
       - name: Retain browser screenshots, CSV and original comparisons
