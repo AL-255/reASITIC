@@ -17,7 +17,7 @@ struct PotentialMemoPool {
     PotentialMemoEntry entries[max_memo_slots];
     unsigned total_bytes;
 };
-PotentialMemoPool potential_pools[2]{};bool potential_memo_enabled=false;
+PotentialMemoPool potential_pools[3]{};bool potential_memo_enabled=false;
 unsigned potential_memo_hits=0,potential_memo_misses=0,potential_memo_writes=0;
 unsigned long long potential_memo_tick=0;
 inline unsigned long long fnv1a_bytes(const unsigned char* data,unsigned bytes,unsigned long long hash=14695981039346656037ULL){
@@ -39,7 +39,7 @@ struct PotentialMemoFile {
         key.nx=nx;key.ny=ny;key.metals=engine.metal_count;key.layers=engine.substrate_count;key.frequency=frequency;key.chip_x=x;key.chip_y=y;
         __builtin_memcpy(key.metal,engine.metals,static_cast<unsigned>(engine.metal_count)*236u);
         __builtin_memcpy(key.substrate,engine.substrate,static_cast<unsigned>(engine.substrate_count)*40u);
-        pool=&potential_pools[reasitic::reference_numerics()?1:0];
+        pool=&potential_pools[reasitic::reference_numerics()?2:(reasitic::physics_mode()?1:0)];
     }
     ~PotentialMemoFile(){free(pending);}
     static void evict_entry(PotentialMemoPool& p,PotentialMemoEntry& e){

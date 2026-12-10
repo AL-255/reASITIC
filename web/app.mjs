@@ -134,7 +134,7 @@ function selectTab(name){
 for(const id of tabIds){$('tab-btn-'+id).onclick=()=>selectTab(id);}
 
 const worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
-const simulationControls=['loaded-source','loaded-port','loaded-real','loaded-imag','loaded-cap1','loaded-cap2','coupling-first','coupling-second','selfres-search','selfres-start','selfres-end','selfres-step','selfres-mode','selfres-budget','max-width-cells','cell-policy','cell-alpha','cell-beta','simulate','sweep','sim-winding','cell-length','cell-width','cell-thickness','cell-trigger','filament-limit','sweep-start','sweep-stop','sweep-count','frequency-scale','frequency','cap-solve','cap-winding','cap-ground','cap-frequency','cap-length','cap-width','cap-fftx','cap-ffty','contact-limit','cap-mode','eddy-mode','eddy-layer-count','eddy-layer-1','eddy-layer-2','green-budget','network-model','network-pad1','network-pad2','network-solve','network-sweep','network-start','network-end','network-step','trans-sweep','trans-start','trans-end','trans-step','network-parameter','network-format','trans-parameter','trans-format','trans-primary','trans-secondary','trans-termination','trans-solve','three-first','three-second','three-third','three-parameter','three-format','three-backing-file','three-solve','three-sweep','three-start','three-end','three-step'];
+const simulationControls=['physics-mode','loaded-source','loaded-port','loaded-real','loaded-imag','loaded-cap1','loaded-cap2','coupling-first','coupling-second','selfres-search','selfres-start','selfres-end','selfres-step','selfres-mode','selfres-budget','max-width-cells','cell-policy','cell-alpha','cell-beta','simulate','sweep','sim-winding','cell-length','cell-width','cell-thickness','cell-trigger','filament-limit','sweep-start','sweep-stop','sweep-count','frequency-scale','frequency','cap-solve','cap-winding','cap-ground','cap-frequency','cap-length','cap-width','cap-fftx','cap-ffty','contact-limit','cap-mode','eddy-mode','eddy-layer-count','eddy-layer-1','eddy-layer-2','green-budget','network-model','network-pad1','network-pad2','network-solve','network-sweep','network-start','network-end','network-step','trans-sweep','trans-start','trans-end','trans-step','network-parameter','network-format','trans-parameter','trans-format','trans-primary','trans-secondary','trans-termination','trans-solve','three-first','three-second','three-third','three-parameter','three-format','three-backing-file','three-solve','three-sweep','three-start','three-end','three-step'];
 
 function bestOptimizationCandidate(){
   const valid=optimizationSamples.filter(s=>!s.error&&s.geometry_valid&&Number.isFinite(s.pi?.quality_first));
@@ -558,7 +558,7 @@ worker.onmessage=({data})=>{
 function parameters(){return ['length','height','width','spacing','turns','radius','sides','metal','exit','angle','inner','secondary'].map(id=>Number($(id).value));}
 function options(){return {nativeInput:true,x:Number($('origin-x').value),y:Number($('origin-y').value),phase:Number($('phase').value),grid:Number($('snap-grid').value),snap:$('snap').checked,append:Boolean(layout && $('append-layout').checked),name:$('shape-name').value,secondaryName:$('secondary-name').value,secondaryWidth:Number($('secondary-width').value),nx:Number($('via-nx').value),ny:Number($('via-ny').value),via:Number($('via-layer').value)};}
 function frequency(){const value=Number($('frequency').value);if(!Number.isFinite(value)||value<=0)throw Error('Enter a positive frequency.');return value;}
-function send(data,stoppable=false){pendingCancelFor=null;requestStartedAt=nowMs();setBusy(true,stoppable);worker.postMessage({id:++request,...data});}
+function send(data,stoppable=false){pendingCancelFor=null;requestStartedAt=nowMs();setBusy(true,stoppable);worker.postMessage({id:++request,physics_mode:Boolean($('physics-mode')?.checked),...data});}
 
 // Quick geometry edit chips
 const editTemplates={
@@ -1320,6 +1320,7 @@ const CONFIG_MIRROR_PAIRS=[
   ['loaded-real','cfg-loaded-real'],['loaded-imag','cfg-loaded-imag'],
   ['v3d-zscale','cfg-v3d-zscale'],['rf-plot-mode','cfg-rf-plot-mode'],
   ['matrix-view-kind','cfg-matrix-view-kind'],['matrix-view-format','cfg-matrix-view-format'],
+  ['physics-mode','cfg-physics-mode'],
 ];
 
 const CONFIG_DIRECT_IDS=[
@@ -1330,7 +1331,7 @@ const CONFIG_DIRECT_IDS=[
 const CONFIG_SECTION_IDS=['budgets','mesh','fft','eddy','technology','display','analysis'];
 const PILL_SECTION_MAP={
   filamentLimit:'budgets',contactLimit:'budgets',greenBudget:'budgets',gdsLimit:'budgets',
-  cellPolicy:'mesh',maxWidthCells:'mesh',eddyMode:'eddy',
+  cellPolicy:'mesh',maxWidthCells:'mesh',eddyMode:'eddy',physicsMode:'eddy',
 };
 
 function collectCurrentConfig(){
@@ -1351,7 +1352,7 @@ function syncConfigMirrorsFromCanonical(){
   try{
     for(const [canonId,mirrorId] of CONFIG_MIRROR_PAIRS){
       const src=$(canonId),dst=$(mirrorId);
-      if(canonId==='snap')dst.checked=Boolean(src.checked);
+      if(canonId==='snap'||canonId==='physics-mode')dst.checked=Boolean(src.checked);
       else dst.value=src.value;
     }
     $('cfg-theme').value=currentTheme();
@@ -1519,14 +1520,14 @@ function handleCanonicalChange(canonId){
   if(canonId==='loaded-real'||canonId==='loaded-imag')clearLoadedPort();
   if(canonId==='cap-frequency'){lastFrequencySource='cap';scheduleFilamentCurrentRefresh();}
   if(canonId==='frequency'){lastFrequencySource='sim';scheduleFilamentCurrentRefresh();}
-  if(canonId==='cell-length'||canonId==='cell-width'||canonId==='cell-thickness')scheduleFilamentCurrentRefresh();
+  if(canonId==='cell-length'||canonId==='cell-width'||canonId==='cell-thickness'||canonId==='physics-mode')scheduleFilamentCurrentRefresh();
   refreshConfigUI();
   persistActiveConfig();
 }
 
 for(const [canonId,mirrorId] of CONFIG_MIRROR_PAIRS){
   const src=$(canonId),dst=$(mirrorId);
-  const isCheckbox=canonId==='snap';
+  const isCheckbox=canonId==='snap'||canonId==='physics-mode';
   const pushToCanonical=()=>{
     if(configSyncing)return;
     configSyncing=true;

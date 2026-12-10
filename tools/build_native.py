@@ -23,7 +23,7 @@ use_modal=args.portable_modal or args.portable_all
 use_any_portable=use_potential or use_lapack or use_green or use_modal
 
 (ROOT/'build').mkdir(exist_ok=True)
-ADAPTED=['estimate','metal_area','argument_value','input_normalization','native_creators','potential_solver','eddy','later_analysis','three_port_analysis','port_records','port_sweep','extended_driver','extended_analysis','frequency_geometry','geometry_parser','geometry_dispatch','composite_geometry','self_resonance','capacitor_ports','optimization_plan','potential','potential_tables','impedance','solver','green']
+ADAPTED=['estimate','metal_area','argument_value','input_normalization','native_creators','potential_solver','eddy','later_analysis','three_port_analysis','port_records','port_sweep','extended_driver','extended_analysis','frequency_geometry','geometry_parser','geometry_dispatch','composite_geometry','self_resonance','capacitor_ports','optimization_plan','potential','potential_tables','impedance','solver','green','filaments','parallel','two_port_output']
 for name in ADAPTED:
     out=ROOT/'build'/(name+'.cpp');content=source(name)
     if not out.exists() or out.read_text()!=content:out.write_text(content)

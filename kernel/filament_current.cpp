@@ -2,6 +2,7 @@
 #include "filament_current.hpp"
 #include "engine.hpp"
 #include "filament_policy.hpp"
+#include "numerical_policy.hpp"
 #include "solver_limits.hpp"
 #include "json.hpp"
 #include "portable_lapack.hpp"
@@ -360,6 +361,7 @@ struct KeyHeader {
     int S;
     int F;
     int sparse_blocks;
+    int physics_mode;
 };
 
 struct KeySegment {
@@ -399,6 +401,7 @@ bool build_cache_key(const InductanceContext& ctx,
     hdr.S = ctx.segment_count;
     hdr.F = ctx.filament_count;
     hdr.sparse_blocks = REASITIC_OPT_SPARSE_BLOCKS ? 1 : 0;
+    hdr.physics_mode = reasitic::physics_mode() ? 1 : 0;
     __builtin_memcpy(p, &hdr, sizeof(hdr));
     p += sizeof(hdr);
 

@@ -15,6 +15,7 @@ export function createStateTracker(){
   let technology=null;
   let ops=[];
   let referenceNumerics=0;
+  let physicsMode=0;
   let potentialMemo=1;
   let compactOutput=0;
 
@@ -42,6 +43,11 @@ export function createStateTracker(){
       if(next!==referenceNumerics){referenceNumerics=next;stateVersion++;}
       return stateVersion;
     },
+    setPhysicsMode(enabled){
+      const next=enabled?1:0;
+      if(next!==physicsMode){physicsMode=next;stateVersion++;}
+      return stateVersion;
+    },
     setPotentialMemo(enabled){
       const next=enabled?1:0;
       if(next!==potentialMemo){potentialMemo=next;stateVersion++;}
@@ -58,6 +64,7 @@ export function createStateTracker(){
         technology,
         ops:ops.slice(),
         referenceNumerics,
+        physicsMode,
         potentialMemo,
         compactOutput,
       };

@@ -50,6 +50,7 @@ extern "C" int set_max_width_cells(int);
 extern "C" const char* edit_geometry(const char*,double,double,double,int);
 extern "C" const char* self_resonance_plan(double,double,double,int,int,int,int,const double*,int);
 extern "C" int main(int argc,char** argv,char**) {
+    if(const char* diagnostic=getenv("REASITIC_REFERENCE_NUMERICS"))set_reference_numerics(atoi(diagnostic));
     if(argc==4 && __builtin_strcmp(argv[1],"--three-conversion")==0){auto* file=fopen(argv[3],"rb");if(!file)return 2;double values[18];const bool read=fread(values,8,18,file)==18;fclose(file);if(!read)return 2;puts(probe_three_port_conversion(values,atoi(argv[2])));return 0;}
     if(argc==2 && __builtin_strcmp(argv[1],"--solver-limits")==0){puts(solver_limits());return 0;}
     if(argc==4 && __builtin_strcmp(argv[1],"--potential-contact")==0){puts(probe_potential_contact(atoi(argv[2]),atoi(argv[3])));return 0;}
@@ -64,7 +65,6 @@ extern "C" int main(int argc,char** argv,char**) {
     if(argc==5 && (argv[1][0]!='-' || argv[1][1]!='-' || argv[1][2]!='a'))return 2;
     if(argc==8 && (argv[1][0]!='-' || argv[1][1]!='-' || argv[1][2]!='m'))return 2;
     if(argc!=4 && argc!=8 && argc!=5 && argc!=26 && argc!=22 && argc!=10 && argc!=12 && argc!=7 && argc!=14 && argc!=15 && argc!=19 && argc!=20 && argc!=21 && argc!=23 && !(argc==13 && __builtin_strcmp(argv[1],"--cap")==0))return 2;
-    if(const char* diagnostic=getenv("REASITIC_REFERENCE_NUMERICS"))set_reference_numerics(atoi(diagnostic));
     reset_technology();set_substrate(0,700.);set_substrate(1,50.);set_substrate_material(0,11.9,1e-3);set_substrate_material(1,3.9,1e10);finalize_technology();
     double height[]={1.3,2.4,3.5,4.5,6},sheet[]={65,55,55,55,30};
     for(int i=0;i<5;++i)set_metal(i,height[i],i==4?1.:.5,sheet[i],1);

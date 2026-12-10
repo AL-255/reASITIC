@@ -60,6 +60,7 @@ jobs:
           node tests/ui-config.mjs
           node tests/adaptive-sweep.mjs
           node tests/worker-pool.mjs
+          node tests/physics-mode.mjs
       - run: python tools/build_portable_math.py
       - name: Verify portable numerical formulation
         run: |
