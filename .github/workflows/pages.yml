@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 50
     outputs:
       release: ${{ steps.browser-release.outputs.release }}
@@ -186,7 +186,7 @@ jobs:
         with:
           path: dist
   numerical-budget-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -227,7 +227,7 @@ jobs:
           name: numerical-budget-${{ matrix.model }}
           path: build/evidence
   analysis-regression:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -258,7 +258,7 @@ jobs:
           path: build/evidence/analysis-200-*.json
           if-no-files-found: error
   browser-pi2-q:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -287,7 +287,7 @@ jobs:
           path: build/evidence/browser-pi2-q
   deploy:
     needs: [build, numerical-budget-audit, analysis-regression, browser-pi2-q]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: write
