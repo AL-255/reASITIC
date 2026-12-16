@@ -98,24 +98,32 @@ function setStatusDot(state){
   if(state==='busy'||state==='error')dot.classList.add(state);
 }
 
-// Theme management (persisted in localStorage when available)
-function currentTheme(){return document.documentElement?.getAttribute?.('data-theme')==='light'?'light':'dark';}
+// Theme management (aligned with ngspice-bench: light default, prefers-color-scheme aware, persisted in localStorage)
+function preferredSystemTheme(){
+  return typeof window!=='undefined'&&window.matchMedia?.('(prefers-color-scheme: dark)')?.matches?'dark':'light';
+}
+function currentTheme(){
+  const attr=document.documentElement?.getAttribute?.('data-theme');
+  if(attr==='light'||attr==='dark')return attr;
+  return preferredSystemTheme();
+}
 function applyTheme(theme,persist=true){
-  const next=theme==='light'?'light':'dark';
+  const next=theme==='dark'?'dark':'light';
   document.documentElement?.setAttribute?.('data-theme',next);
-  $('theme-toggle').textContent=next==='dark'?'☀':'☾';
+  $('theme-toggle').setAttribute?.('aria-pressed',String(next==='dark'));
   $('cfg-theme').value=next;
   viewer3d?.setOptions({theme:next});
-  if((showFilaments||showCurrent)&&layout&&technology)render(false);
+  if(layout&&technology)render(false);
   if(persist){try{if(typeof localStorage!=='undefined')localStorage.setItem('reasitic-theme',next);}catch{}}
 }
 (()=>{
-  let saved='dark';
-  try{if(typeof localStorage!=='undefined')saved=localStorage.getItem('reasitic-theme')||'dark';}catch{}
-  applyTheme(saved,false);
+  let saved=null;
+  try{if(typeof localStorage!=='undefined')saved=localStorage.getItem('reasitic-theme');}catch{}
+  const initial=saved==='light'||saved==='dark'?saved:currentTheme();
+  applyTheme(initial,false);
 })();
 $('theme-toggle').onclick=()=>{
-  const cur=document.documentElement?.getAttribute?.('data-theme')||'dark';
+  const cur=currentTheme();
   applyTheme(cur==='dark'?'light':'dark',true);
   persistActiveConfig();
 };
@@ -990,14 +998,18 @@ function drawPortMarkers(svg,bounds){
   const span=Math.max(bounds[2]-bounds[0],bounds[3]-bounds[1],10);
   const r=Math.max(0.8,span*0.017),fs=Math.max(2.5,span*0.036);
   const g=svgElement('g',{'data-overlay':'ports'});
+  const dark=currentTheme()==='dark';
+  const dotFill=dark?'#1a1210':'#fffaf6';
+  const p1Color=dark?'#ff8f6b':'#c4372f';
+  const p2Color=dark?'#5eead4':'#0f766e';
   layout.shapes.forEach((shape)=>{
     const terminals=shapePortEndpoints(shape,technology.metals.length);
     if(!terminals)return;
     for(const [idx,pt] of [[1,terminals.first],[2,terminals.last]]){
       if(!pt||!Number.isFinite(pt.x)||!Number.isFinite(pt.y))continue;
-      const cx=pt.x,cy=-pt.y;
-      g.append(svgElement('circle',{cx,cy,r,fill:'#0b1117',stroke:idx===1?'#38bdf8':'#34d399','stroke-width':r*0.42}));
-      g.append(svgElement('text',{x:cx+r*1.35,y:cy+fs*0.35,fill:idx===1?'#38bdf8':'#34d399','font-size':fs,'font-family':'monospace','font-weight':'700'},`${shape.name}:P${idx}`));
+      const cx=pt.x,cy=-pt.y,col=idx===1?p1Color:p2Color;
+      g.append(svgElement('circle',{cx,cy,r,fill:dotFill,stroke:col,'stroke-width':r*0.42}));
+      g.append(svgElement('text',{x:cx+r*1.35,y:cy+fs*0.35,fill:col,'font-size':fs,'font-family':'monospace','font-weight':'700'},`${shape.name}:P${idx}`));
     }
   });
   svg.append(g);

@@ -1,45 +1,57 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0b1116">
+  <meta name="theme-color" content="#d9423a">
   <title>reASITIC · RF IC Inductor &amp; EM Workbench</title>
   <link rel="stylesheet" href="style.css">
+  <script>try{var t=localStorage.getItem('reasitic-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-group">
-      <a class="wordmark" href="./">
-        <span class="brand-mark" aria-hidden="true">◈</span>
-        <span class="brand-text">re<strong>ASITIC</strong></span>
-        <span class="brand-tag">RF EM WORKBENCH</span>
-      </a>
-      <span class="tech-chip" id="topbar-tech-badge">CMOS · 5M</span>
-    </div>
+  <header class="site-header topbar">
+    <div class="topbar-inner header-inner">
+      <div class="header-main">
+        <div class="topbar-row-main">
+          <div class="header-title-block">
+            <div class="eyebrow">RF IC Inductor &amp; EM Workbench &middot; WebAssembly C++17 Kernel</div>
+            <div class="brand-group">
+              <a class="wordmark" href="./">
+                <span class="brand-text"><span class="brand-mark">re</span><strong>ASITIC</strong></span>
+              </a>
+              <span class="badge-mode brand-tag">RF EM Workbench</span>
+              <span class="tech-chip" id="topbar-tech-badge">CMOS · 5M</span>
+            </div>
+          </div>
+          <div class="topbar-status">
+            <span class="timing-badge" id="solve-timer" title="Last solver duration">— ms</span>
+            <span class="engine-pill" id="engine">Loading C++ kernel…</span>
+          </div>
+        </div>
 
-    <nav class="page-switch" role="tablist" aria-label="Application pages">
-      <button type="button" class="page-switch-btn active" id="nav-workbench" role="tab" aria-selected="true">Workbench</button>
-      <button type="button" class="page-switch-btn" id="nav-config" role="tab" aria-selected="false">
-        Config <span class="config-mod-badge" id="nav-config-badge" hidden>0</span>
-      </button>
-    </nav>
+        <div class="topbar-row-nav">
+          <nav class="page-switch header-links" role="tablist" aria-label="Application pages">
+            <button type="button" class="page-switch-btn active" id="nav-workbench" role="tab" aria-selected="true">Workbench</button>
+            <button type="button" class="page-switch-btn" id="nav-config" role="tab" aria-selected="false">
+              Config <span class="config-mod-badge" id="nav-config-badge" hidden>0</span>
+            </button>
+          </nav>
 
-    <div class="topbar-actions">
-      <button type="button" class="btn btn-accent" id="quick-solve" title="Run active combined network solve (PI2/PIX/PI3/PI4)" disabled>
-        <span class="btn-icon">▶</span> Solve
-      </button>
-      <button type="button" class="btn" id="quick-gds" title="Export GDSII layout" disabled>GDSII ↓</button>
-      <button type="button" class="btn" id="quick-touchstone" title="Export Touchstone (.s2p / .s3p)" disabled>Touchstone ↓</button>
-      <button type="button" class="btn" id="quick-json" title="Export workbench snapshot JSON" disabled>JSON ↓</button>
-      <button type="button" class="btn btn-icon-only" id="theme-toggle" title="Switch light / dark theme" aria-label="Switch theme">☀</button>
-      <a id="reload-app" class="btn btn-warn" href="./" hidden>Reload workbench ↻</a>
-    </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-accent" id="quick-solve" title="Run active combined network solve (PI2/PIX/PI3/PI4)" disabled>
+              <span class="btn-icon">▶</span> Solve
+            </button>
+            <button type="button" class="btn" id="quick-gds" title="Export GDSII layout" disabled>GDSII ↓</button>
+            <button type="button" class="btn" id="quick-touchstone" title="Export Touchstone (.s2p / .s3p)" disabled>Touchstone ↓</button>
+            <button type="button" class="btn" id="quick-json" title="Export workbench snapshot JSON" disabled>JSON ↓</button>
+            <a id="reload-app" class="btn btn-warn" href="./" hidden>Reload workbench ↻</a>
+            <a class="source-link" href="https://github.com/AL-255/reASITIC" target="_blank" rel="noopener">GitHub Repo</a>
+            <button type="button" class="iconbtn" id="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
+          </div>
+        </div>
+      </div>
 
-    <div class="topbar-status">
-      <span class="timing-badge" id="solve-timer" title="Last solver duration">— ms</span>
-      <span class="engine-pill" id="engine">Loading C++ kernel…</span>
-      <a class="source-link" href="https://github.com/AL-255/reASITIC" target="_blank" rel="noopener">Source ↗</a>
+      <a class="brand-logo-link" href="https://analogmiko.com/" target="_blank" rel="noopener" title="AnalogMiko" aria-label="AnalogMiko"><img class="brand-logo" src="https://analogmiko.com/static/AMK1.png" alt="AnalogMiko" width="149" height="144" /></a>
     </div>
   </header>
 
@@ -1141,8 +1153,8 @@
           <label class="cfg-field" data-cfg-search="theme dark light appearance color">
             <span>Color theme</span>
             <select id="cfg-theme">
-              <option value="dark">Dark · Precision EDA</option>
-              <option value="light">Light · High Contrast</option>
+              <option value="light" selected>Light · Cream &amp; Crimson</option>
+              <option value="dark">Dark · Warm Espresso</option>
             </select>
             <small>Applied immediately to panels, SVG plots, and the 3D WebGL viewer.</small>
           </label>
@@ -1368,12 +1380,14 @@
   </section>
 
   <footer class="workbench-footer">
-    <span>C++17 + WebAssembly · 100% local EM computation</span>
-    <span>
-      <a href="licenses/libbf/COPYING">LibBF license</a> ·
-      <a href="licenses/glibc-math/NOTICE">Math runtime licenses</a>
-    </span>
-    <span>Based on ASITIC 10.20.99</span>
+    <div class="footer-inner">
+      <span>reASITIC &middot; C++17 + WebAssembly &middot; 100% local EM computation</span>
+      <span>
+        <a href="licenses/libbf/COPYING">LibBF license</a> &middot;
+        <a href="licenses/glibc-math/NOTICE">Math runtime licenses</a> &middot;
+        Based on ASITIC 10.20.99
+      </span>
+    </div>
   </footer>
 
   <script type="module" src="app.mjs"></script>

@@ -752,10 +752,10 @@ export const CONFIG_SECTIONS = Object.freeze([
         domId: null,
         label: 'Color theme',
         type: 'select',
-        default: 'dark',
+        default: 'light',
         options: [
-          { value: 'dark', label: 'Dark · Precision EDA' },
-          { value: 'light', label: 'Light · High Contrast' },
+          { value: 'light', label: 'Light · Cream & Crimson' },
+          { value: 'dark', label: 'Dark · Warm Espresso' },
         ],
         description: 'Workbench visual theme applied to panels, SVG plots, and the 3D WebGL viewport.',
       }),
