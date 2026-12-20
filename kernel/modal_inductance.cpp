@@ -17,10 +17,17 @@ int segment_mutual(const double* a, const double* b, double* out, const char** w
 
 namespace {
 
-inline double fabs_d(double x) { return x < 0.0 ? -x : x; }
+/// Return the magnitude of a real scalar.
+inline double fabs_d(double x) {
+    return x < 0.0 ? -x : x;
+}
 
-inline double norm_zero(double x) { return x == 0.0 ? 0.0 : x; }
+/// Canonicalize signed zero before building cache keys.
+inline double norm_zero(double x) {
+    return x == 0.0 ? 0.0 : x;
+}
 
+/// Compute the Euclidean norm with scaling to avoid intermediate overflow.
 inline double hypot_safe(double a, double b) {
     a = fabs_d(a);
     b = fabs_d(b);
@@ -35,19 +42,34 @@ inline double hypot_safe(double a, double b) {
     return 0.0;
 }
 
-template <typename T>
-struct ScopedBuf {
+template <typename T> struct ScopedBuf {
     T* ptr = nullptr;
+    /// Start with an empty buffer.
     ScopedBuf() = default;
+
+    /// Allocate storage for count elements with optional zero initialization.
     explicit ScopedBuf(__SIZE_TYPE__ count, bool zero = false) {
         if (count > 0) {
             ptr = static_cast<T*>(zero ? calloc(count, sizeof(T)) : malloc(count * sizeof(T)));
         }
     }
-    ~ScopedBuf() { free(ptr); }
+
+    /// Free the owned array.
+    ~ScopedBuf() {
+        free(ptr);
+    }
+
+    /// Prevent two buffers from owning the same allocation.
     ScopedBuf(const ScopedBuf&) = delete;
+    /// Disallow copying the allocation through assignment.
     ScopedBuf& operator=(const ScopedBuf&) = delete;
-    ScopedBuf(ScopedBuf&& other) noexcept : ptr(other.ptr) { other.ptr = nullptr; }
+
+    /// Take ownership of the source array and empty the source.
+    ScopedBuf(ScopedBuf&& other) noexcept : ptr(other.ptr) {
+        other.ptr = nullptr;
+    }
+
+    /// Replace the owned array by transferring it from another buffer.
     ScopedBuf& operator=(ScopedBuf&& other) noexcept {
         if (this != &other) {
             free(ptr);
@@ -56,23 +78,37 @@ struct ScopedBuf {
         }
         return *this;
     }
+
+    /// Detach the array and transfer responsibility for freeing it to the caller.
     T* release() {
         T* p = ptr;
         ptr = nullptr;
         return p;
     }
-    explicit operator bool() const { return ptr != nullptr; }
-    T& operator[](int i) const { return ptr[i]; }
+
+    /// Test whether storage was allocated.
+    explicit operator bool() const {
+        return ptr != nullptr;
+    }
+
+    /// Access an element by index without checking bounds.
+    T& operator[](int i) const {
+        return ptr[i];
+    }
 };
 
 #if REASITIC_OPT_SIMD && (defined(__wasm_simd128__) || defined(__SSE2__))
 #define REASITIC_MODAL_USE_SIMD 1
 typedef double v2df __attribute__((vector_size(16)));
+
+/// Load two adjacent doubles into a vector.
 inline v2df load_v2(const double* p) {
     v2df v;
     __builtin_memcpy(&v, p, 16);
     return v;
 }
+
+/// Write both vector lanes to adjacent doubles.
 inline void store_v2(double* p, v2df v) {
     __builtin_memcpy(p, &v, 16);
 }
@@ -80,14 +116,17 @@ inline void store_v2(double* p, v2df v) {
 #define REASITIC_MODAL_USE_SIMD 0
 #endif
 
-// Symmetric real eigensolver: Householder tridiagonalization (tred2) +
-// implicit QL algorithm with Wilkinson shift (tql2).
-// Input:  A (n x n row-major; only lower triangle r >= c is read; overwritten).
-// Output: d[0..n-1] eigenvalues; QT (n x n row-major) where row k is the
-//         k-th unit eigenvector (i.e. QT = Q^T, so A_orig = Q diag(d) Q^T).
-// Returns false if allocation fails or convergence fails.
+/// Diagonalize a real symmetric matrix and accumulate its eigenvectors.
+///
+/// Symmetric real eigensolver: Householder tridiagonalization (tred2) +
+/// implicit QL algorithm with Wilkinson shift (tql2).
+/// Input:  A (n x n row-major; only lower triangle r >= c is read; overwritten).
+/// Output: d[0..n-1] eigenvalues; QT (n x n row-major) where row k is the
+///         k-th unit eigenvector (i.e. QT = Q^T, so A_orig = Q diag(d) Q^T).
+/// Returns false if allocation fails or convergence fails.
 bool symmetric_eigen(int n, double* A, double* d, double* QT) {
-    if (n <= 0) return false;
+    if (n <= 0)
+        return false;
     if (n == 1) {
         d[0] = A[0];
         QT[0] = 1.0;
@@ -100,15 +139,18 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
         const double* row = A + static_cast<__SIZE_TYPE__>(i) * n;
         for (int j = 0; j <= i; ++j) {
             const double v = fabs_d(row[j]);
-            if (v > max_abs) max_abs = v;
+            if (v > max_abs)
+                max_abs = v;
         }
     }
-    if (!__builtin_isfinite(max_abs)) return false;
+    if (!__builtin_isfinite(max_abs))
+        return false;
     if (max_abs == 0.0) {
         for (int i = 0; i < n; ++i) {
             d[i] = 0.0;
             double* row = QT + static_cast<__SIZE_TYPE__>(i) * n;
-            for (int j = 0; j < n; ++j) row[j] = (i == j) ? 1.0 : 0.0;
+            for (int j = 0; j < n; ++j)
+                row[j] = (i == j) ? 1.0 : 0.0;
         }
         return true;
     }
@@ -116,12 +158,14 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
     const double inv_scale = 1.0 / max_abs;
     for (int i = 0; i < n; ++i) {
         double* row = A + static_cast<__SIZE_TYPE__>(i) * n;
-        for (int j = 0; j <= i; ++j) row[j] *= inv_scale;
+        for (int j = 0; j <= i; ++j)
+            row[j] *= inv_scale;
     }
 
     ScopedBuf<double> e_buf(static_cast<__SIZE_TYPE__>(n), true);
     ScopedBuf<double> h_buf(static_cast<__SIZE_TYPE__>(n), true);
-    if (!e_buf || !h_buf) return false;
+    if (!e_buf || !h_buf)
+        return false;
     double* e = e_buf.ptr;
     double* h_arr = h_buf.ptr;
 
@@ -132,7 +176,8 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
         double scale_row = 0.0;
         double h = 0.0;
         if (l > 0) {
-            for (int k = 0; k <= l; ++k) scale_row += fabs_d(row_i[k]);
+            for (int k = 0; k <= l; ++k)
+                scale_row += fabs_d(row_i[k]);
             if (scale_row == 0.0) {
                 e[i] = row_i[l];
                 h_arr[i] = 0.0;
@@ -149,7 +194,8 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
                 row_i[l] = f - g;
 
                 // p = A_{0..l, 0..l} * v / h, stored in e[0..l].
-                for (int j = 0; j <= l; ++j) e[j] = 0.0;
+                for (int j = 0; j <= l; ++j)
+                    e[j] = 0.0;
                 for (int j = 0; j <= l; ++j) {
                     const double vj = row_i[j];
                     const double* row_j = A + static_cast<__SIZE_TYPE__>(j) * n;
@@ -182,7 +228,8 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
                     f_dot += e[j] * row_i[j];
                 }
                 const double hh = f_dot / (h + h);
-                for (int j = 0; j <= l; ++j) e[j] -= hh * row_i[j];
+                for (int j = 0; j <= l; ++j)
+                    e[j] -= hh * row_i[j];
 
                 // Symmetric rank-2 update: A_{0..l, 0..l} -= v*w^T + w*v^T.
                 for (int j = 0; j <= l; ++j) {
@@ -214,17 +261,21 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
     e[0] = 0.0;
 
     // Extract tridiagonal diagonal d and shifted subdiagonal e.
-    for (int i = 0; i < n; ++i) d[i] = A[static_cast<__SIZE_TYPE__>(i) * n + i];
-    for (int i = 0; i < n - 1; ++i) e[i] = e[i + 1];
+    for (int i = 0; i < n; ++i)
+        d[i] = A[static_cast<__SIZE_TYPE__>(i) * n + i];
+    for (int i = 0; i < n - 1; ++i)
+        e[i] = e[i + 1];
     e[n - 1] = 0.0;
 
     // --- Phase 2: Accumulate QT = Q_trid^T (row j of QT is column j of Q_trid) ---
     for (int i = 0; i < n; ++i) {
         double* row = QT + static_cast<__SIZE_TYPE__>(i) * n;
-        for (int j = 0; j < n; ++j) row[j] = (i == j) ? 1.0 : 0.0;
+        for (int j = 0; j < n; ++j)
+            row[j] = (i == j) ? 1.0 : 0.0;
     }
     for (int i = 1; i < n; ++i) {
-        if (h_arr[i] == 0.0) continue;
+        if (h_arr[i] == 0.0)
+            continue;
         const double inv_h = 1.0 / h_arr[i];
         const double* vi = A + static_cast<__SIZE_TYPE__>(i) * n;
         for (int j = 0; j < i; ++j) {
@@ -238,7 +289,8 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
             }
             g += vg[0] + vg[1];
 #endif
-            for (; k < i; ++k) g += vi[k] * row_j[k];
+            for (; k < i; ++k)
+                g += vi[k] * row_j[k];
             g *= inv_h;
             k = 0;
 #if REASITIC_MODAL_USE_SIMD
@@ -247,7 +299,8 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
                 store_v2(row_j + k, load_v2(row_j + k) - vgs * load_v2(vi + k));
             }
 #endif
-            for (; k < i; ++k) row_j[k] -= g * vi[k];
+            for (; k < i; ++k)
+                row_j[k] -= g * vi[k];
         }
     }
 
@@ -259,10 +312,13 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
             int m = l;
             for (; m < n - 1; ++m) {
                 const double dd = fabs_d(d[m]) + fabs_d(d[m + 1]);
-                if (fabs_d(e[m]) <= macheps * dd) break;
+                if (fabs_d(e[m]) <= macheps * dd)
+                    break;
             }
-            if (m == l) break;
-            if (++iter > 60) return false;
+            if (m == l)
+                break;
+            if (++iter > 60)
+                return false;
 
             double g = (d[l + 1] - d[l]) / (2.0 * e[l]);
             double r = hypot_safe(g, 1.0);
@@ -312,7 +368,8 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
                     ri1[k] = s * x + c * y;
                 }
             }
-            if (underflow_break) continue;
+            if (underflow_break)
+                continue;
             d[l] -= p;
             e[l] = g;
             e[m] = 0.0;
@@ -321,7 +378,8 @@ bool symmetric_eigen(int n, double* A, double* d, double* QT) {
 
     for (int i = 0; i < n; ++i) {
         d[i] *= max_abs;
-        if (!__builtin_isfinite(d[i])) return false;
+        if (!__builtin_isfinite(d[i]))
+            return false;
     }
     return true;
 }
@@ -332,14 +390,17 @@ struct FilDir {
     double len;
 };
 
+/// Test filament directions for orthogonality within the coupling tolerance.
 inline bool is_orthogonal(const FilDir& a, const FilDir& b) {
     constexpr double eps = 0x1.b7cdfd9d7bdbbp-34;
     const double raw = a.dx * b.dx + a.dy * b.dy + a.dz * b.dz;
-    if (!(raw > eps) && !(raw < -eps)) return true;
+    if (!(raw > eps) && !(raw < -eps))
+        return true;
     const double udot = a.ux * b.ux + a.uy * b.uy + a.uz * b.uz;
     return fabs_d(udot) < 1e-14;
 }
 
+/// Find the representative of a filament component and compress the path.
 int uf_find(int* parent, int x) {
     while (parent[x] != x) {
         parent[x] = parent[parent[x]];
@@ -348,15 +409,17 @@ int uf_find(int* parent, int x) {
     return x;
 }
 
+/// Merge two connected filament components.
 void uf_union(int* parent, int a, int b) {
     a = uf_find(parent, a);
     b = uf_find(parent, b);
-    if (a != b) parent[b] = a;
+    if (a != b)
+        parent[b] = a;
 }
 
 struct ModalBlock {
-    int size = 0;         // F_b
-    int active_count = 0; // C_b
+    int size = 0;               // F_b
+    int active_count = 0;       // C_b
     bool direct_single = false; // Exact 1x1 block bypasses sqrt(R) rounding
     double direct_r = 0.0;
     double direct_l = 0.0;
@@ -365,8 +428,10 @@ struct ModalBlock {
     double* U = nullptr;          // [C_b * F_b], row-major: U[p * F_b + k]
 };
 
+/// Release the per-block modal data.
 void free_modal_blocks(ModalBlock* blocks, int block_count) {
-    if (!blocks) return;
+    if (!blocks)
+        return;
     for (int b = 0; b < block_count; ++b) {
         free(blocks[b].active_groups);
         free(blocks[b].lambda);
@@ -375,18 +440,22 @@ void free_modal_blocks(ModalBlock* blocks, int block_count) {
     free(blocks);
 }
 
-bool evaluate_modal_blocks(const ModalBlock* blocks, int block_count, int group_count,
-                           double omega, double* output_y, int output_stride) {
+/// Evaluate cached eigenmodes at the requested frequency.
+bool evaluate_modal_blocks(const ModalBlock* blocks, int block_count, int group_count, double omega,
+                           double* output_y, int output_stride) {
     for (int c = 0; c < group_count; ++c) {
         double* col = output_y + static_cast<__SIZE_TYPE__>(c) * output_stride * 2;
-        for (int r = 0; r < group_count * 2; ++r) col[r] = 0.0;
+        for (int r = 0; r < group_count * 2; ++r)
+            col[r] = 0.0;
     }
 
     int max_block = 0;
     for (int b = 0; b < block_count; ++b) {
-        if (blocks[b].size > max_block) max_block = blocks[b].size;
+        if (blocks[b].size > max_block)
+            max_block = blocks[b].size;
     }
-    if (max_block <= 0) return false;
+    if (max_block <= 0)
+        return false;
 
     double stack_alpha[512];
     double stack_beta[512];
@@ -396,7 +465,8 @@ bool evaluate_modal_blocks(const ModalBlock* blocks, int block_count, int group_
     if (max_block > 512) {
         heap_alpha = ScopedBuf<double>(static_cast<__SIZE_TYPE__>(max_block));
         heap_beta = ScopedBuf<double>(static_cast<__SIZE_TYPE__>(max_block));
-        if (!heap_alpha || !heap_beta) return false;
+        if (!heap_alpha || !heap_beta)
+            return false;
         alpha = heap_alpha.ptr;
         beta = heap_beta.ptr;
     }
@@ -405,7 +475,8 @@ bool evaluate_modal_blocks(const ModalBlock* blocks, int block_count, int group_
         const ModalBlock& blk = blocks[b];
         const int m = blk.size;
         const int cb = blk.active_count;
-        if (m <= 0 || cb <= 0) continue;
+        if (m <= 0 || cb <= 0)
+            continue;
 
         if (blk.direct_single) {
             const double R = blk.direct_r;
@@ -476,10 +547,12 @@ bool evaluate_modal_blocks(const ModalBlock* blocks, int block_count, int group_
     // Mirror upper triangle to lower triangle and verify finiteness.
     for (int c = 0; c < group_count; ++c) {
         for (int r = 0; r <= c; ++r) {
-            const double* upper = output_y + (static_cast<__SIZE_TYPE__>(c) * output_stride + r) * 2;
+            const double* upper =
+                output_y + (static_cast<__SIZE_TYPE__>(c) * output_stride + r) * 2;
             const double re = upper[0];
             const double im = upper[1];
-            if (!__builtin_isfinite(re) || !__builtin_isfinite(im)) return false;
+            if (!__builtin_isfinite(re) || !__builtin_isfinite(im))
+                return false;
             if (r < c) {
                 double* lower = output_y + (static_cast<__SIZE_TYPE__>(r) * output_stride + c) * 2;
                 lower[0] = re;
@@ -513,6 +586,7 @@ unsigned long long g_clock = 0;
 reasitic::ModalCacheStats g_stats{};
 
 #if REASITIC_OPT_MODAL_CACHE
+/// Release one cached decomposition and its geometry key.
 void free_slot(CacheSlot& s) {
     free(s.key_bytes);
     s.key_bytes = nullptr;
@@ -527,6 +601,7 @@ void free_slot(CacheSlot& s) {
     s.valid = false;
 }
 
+/// Hash the bytes of the serialized geometry key with FNV-1a.
 unsigned long long fnv1a_64(const unsigned char* data, unsigned len) {
     unsigned long long h = 14695981039346656037ULL;
     for (unsigned i = 0; i < len; ++i) {
@@ -560,18 +635,18 @@ struct KeySegment {
     int metal;
 };
 
-bool build_cache_key(const asitic::InductanceContext& ctx,
-                     const asitic::FilamentSettings& settings,
-                     ScopedBuf<unsigned char>& out_bytes,
-                     unsigned& out_len,
+/// Encode the discretized geometry and mesh settings for cache lookup.
+bool build_cache_key(const asitic::InductanceContext& ctx, const asitic::FilamentSettings& settings,
+                     ScopedBuf<unsigned char>& out_bytes, unsigned& out_len,
                      unsigned long long& out_hash) {
     const unsigned C = static_cast<unsigned>(ctx.group_count);
     const unsigned S = static_cast<unsigned>(ctx.segment_count);
-    const unsigned len = static_cast<unsigned>(sizeof(KeyHeader))
-                       + (C + 2u * S) * static_cast<unsigned>(sizeof(int))
-                       + S * static_cast<unsigned>(sizeof(KeySegment));
+    const unsigned len = static_cast<unsigned>(sizeof(KeyHeader)) +
+                         (C + 2u * S) * static_cast<unsigned>(sizeof(int)) +
+                         S * static_cast<unsigned>(sizeof(KeySegment));
     out_bytes = ScopedBuf<unsigned char>(len, true);
-    if (!out_bytes) return false;
+    if (!out_bytes)
+        return false;
     unsigned char* p = out_bytes.ptr;
 
     KeyHeader hdr{};
@@ -618,17 +693,19 @@ bool build_cache_key(const asitic::InductanceContext& ctx,
     return true;
 }
 
+/// Look up the decomposition matching a geometry key.
 int find_cache_slot(unsigned long long hash, const unsigned char* bytes, unsigned len) {
     for (int i = 0; i < kCacheSlots; ++i) {
         const CacheSlot& s = g_cache[i];
-        if (s.valid && s.key_hash == hash && s.key_len == len
-            && __builtin_memcmp(s.key_bytes, bytes, len) == 0) {
+        if (s.valid && s.key_hash == hash && s.key_len == len &&
+            __builtin_memcmp(s.key_bytes, bytes, len) == 0) {
             return i;
         }
     }
     return -1;
 }
 
+/// Reserve a cache slot for a new geometry and its modal data.
 void insert_cache_slot(unsigned long long hash, unsigned char* key_bytes, unsigned key_len,
                        int group_count, int filament_count, int block_count, ModalBlock* blocks) {
     int victim = 0;
@@ -637,9 +714,11 @@ void insert_cache_slot(unsigned long long hash, unsigned char* key_bytes, unsign
             victim = i;
             break;
         }
-        if (g_cache[i].last_used < g_cache[victim].last_used) victim = i;
+        if (g_cache[i].last_used < g_cache[victim].last_used)
+            victim = i;
     }
-    if (g_cache[victim].valid) free_slot(g_cache[victim]);
+    if (g_cache[victim].valid)
+        free_slot(g_cache[victim]);
     CacheSlot& dst = g_cache[victim];
     dst.valid = true;
     dst.last_used = ++g_clock;
@@ -653,12 +732,15 @@ void insert_cache_slot(unsigned long long hash, unsigned char* key_bytes, unsign
 }
 #endif
 
-// Partition F filaments into connected components based on non-orthogonality.
-// Outputs: block_count, block_offsets[0..block_count], block_filaments[0..F-1].
-bool partition_blocks(int F, const FilDir* dirs, int& block_count,
-                      ScopedBuf<int>& block_offsets, ScopedBuf<int>& block_filaments) {
+/// Group coupled filaments into independent blocks and record their offsets.
+///
+/// Partition F filaments into connected components based on non-orthogonality.
+/// Outputs: block_count, block_offsets[0..block_count], block_filaments[0..F-1].
+bool partition_blocks(int F, const FilDir* dirs, int& block_count, ScopedBuf<int>& block_offsets,
+                      ScopedBuf<int>& block_filaments) {
     block_filaments = ScopedBuf<int>(static_cast<__SIZE_TYPE__>(F));
-    if (!block_filaments) return false;
+    if (!block_filaments)
+        return false;
 
 #if REASITIC_OPT_SPARSE_BLOCKS
     // Group filaments by unique undirected unit direction first (O(F * D),
@@ -669,7 +751,8 @@ bool partition_blocks(int F, const FilDir* dirs, int& block_count,
     ScopedBuf<double> bz(static_cast<__SIZE_TYPE__>(F));
     ScopedBuf<unsigned char> b_zero(static_cast<__SIZE_TYPE__>(F));
     ScopedBuf<int> fil_bucket(static_cast<__SIZE_TYPE__>(F));
-    if (!bx || !by || !bz || !b_zero || !fil_bucket) return false;
+    if (!bx || !by || !bz || !b_zero || !fil_bucket)
+        return false;
 
     int D = 0;
     for (int f = 0; f < F; ++f) {
@@ -682,7 +765,8 @@ bool partition_blocks(int F, const FilDir* dirs, int& block_count,
         }
         int found = -1;
         for (int d = 0; d < D; ++d) {
-            if (b_zero[d]) continue;
+            if (b_zero[d])
+                continue;
             const double dot = fabs_d(dirs[f].ux * bx[d] + dirs[f].uy * by[d] + dirs[f].uz * bz[d]);
             if (1.0 - dot < 1e-14) {
                 found = d;
@@ -701,41 +785,54 @@ bool partition_blocks(int F, const FilDir* dirs, int& block_count,
     }
 
     ScopedBuf<int> parent(static_cast<__SIZE_TYPE__>(D));
-    if (!parent) return false;
-    for (int d = 0; d < D; ++d) parent[d] = d;
+    if (!parent)
+        return false;
+    for (int d = 0; d < D; ++d)
+        parent[d] = d;
     for (int a = 0; a < D; ++a) {
-        if (b_zero[a]) continue;
+        if (b_zero[a])
+            continue;
         for (int b = a + 1; b < D; ++b) {
-            if (b_zero[b]) continue;
+            if (b_zero[b])
+                continue;
             const double dot = fabs_d(bx[a] * bx[b] + by[a] * by[b] + bz[a] * bz[b]);
-            if (dot >= 1e-14) uf_union(parent.ptr, a, b);
+            if (dot >= 1e-14)
+                uf_union(parent.ptr, a, b);
         }
     }
 
     ScopedBuf<int> root_to_block(static_cast<__SIZE_TYPE__>(D));
-    if (!root_to_block) return false;
-    for (int d = 0; d < D; ++d) root_to_block[d] = -1;
+    if (!root_to_block)
+        return false;
+    for (int d = 0; d < D; ++d)
+        root_to_block[d] = -1;
     int B = 0;
     for (int f = 0; f < F; ++f) {
         const int r = uf_find(parent.ptr, fil_bucket[f]);
-        if (root_to_block[r] < 0) root_to_block[r] = B++;
+        if (root_to_block[r] < 0)
+            root_to_block[r] = B++;
     }
 
     ScopedBuf<int> counts(static_cast<__SIZE_TYPE__>(B), true);
-    if (!counts) return false;
+    if (!counts)
+        return false;
     for (int f = 0; f < F; ++f) {
         const int blk = root_to_block[uf_find(parent.ptr, fil_bucket[f])];
         ++counts[blk];
     }
 
     block_offsets = ScopedBuf<int>(static_cast<__SIZE_TYPE__>(B + 1));
-    if (!block_offsets) return false;
+    if (!block_offsets)
+        return false;
     block_offsets[0] = 0;
-    for (int b = 0; b < B; ++b) block_offsets[b + 1] = block_offsets[b] + counts[b];
+    for (int b = 0; b < B; ++b)
+        block_offsets[b + 1] = block_offsets[b] + counts[b];
 
     ScopedBuf<int> cursor(static_cast<__SIZE_TYPE__>(B));
-    if (!cursor) return false;
-    for (int b = 0; b < B; ++b) cursor[b] = block_offsets[b];
+    if (!cursor)
+        return false;
+    for (int b = 0; b < B; ++b)
+        cursor[b] = block_offsets[b];
     for (int f = 0; f < F; ++f) {
         const int blk = root_to_block[uf_find(parent.ptr, fil_bucket[f])];
         block_filaments[cursor[blk]++] = f;
@@ -746,25 +843,30 @@ bool partition_blocks(int F, const FilDir* dirs, int& block_count,
     (void)dirs;
     block_count = 1;
     block_offsets = ScopedBuf<int>(2);
-    if (!block_offsets) return false;
+    if (!block_offsets)
+        return false;
     block_offsets[0] = 0;
     block_offsets[1] = F;
-    for (int f = 0; f < F; ++f) block_filaments[f] = f;
+    for (int f = 0; f < F; ++f)
+        block_filaments[f] = f;
     return true;
 #endif
 }
 
-// Block-sparse direct complex symmetric inversion path (no modal eigensolver).
-// Used when REASITIC_OPT_MODAL_CACHE==0 && REASITIC_OPT_SPARSE_BLOCKS==1, or
-// as a clean fallback when a block has degenerate R_dc <= 0.
-bool solve_blocks_direct(int C, int block_count, const int* block_offsets, const int* block_filaments,
-                         const asitic::Filament* filaments, const FilDir* dirs,
-                         const double* R_dc, const double* L_self, const int* fil_group,
-                         double omega, double* output_y, int output_stride,
+/// Solve the independent filament blocks without reusing eigenmodes.
+///
+/// Block-sparse direct complex symmetric inversion path (no modal eigensolver).
+/// Used when REASITIC_OPT_MODAL_CACHE==0 && REASITIC_OPT_SPARSE_BLOCKS==1, or
+/// as a clean fallback when a block has degenerate R_dc <= 0.
+bool solve_blocks_direct(int C, int block_count, const int* block_offsets,
+                         const int* block_filaments, const asitic::Filament* filaments,
+                         const FilDir* dirs, const double* R_dc, const double* L_self,
+                         const int* fil_group, double omega, double* output_y, int output_stride,
                          asitic::WarningSink warnings) {
     for (int c = 0; c < C; ++c) {
         double* col = output_y + static_cast<__SIZE_TYPE__>(c) * output_stride * 2;
-        for (int r = 0; r < C * 2; ++r) col[r] = 0.0;
+        for (int r = 0; r < C * 2; ++r)
+            col[r] = 0.0;
     }
 
     for (int b = 0; b < block_count; ++b) {
@@ -772,8 +874,10 @@ bool solve_blocks_direct(int C, int block_count, const int* block_offsets, const
         const int m = block_offsets[b + 1] - start;
         const int* bfils = block_filaments + start;
 
-        ScopedBuf<double> Z(static_cast<__SIZE_TYPE__>(m) * static_cast<__SIZE_TYPE__>(m) * 2u, true);
-        if (!Z) return false;
+        ScopedBuf<double> Z(static_cast<__SIZE_TYPE__>(m) * static_cast<__SIZE_TYPE__>(m) * 2u,
+                            true);
+        if (!Z)
+            return false;
 
         for (int c = 0; c < m; ++c) {
             const int fc = bfils[c];
@@ -788,29 +892,34 @@ bool solve_blocks_direct(int C, int block_count, const int* block_offsets, const
 #endif
                 {
                     const char* message = nullptr;
-                    if (asitic::segment_mutual(filaments[fr].values, filaments[fc].values, &mutual, &message) == -1) {
+                    if (asitic::segment_mutual(filaments[fr].values, filaments[fc].values, &mutual,
+                                               &message) == -1) {
                         return false;
                     }
-                    if (message) warnings.emit(message);
+                    if (message)
+                        warnings.emit(message);
                 }
                 col[r * 2] = 0.0;
                 col[r * 2 + 1] = omega * mutual;
             }
         }
 
-        if (!reasitic::portable_invert_symmetric(m, Z.ptr, false)) return false;
+        if (!reasitic::portable_invert_symmetric(m, Z.ptr, false))
+            return false;
 
         // Reduce upper-triangle symmetric Z^-1 into upper triangle of output_y.
         for (int c = 0; c < m; ++c) {
             const int gc = fil_group[bfils[c]];
-            if (gc < 0) continue;
+            if (gc < 0)
+                continue;
             const double* col = Z.ptr + static_cast<__SIZE_TYPE__>(c) * m * 2;
             double* diag_out = output_y + (static_cast<__SIZE_TYPE__>(gc) * output_stride + gc) * 2;
             diag_out[0] += col[c * 2];
             diag_out[1] += col[c * 2 + 1];
             for (int r = 0; r < c; ++r) {
                 const int gr = fil_group[bfils[r]];
-                if (gr < 0) continue;
+                if (gr < 0)
+                    continue;
                 const double re = col[r * 2];
                 const double im = col[r * 2 + 1];
                 if (gr == gc) {
@@ -819,7 +928,8 @@ bool solve_blocks_direct(int C, int block_count, const int* block_offsets, const
                 } else {
                     const int lo = gr < gc ? gr : gc;
                     const int hi = gr < gc ? gc : gr;
-                    double* cell = output_y + (static_cast<__SIZE_TYPE__>(hi) * output_stride + lo) * 2;
+                    double* cell =
+                        output_y + (static_cast<__SIZE_TYPE__>(hi) * output_stride + lo) * 2;
                     cell[0] += re;
                     cell[1] += im;
                 }
@@ -829,8 +939,10 @@ bool solve_blocks_direct(int C, int block_count, const int* block_offsets, const
 
     for (int c = 0; c < C; ++c) {
         for (int r = 0; r <= c; ++r) {
-            const double* upper = output_y + (static_cast<__SIZE_TYPE__>(c) * output_stride + r) * 2;
-            if (!__builtin_isfinite(upper[0]) || !__builtin_isfinite(upper[1])) return false;
+            const double* upper =
+                output_y + (static_cast<__SIZE_TYPE__>(c) * output_stride + r) * 2;
+            if (!__builtin_isfinite(upper[0]) || !__builtin_isfinite(upper[1]))
+                return false;
             if (r < c) {
                 double* lower = output_y + (static_cast<__SIZE_TYPE__>(r) * output_stride + c) * 2;
                 lower[0] = upper[0];
@@ -845,46 +957,54 @@ bool solve_blocks_direct(int C, int block_count, const int* block_offsets, const
 
 namespace reasitic {
 
+/// Discard all cached modal decompositions.
 void clear_modal_inductance_cache() {
 #if REASITIC_OPT_MODAL_CACHE
     for (int i = 0; i < kCacheSlots; ++i) {
-        if (g_cache[i].valid) free_slot(g_cache[i]);
+        if (g_cache[i].valid)
+            free_slot(g_cache[i]);
     }
     g_clock = 0;
 #endif
     g_stats = {};
 }
 
+/// Return cache activity counters for diagnostics.
 ModalCacheStats modal_inductance_cache_stats() {
     ModalCacheStats out = g_stats;
     unsigned entries = 0;
 #if REASITIC_OPT_MODAL_CACHE
     for (int i = 0; i < kCacheSlots; ++i) {
-        if (g_cache[i].valid) ++entries;
+        if (g_cache[i].valid)
+            ++entries;
     }
 #endif
     out.entries = entries;
     return out;
 }
 
+/// Attempt the optimized inductance solve and report whether it produced a result.
 bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
-                               const asitic::FilamentSettings& settings,
-                               int metal_count,
-                               double frequency,
-                               double* output_y,
-                               int output_stride,
+                               const asitic::FilamentSettings& settings, int metal_count,
+                               double frequency, double* output_y, int output_stride,
                                asitic::WarningSink warnings) {
-    if (reference_numerics()) return false;
+    if (reference_numerics())
+        return false;
 
 #if !REASITIC_OPT_MODAL_CACHE && !REASITIC_OPT_SPARSE_BLOCKS
-    (void)ctx; (void)settings; (void)metal_count; (void)frequency;
-    (void)output_y; (void)output_stride; (void)warnings;
+    (void)ctx;
+    (void)settings;
+    (void)metal_count;
+    (void)frequency;
+    (void)output_y;
+    (void)output_stride;
+    (void)warnings;
     return false;
 #else
-    if (!output_y || ctx.group_count <= 0 || ctx.segment_count <= 0 || ctx.filament_count <= 0
-        || output_stride < ctx.group_count || metal_count <= 0 || !settings.metals
-        || !ctx.segments || !ctx.width_counts || !ctx.thickness_counts || !ctx.extra_segments
-        || !__builtin_isfinite(frequency) || frequency <= 0.0) {
+    if (!output_y || ctx.group_count <= 0 || ctx.segment_count <= 0 || ctx.filament_count <= 0 ||
+        output_stride < ctx.group_count || metal_count <= 0 || !settings.metals || !ctx.segments ||
+        !ctx.width_counts || !ctx.thickness_counts || !ctx.extra_segments ||
+        !__builtin_isfinite(frequency) || frequency <= 0.0) {
         return false;
     }
 
@@ -895,23 +1015,28 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
     // Validate segment records and filament count consistency.
     int counted_filaments = 0;
     for (int s = 0; s < S; ++s) {
-        if (!ctx.segments[s]) return false;
+        if (!ctx.segments[s])
+            return false;
         const int met = ctx.segments[s]->metal;
-        if (met < 0 || met >= metal_count) return false;
+        if (met < 0 || met >= metal_count)
+            return false;
         const int wc = ctx.width_counts[s];
         const int tc = ctx.thickness_counts[s];
-        if (wc <= 0 || tc <= 0) return false;
+        if (wc <= 0 || tc <= 0)
+            return false;
         counted_filaments += wc * tc;
     }
-    if (counted_filaments != F) return false;
+    if (counted_filaments != F)
+        return false;
 
     // Exact frequency scaling matching build/solver-sources/src/impedance.cpp.
     constexpr double tau = 0x1.921fb54442d18p+2;
     constexpr double nanosecond = 0x1.12e0be826d695p-30;
     const double omega = nanosecond * (tau * frequency);
-    if (!__builtin_isfinite(omega)) return false;
+    if (!__builtin_isfinite(omega))
+        return false;
 
-    // --- Fast Cache Lookup (REASITIC_OPT_MODAL_CACHE) ---
+        // --- Fast Cache Lookup (REASITIC_OPT_MODAL_CACHE) ---
 #if REASITIC_OPT_MODAL_CACHE
     ScopedBuf<unsigned char> key_bytes;
     unsigned key_len = 0;
@@ -925,8 +1050,8 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
             ++g_stats.hits;
             g_stats.last_blocks = static_cast<unsigned>(hit.block_count);
             g_stats.last_filaments = static_cast<unsigned>(hit.filament_count);
-            return evaluate_modal_blocks(hit.blocks, hit.block_count, hit.group_count,
-                                         omega, output_y, output_stride);
+            return evaluate_modal_blocks(hit.blocks, hit.block_count, hit.group_count, omega,
+                                         output_y, output_stride);
         }
     }
 #endif
@@ -934,18 +1059,23 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
     // Map each filament to its conductor group using the exact index rule of
     // build/solver-sources/src/impedance.cpp::reduce_filament_impedance.
     ScopedBuf<int> fil_group(static_cast<__SIZE_TYPE__>(F));
-    if (!fil_group) return false;
-    for (int f = 0; f < F; ++f) fil_group[f] = -1;
+    if (!fil_group)
+        return false;
+    for (int f = 0; f < F; ++f)
+        fil_group[f] = -1;
     {
         int row_base = 0;
         for (int g = 0; g < C; ++g) {
-            if (g >= S || ctx.extra_segments[g] < 0 || g + ctx.extra_segments[g] >= S) return false;
+            if (g >= S || ctx.extra_segments[g] < 0 || g + ctx.extra_segments[g] >= S)
+                return false;
             int cnt = ctx.width_counts[g] * ctx.thickness_counts[g];
             for (int k = 1; k <= ctx.extra_segments[g]; ++k) {
                 cnt += ctx.width_counts[g + k] * ctx.thickness_counts[g + k];
             }
-            if (cnt < 0 || row_base + cnt > F) return false;
-            for (int r = 0; r < cnt; ++r) fil_group[row_base + r] = g;
+            if (cnt < 0 || row_base + cnt > F)
+                return false;
+            for (int r = 0; r < cnt; ++r)
+                fil_group[row_base + r] = g;
             row_base += cnt;
         }
     }
@@ -955,7 +1085,8 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
     ScopedBuf<FilDir> dirs(static_cast<__SIZE_TYPE__>(F));
     ScopedBuf<double> R_dc(static_cast<__SIZE_TYPE__>(F));
     ScopedBuf<double> L_self(static_cast<__SIZE_TYPE__>(F));
-    if (!filaments || !dirs || !R_dc || !L_self) return false;
+    if (!filaments || !dirs || !R_dc || !L_self)
+        return false;
 
     constexpr double eps = 0x1.b7cdfd9d7bdbbp-34;
     bool all_positive_r = true;
@@ -967,8 +1098,7 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
             const int n_seg = wc * tc;
             for (int ii = 0; ii < n_seg; ++ii) {
                 asitic::Filament& a = filaments[idx];
-                asitic::build_filament(*ctx.segments[s], a, ctx.origin, 0,
-                                       (ii / tc) % wc, ii % tc,
+                asitic::build_filament(*ctx.segments[s], a, ctx.origin, 0, (ii / tc) % wc, ii % tc,
                                        1, wc, tc, settings);
                 const double dx = a.values[0] - a.values[3];
                 const double dy = a.values[1] - a.values[4];
@@ -987,15 +1117,16 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
                     const double width = a.values[6];
                     const double thick = a.values[7];
                     const double sum = width + thick;
-                    l_val = (len * 0x1.a36e2eb1c432dp-13)
-                          * ((log((len + len) / sum) + 0x1.004039abf3387p-1)
-                             + sum / (len * 3.0));
+                    l_val = (len * 0x1.a36e2eb1c432dp-13) *
+                            ((log((len + len) / sum) + 0x1.004039abf3387p-1) + sum / (len * 3.0));
                     r_val = ((len / width) * settings.metals[a.metal].resistance) * tc;
                 }
-                if (!__builtin_isfinite(l_val) || !__builtin_isfinite(r_val)) return false;
+                if (!__builtin_isfinite(l_val) || !__builtin_isfinite(r_val))
+                    return false;
                 L_self[idx] = l_val;
                 R_dc[idx] = r_val;
-                if (!(r_val > 0.0)) all_positive_r = false;
+                if (!(r_val > 0.0))
+                    all_positive_r = false;
                 ++idx;
             }
         }
@@ -1005,7 +1136,8 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
     int block_count = 0;
     ScopedBuf<int> block_offsets;
     ScopedBuf<int> block_filaments;
-    if (!partition_blocks(F, dirs.ptr, block_count, block_offsets, block_filaments)) return false;
+    if (!partition_blocks(F, dirs.ptr, block_count, block_offsets, block_filaments))
+        return false;
 
     ++g_stats.misses;
     g_stats.last_blocks = static_cast<unsigned>(block_count);
@@ -1013,8 +1145,10 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
 
 #if REASITIC_OPT_MODAL_CACHE
     if (all_positive_r) {
-        ModalBlock* blocks = static_cast<ModalBlock*>(calloc(static_cast<__SIZE_TYPE__>(block_count), sizeof(ModalBlock)));
-        if (!blocks) return false;
+        ModalBlock* blocks = static_cast<ModalBlock*>(
+            calloc(static_cast<__SIZE_TYPE__>(block_count), sizeof(ModalBlock)));
+        if (!blocks)
+            return false;
 
         bool modal_ok = true;
         bool warning_emitted = false;
@@ -1030,7 +1164,8 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
             const int* bfils = block_filaments.ptr + start;
 
             // Identify distinct conductor groups active in this block (strictly ascending).
-            for (int g = 0; g < C; ++g) group_map[g] = -1;
+            for (int g = 0; g < C; ++g)
+                group_map[g] = -1;
             int cb = 0;
             for (int idx = 0; idx < m; ++idx) {
                 const int g = fil_group[bfils[idx]];
@@ -1072,7 +1207,8 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
             ScopedBuf<double> A(static_cast<__SIZE_TYPE__>(m) * static_cast<__SIZE_TYPE__>(m));
             ScopedBuf<double> QT(static_cast<__SIZE_TYPE__>(m) * static_cast<__SIZE_TYPE__>(m));
             ScopedBuf<double> lambda(static_cast<__SIZE_TYPE__>(m));
-            ScopedBuf<double> U(static_cast<__SIZE_TYPE__>(cb) * static_cast<__SIZE_TYPE__>(m), true);
+            ScopedBuf<double> U(static_cast<__SIZE_TYPE__>(cb) * static_cast<__SIZE_TYPE__>(m),
+                                true);
             if (!active_groups || !inv_sqrt_r || !local_group || !A || !QT || !lambda || !U) {
                 modal_ok = false;
                 break;
@@ -1108,7 +1244,8 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
                         const int f_lo = fc < fr ? fc : fr;
                         const int f_hi = fc < fr ? fr : fc;
                         const char* message = nullptr;
-                        if (asitic::segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual, &message) == -1) {
+                        if (asitic::segment_mutual(filaments[f_lo].values, filaments[f_hi].values,
+                                                   &mutual, &message) == -1) {
                             free_modal_blocks(blocks, block_count);
                             return false;
                         }
@@ -1147,9 +1284,11 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
         }
 
         if (modal_ok) {
-            const bool eval_ok = evaluate_modal_blocks(blocks, block_count, C, omega, output_y, output_stride);
+            const bool eval_ok =
+                evaluate_modal_blocks(blocks, block_count, C, omega, output_y, output_stride);
             if (eval_ok && have_key && !warning_emitted) {
-                insert_cache_slot(key_hash, key_bytes.release(), key_len, C, F, block_count, blocks);
+                insert_cache_slot(key_hash, key_bytes.release(), key_len, C, F, block_count,
+                                  blocks);
                 return true;
             }
             free_modal_blocks(blocks, block_count);
@@ -1162,8 +1301,8 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
     // Direct block-sparse complex symmetric inversion (used when MODAL_CACHE==0
     // or as fallback if a block has non-positive R_dc or eigen bailout).
     return solve_blocks_direct(C, block_count, block_offsets.ptr, block_filaments.ptr,
-                               filaments.ptr, dirs.ptr, R_dc.ptr, L_self.ptr, fil_group.ptr,
-                               omega, output_y, output_stride, warnings);
+                               filaments.ptr, dirs.ptr, R_dc.ptr, L_self.ptr, fil_group.ptr, omega,
+                               output_y, output_stride, warnings);
 #endif
 }
 

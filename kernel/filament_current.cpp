@@ -34,9 +34,17 @@ namespace {
 
 char* g_filament_current_result = nullptr;
 
-inline double fabs_d(double x) { return x < 0.0 ? -x : x; }
-inline double norm_zero(double x) { return x == 0.0 ? 0.0 : x; }
+/// Return the magnitude of a real scalar.
+inline double fabs_d(double x) {
+    return x < 0.0 ? -x : x;
+}
 
+/// Canonicalize signed zero before building cache keys.
+inline double norm_zero(double x) {
+    return x == 0.0 ? 0.0 : x;
+}
+
+/// Compute the Euclidean norm with scaling to avoid intermediate overflow.
 inline double hypot_safe(double a, double b) {
     a = fabs_d(a);
     b = fabs_d(b);
@@ -51,19 +59,34 @@ inline double hypot_safe(double a, double b) {
     return 0.0;
 }
 
-template <typename T>
-struct ScopedBuf {
+template <typename T> struct ScopedBuf {
     T* ptr = nullptr;
+    /// Start with an empty buffer.
     ScopedBuf() = default;
+
+    /// Allocate storage for count elements with optional zero initialization.
     explicit ScopedBuf(__SIZE_TYPE__ count, bool zero = false) {
         if (count > 0) {
             ptr = static_cast<T*>(zero ? calloc(count, sizeof(T)) : malloc(count * sizeof(T)));
         }
     }
-    ~ScopedBuf() { free(ptr); }
+
+    /// Free the owned array.
+    ~ScopedBuf() {
+        free(ptr);
+    }
+
+    /// Prevent two buffers from owning the same allocation.
     ScopedBuf(const ScopedBuf&) = delete;
+    /// Disallow copying the allocation through assignment.
     ScopedBuf& operator=(const ScopedBuf&) = delete;
-    ScopedBuf(ScopedBuf&& other) noexcept : ptr(other.ptr) { other.ptr = nullptr; }
+
+    /// Take ownership of the source array and empty the source.
+    ScopedBuf(ScopedBuf&& other) noexcept : ptr(other.ptr) {
+        other.ptr = nullptr;
+    }
+
+    /// Replace the owned array by transferring it from another buffer.
     ScopedBuf& operator=(ScopedBuf&& other) noexcept {
         if (this != &other) {
             free(ptr);
@@ -72,13 +95,23 @@ struct ScopedBuf {
         }
         return *this;
     }
+
+    /// Detach the array and transfer responsibility for freeing it to the caller.
     T* release() {
         T* p = ptr;
         ptr = nullptr;
         return p;
     }
-    explicit operator bool() const { return ptr != nullptr; }
-    T& operator[](int i) const { return ptr[i]; }
+
+    /// Test whether storage was allocated.
+    explicit operator bool() const {
+        return ptr != nullptr;
+    }
+
+    /// Access an element by index without checking bounds.
+    T& operator[](int i) const {
+        return ptr[i];
+    }
 };
 
 struct alignas(8) Allocation {
@@ -89,6 +122,8 @@ struct alignas(8) Allocation {
 
 struct Workspace {
     Allocation* allocations = nullptr;
+
+    /// Free all allocations still owned by this solve.
     ~Workspace() {
         while (allocations) {
             auto* p = allocations;
@@ -96,33 +131,51 @@ struct Workspace {
             free(p);
         }
     }
+
+    /// Allocate scratch storage and link it into the workspace.
     static void* get(unsigned bytes, void* user) {
         auto& work = *static_cast<Workspace*>(user);
         auto* node = static_cast<Allocation*>(calloc(1, sizeof(Allocation) + bytes + 16));
-        if (!node) abort();
+        if (!node)
+            abort();
         node->prev = nullptr;
         node->next = work.allocations;
-        if (work.allocations) work.allocations->prev = node;
+        if (work.allocations)
+            work.allocations->prev = node;
         work.allocations = node;
         return node + 1;
     }
+
+    /// Unlink and free one workspace allocation.
     static void put(void* pointer, void* user) {
-        if (!pointer) return;
+        if (!pointer)
+            return;
         auto& work = *static_cast<Workspace*>(user);
         auto* node = static_cast<Allocation*>(pointer) - 1;
-        if (node->prev) node->prev->next = node->next;
-        else work.allocations = node->next;
-        if (node->next) node->next->prev = node->prev;
+        if (node->prev)
+            node->prev->next = node->next;
+        else
+            work.allocations = node->next;
+        if (node->next)
+            node->next->prev = node->prev;
         free(node);
     }
-    SolverMemory memory() { return {{get, this}, put}; }
+
+    /// Bind the solver allocation callbacks to this workspace.
+    SolverMemory memory() {
+        return {{get, this}, put};
+    }
 };
 
+/// Follow the next conductor link stored in the legacy segment record.
 const ConductorSegment* next_seg(const ConductorSegment* s) {
     return reinterpret_cast<const ConductorSegment*>(s->next_address);
 }
 
-void terminate_abort(int, void*) { abort(); }
+/// Abort when the native filament solver requests termination.
+void terminate_abort(int, void*) {
+    abort();
+}
 
 struct FilDir {
     double dx, dy, dz;
@@ -130,14 +183,17 @@ struct FilDir {
     double len;
 };
 
+/// Test filament directions for orthogonality within the coupling tolerance.
 inline bool is_orthogonal(const FilDir& a, const FilDir& b) {
     constexpr double eps = 0x1.b7cdfd9d7bdbbp-34;
     const double raw = a.dx * b.dx + a.dy * b.dy + a.dz * b.dz;
-    if (!(raw > eps) && !(raw < -eps)) return true;
+    if (!(raw > eps) && !(raw < -eps))
+        return true;
     const double udot = a.ux * b.ux + a.uy * b.uy + a.uz * b.uz;
     return fabs_d(udot) < 1e-14;
 }
 
+/// Find the representative of a filament component and compress the path.
 int uf_find(int* parent, int x) {
     while (parent[x] != x) {
         parent[x] = parent[parent[x]];
@@ -146,16 +202,20 @@ int uf_find(int* parent, int x) {
     return x;
 }
 
+/// Merge two connected filament components.
 void uf_union(int* parent, int a, int b) {
     a = uf_find(parent, a);
     b = uf_find(parent, b);
-    if (a != b) parent[b] = a;
+    if (a != b)
+        parent[b] = a;
 }
 
-bool partition_blocks(int F, const FilDir* dirs, int& block_count,
-                      ScopedBuf<int>& block_offsets, ScopedBuf<int>& block_filaments) {
+/// Group coupled filaments into independent blocks and record their offsets.
+bool partition_blocks(int F, const FilDir* dirs, int& block_count, ScopedBuf<int>& block_offsets,
+                      ScopedBuf<int>& block_filaments) {
     block_filaments = ScopedBuf<int>(static_cast<__SIZE_TYPE__>(F));
-    if (!block_filaments) return false;
+    if (!block_filaments)
+        return false;
 
 #if REASITIC_OPT_SPARSE_BLOCKS
     constexpr double eps = 0x1.b7cdfd9d7bdbbp-34;
@@ -164,7 +224,8 @@ bool partition_blocks(int F, const FilDir* dirs, int& block_count,
     ScopedBuf<double> bz(static_cast<__SIZE_TYPE__>(F));
     ScopedBuf<unsigned char> b_zero(static_cast<__SIZE_TYPE__>(F));
     ScopedBuf<int> fil_bucket(static_cast<__SIZE_TYPE__>(F));
-    if (!bx || !by || !bz || !b_zero || !fil_bucket) return false;
+    if (!bx || !by || !bz || !b_zero || !fil_bucket)
+        return false;
 
     int D = 0;
     for (int f = 0; f < F; ++f) {
@@ -176,7 +237,8 @@ bool partition_blocks(int F, const FilDir* dirs, int& block_count,
         }
         int found = -1;
         for (int d = 0; d < D; ++d) {
-            if (b_zero[d]) continue;
+            if (b_zero[d])
+                continue;
             const double dot = fabs_d(dirs[f].ux * bx[d] + dirs[f].uy * by[d] + dirs[f].uz * bz[d]);
             if (1.0 - dot < 1e-14) {
                 found = d;
@@ -195,41 +257,54 @@ bool partition_blocks(int F, const FilDir* dirs, int& block_count,
     }
 
     ScopedBuf<int> parent(static_cast<__SIZE_TYPE__>(D));
-    if (!parent) return false;
-    for (int d = 0; d < D; ++d) parent[d] = d;
+    if (!parent)
+        return false;
+    for (int d = 0; d < D; ++d)
+        parent[d] = d;
     for (int a = 0; a < D; ++a) {
-        if (b_zero[a]) continue;
+        if (b_zero[a])
+            continue;
         for (int b = a + 1; b < D; ++b) {
-            if (b_zero[b]) continue;
+            if (b_zero[b])
+                continue;
             const double dot = fabs_d(bx[a] * bx[b] + by[a] * by[b] + bz[a] * bz[b]);
-            if (dot >= 1e-14) uf_union(parent.ptr, a, b);
+            if (dot >= 1e-14)
+                uf_union(parent.ptr, a, b);
         }
     }
 
     ScopedBuf<int> root_to_block(static_cast<__SIZE_TYPE__>(D));
-    if (!root_to_block) return false;
-    for (int d = 0; d < D; ++d) root_to_block[d] = -1;
+    if (!root_to_block)
+        return false;
+    for (int d = 0; d < D; ++d)
+        root_to_block[d] = -1;
     int B = 0;
     for (int f = 0; f < F; ++f) {
         const int r = uf_find(parent.ptr, fil_bucket[f]);
-        if (root_to_block[r] < 0) root_to_block[r] = B++;
+        if (root_to_block[r] < 0)
+            root_to_block[r] = B++;
     }
 
     ScopedBuf<int> counts(static_cast<__SIZE_TYPE__>(B), true);
-    if (!counts) return false;
+    if (!counts)
+        return false;
     for (int f = 0; f < F; ++f) {
         const int blk = root_to_block[uf_find(parent.ptr, fil_bucket[f])];
         ++counts[blk];
     }
 
     block_offsets = ScopedBuf<int>(static_cast<__SIZE_TYPE__>(B + 1));
-    if (!block_offsets) return false;
+    if (!block_offsets)
+        return false;
     block_offsets[0] = 0;
-    for (int b = 0; b < B; ++b) block_offsets[b + 1] = block_offsets[b] + counts[b];
+    for (int b = 0; b < B; ++b)
+        block_offsets[b + 1] = block_offsets[b] + counts[b];
 
     ScopedBuf<int> cursor(static_cast<__SIZE_TYPE__>(B));
-    if (!cursor) return false;
-    for (int b = 0; b < B; ++b) cursor[b] = block_offsets[b];
+    if (!cursor)
+        return false;
+    for (int b = 0; b < B; ++b)
+        cursor[b] = block_offsets[b];
     for (int f = 0; f < F; ++f) {
         const int blk = root_to_block[uf_find(parent.ptr, fil_bucket[f])];
         block_filaments[cursor[blk]++] = f;
@@ -240,21 +315,26 @@ bool partition_blocks(int F, const FilDir* dirs, int& block_count,
     (void)dirs;
     block_count = 1;
     block_offsets = ScopedBuf<int>(2);
-    if (!block_offsets) return false;
+    if (!block_offsets)
+        return false;
     block_offsets[0] = 0;
     block_offsets[1] = F;
-    for (int f = 0; f < F; ++f) block_filaments[f] = f;
+    for (int f = 0; f < F; ++f)
+        block_filaments[f] = f;
     return true;
 #endif
 }
 
-bool invert_symmetric_inplace(int n, double* mat, bool mirror,
-                              SolverMemory memory, WarningSink warnings) {
-    if (n <= 0 || !mat) return false;
+/// Invert a complex symmetric block and optionally reflect its stored triangle.
+bool invert_symmetric_inplace(int n, double* mat, bool mirror, SolverMemory memory,
+                              WarningSink warnings) {
+    if (n <= 0 || !mat)
+        return false;
     if (n == 1) {
         const double r = mat[0];
         const double x = mat[1];
-        if (!__builtin_isfinite(r) || !__builtin_isfinite(x) || (r == 0.0 && x == 0.0)) return false;
+        if (!__builtin_isfinite(r) || !__builtin_isfinite(x) || (r == 0.0 && x == 0.0))
+            return false;
         double re = 0.0, im = 0.0;
         if (fabs_d(x) >= fabs_d(r)) {
             const double q = r / x;
@@ -267,13 +347,15 @@ bool invert_symmetric_inplace(int n, double* mat, bool mirror,
             re = 1.0 / d;
             im = -q / d;
         }
-        if (!__builtin_isfinite(re) || !__builtin_isfinite(im)) return false;
+        if (!__builtin_isfinite(re) || !__builtin_isfinite(im))
+            return false;
         mat[0] = re;
         mat[1] = im;
         return true;
     }
 #if defined(__EMSCRIPTEN__) || defined(REASITIC_PORTABLE_LAPACK) || defined(REASITIC_PORTABLE_MODAL)
-    if (reasitic::portable_invert_symmetric(n, mat, mirror)) return true;
+    if (reasitic::portable_invert_symmetric(n, mat, mirror))
+        return true;
 #endif
     static_assert(sizeof(ComplexValue) == 16, "ComplexValue must be two contiguous doubles");
     ComplexMatrix cm{};
@@ -328,9 +410,11 @@ struct FilamentCache {
 
 FilamentCache g_cache{};
 
+/// Free the cached filament blocks and reset their metadata.
 void clear_filament_cache() {
     if (g_cache.L_blocks) {
-        for (int b = 0; b < g_cache.block_count; ++b) free(g_cache.L_blocks[b]);
+        for (int b = 0; b < g_cache.block_count; ++b)
+            free(g_cache.L_blocks[b]);
         free(g_cache.L_blocks);
     }
     free(g_cache.key_bytes);
@@ -342,6 +426,7 @@ void clear_filament_cache() {
     g_cache = {};
 }
 
+/// Hash the bytes of the serialized geometry key with FNV-1a.
 unsigned long long fnv1a_64(const unsigned char* data, unsigned len) {
     unsigned long long h = 14695981039346656037ULL;
     for (unsigned i = 0; i < len; ++i) {
@@ -376,19 +461,19 @@ struct KeySegment {
     int metal;
 };
 
-bool build_cache_key(const InductanceContext& ctx,
-                     double width_cell, double thickness_cell, int max_width_cells,
-                     const MetalLayer* metals,
-                     ScopedBuf<unsigned char>& out_bytes,
-                     unsigned& out_len,
+/// Encode the discretized geometry and mesh settings for cache lookup.
+bool build_cache_key(const InductanceContext& ctx, double width_cell, double thickness_cell,
+                     int max_width_cells, const MetalLayer* metals,
+                     ScopedBuf<unsigned char>& out_bytes, unsigned& out_len,
                      unsigned long long& out_hash) {
     const unsigned C = static_cast<unsigned>(ctx.group_count);
     const unsigned S = static_cast<unsigned>(ctx.segment_count);
-    const unsigned len = static_cast<unsigned>(sizeof(KeyHeader))
-                       + (C + 2u * S) * static_cast<unsigned>(sizeof(int))
-                       + S * static_cast<unsigned>(sizeof(KeySegment));
+    const unsigned len = static_cast<unsigned>(sizeof(KeyHeader)) +
+                         (C + 2u * S) * static_cast<unsigned>(sizeof(int)) +
+                         S * static_cast<unsigned>(sizeof(KeySegment));
     out_bytes = ScopedBuf<unsigned char>(len, true);
-    if (!out_bytes) return false;
+    if (!out_bytes)
+        return false;
     unsigned char* p = out_bytes.ptr;
 
     KeyHeader hdr{};
@@ -436,15 +521,17 @@ bool build_cache_key(const InductanceContext& ctx,
     return true;
 }
 
-// Fill upper triangle of m x m real symmetric inductance matrix L_b (column-major)
-// exploiting exact |iz1 - iz2| z-translation invariance across same-metal planar strips.
-bool fill_block_inductance(int m, const int* bfils,
-                           const Filament* filaments, const FilMeta* meta,
-                           const FilDir* dirs, const double* L_self,
-                           double* Lb, WarningSink warnings, bool& warning_emitted) {
+/// Populate one block with self and mutual filament inductances.
+///
+/// Fill upper triangle of m x m real symmetric inductance matrix L_b (column-major)
+/// exploiting exact |iz1 - iz2| z-translation invariance across same-metal planar strips.
+bool fill_block_inductance(int m, const int* bfils, const Filament* filaments, const FilMeta* meta,
+                           const FilDir* dirs, const double* L_self, double* Lb,
+                           WarningSink warnings, bool& warning_emitted) {
     // Identify contiguous (seg, iy) strips along iz = 0..nz-1 inside this block.
     ScopedBuf<BlockStrip> strips(static_cast<__SIZE_TYPE__>(m));
-    if (!strips) return false;
+    if (!strips)
+        return false;
     int U = 0;
     {
         int i = 0;
@@ -461,7 +548,8 @@ bool fill_block_inductance(int m, const int* bfils,
                         break;
                     }
                 }
-                if (contiguous) len = m0.nz;
+                if (contiguous)
+                    len = m0.nz;
             }
             strips[U++] = {i, len, filaments[f0].metal, m0.base_z, dirs[f0].dz == 0.0};
             i += len;
@@ -491,7 +579,8 @@ bool fill_block_inductance(int m, const int* bfils,
                 const int f_lo = bfils[off_v];
                 const int f_hi = bfils[off_v + d];
                 const char* message = nullptr;
-                if (segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual, &message) == -1) {
+                if (segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual,
+                                   &message) == -1) {
                     return false;
                 }
                 if (message) {
@@ -515,7 +604,8 @@ bool fill_block_inductance(int m, const int* bfils,
                     const int f_lo = fr < fc ? fr : fc;
                     const int f_hi = fr < fc ? fc : fr;
                     const char* message = nullptr;
-                    if (segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual, &message) == -1) {
+                    if (segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual,
+                                       &message) == -1) {
                         return false;
                     }
                     if (message) {
@@ -541,13 +631,15 @@ bool fill_block_inductance(int m, const int* bfils,
             }
 #endif
 
-            if (nzu > 1 && nzu == nzv && su.metal == sv.metal && su.base_z == sv.base_z && su.planar && sv.planar) {
+            if (nzu > 1 && nzu == nzv && su.metal == sv.metal && su.base_z == sv.base_z &&
+                su.planar && sv.planar) {
                 // Exact symmetric Toeplitz in |iz1 - iz2|: only nzu evaluations instead of nzu^2!
                 double* mvals = stack_m;
                 if (nzu > 64) {
                     if (nzu > heap_m_cap) {
                         heap_m = ScopedBuf<double>(static_cast<__SIZE_TYPE__>(nzu));
-                        if (!heap_m) return false;
+                        if (!heap_m)
+                            return false;
                         heap_m_cap = nzu;
                     }
                     mvals = heap_m.ptr;
@@ -559,7 +651,8 @@ bool fill_block_inductance(int m, const int* bfils,
                     const int f_hi = fr < fc ? fc : fr;
                     double mutual = 0.0;
                     const char* message = nullptr;
-                    if (segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual, &message) == -1) {
+                    if (segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual,
+                                       &message) == -1) {
                         return false;
                     }
                     if (message) {
@@ -587,7 +680,8 @@ bool fill_block_inductance(int m, const int* bfils,
                         const int f_hi = fr < fc ? fc : fr;
                         double mutual = 0.0;
                         const char* message = nullptr;
-                        if (segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual, &message) == -1) {
+                        if (segment_mutual(filaments[f_lo].values, filaments[f_hi].values, &mutual,
+                                           &message) == -1) {
                             return false;
                         }
                         if (message) {
@@ -607,33 +701,30 @@ bool fill_block_inductance(int m, const int* bfils,
 
 namespace reasitic {
 
+/// Release the previous filament current output buffer.
 void release_filament_current_result() {
     free(g_filament_current_result);
     g_filament_current_result = nullptr;
     clear_filament_cache();
 }
 
-const char* simulate_filament_currents_impl(
-    int shape_index,
-    double frequency,
-    double length_cell,
-    double width_cell,
-    double thickness_cell,
-    int max_width_cells,
-    int filament_limit) {
+/// Solve for individual filament currents and serialize the current distribution.
+const char* simulate_filament_currents_impl(int shape_index, double frequency, double length_cell,
+                                            double width_cell, double thickness_cell,
+                                            int max_width_cells, int filament_limit) {
     free(g_filament_current_result);
     g_filament_current_result = nullptr;
     clear_diagnostics();
 
     const auto engine = engine_view();
     if (shape_index < 0 || !__builtin_isfinite(frequency) || frequency <= 0.0 ||
-        !__builtin_isfinite(length_cell) || length_cell <= 0.0 ||
-        !__builtin_isfinite(width_cell) || width_cell <= 0.0 ||
-        !__builtin_isfinite(thickness_cell) || thickness_cell <= 0.0 ||
+        !__builtin_isfinite(length_cell) || length_cell <= 0.0 || !__builtin_isfinite(width_cell) ||
+        width_cell <= 0.0 || !__builtin_isfinite(thickness_cell) || thickness_cell <= 0.0 ||
         max_width_cells < 0 || !dense_filament_count_fits(filament_limit)) {
         static char error[256];
         sprintf(error,
-                "{\"error\":\"Use a positive frequency and mesh cells, non-negative max_width_cells, and a filament limit from 1 to %d\"}",
+                "{\"error\":\"Use a positive frequency and mesh cells, non-negative "
+                "max_width_cells, and a filament limit from 1 to %d\"}",
                 maximum_solver_filaments);
         return error;
     }
@@ -646,11 +737,14 @@ const char* simulate_filament_currents_impl(
     }
 
     auto* source = engine.shapes;
-    for (int i = 0; source && i < shape_index; ++i) source = source->next;
-    if (!source) return "{\"error\":\"Generate a layout and select a valid winding\"}";
+    for (int i = 0; source && i < shape_index; ++i)
+        source = source->next;
+    if (!source)
+        return "{\"error\":\"Generate a layout and select a valid winding\"}";
 
     if (!bounded_solver_clone(*source, length_cell, length_cell, filament_limit)) {
-        return "{\"error\":\"Longitudinal mesh exceeds the selected filament limit; increase the length cell or the limit\"}";
+        return "{\"error\":\"Longitudinal mesh exceeds the selected filament limit; increase the "
+               "length cell or the limit\"}";
     }
 
     Workspace work;
@@ -675,7 +769,8 @@ const char* simulate_filament_currents_impl(
             }
         }
     }
-    if (!conductors) return "{\"error\":\"Filament solver requires at least one metal conductor\"}";
+    if (!conductors)
+        return "{\"error\":\"Filament solver requires at least one metal conductor\"}";
 
     InductanceContext ctx{};
     ctx.shape = &shape->filaments;
@@ -686,7 +781,8 @@ const char* simulate_filament_currents_impl(
 
     if (!setup_filament_groups(ctx, engine.metal_count, memory.arrays, engine.warnings) ||
         !index_conductor_segments(ctx, engine.metal_count, memory.arrays, engine.warnings) ||
-        !set_filament_counts(ctx, width_cell, thickness_cell, effective_max_width, memory.arrays, engine.warnings)) {
+        !set_filament_counts(ctx, width_cell, thickness_cell, effective_max_width, memory.arrays,
+                             engine.warnings)) {
         return "{\"error\":\"Could not prepare the original filament context\"}";
     }
     if (ctx.group_count <= 0 || ctx.segment_count <= 0 || ctx.filament_count <= 0) {
@@ -695,12 +791,14 @@ const char* simulate_filament_currents_impl(
     if (ctx.filament_count > filament_limit) {
         static char error[256];
         sprintf(error,
-                "{\"error\":\"Cross-section mesh exceeds the selected filament limit (%d filaments > %d limit); increase width/thickness cells or the limit\"}",
+                "{\"error\":\"Cross-section mesh exceeds the selected filament limit (%d filaments "
+                "> %d limit); increase width/thickness cells or the limit\"}",
                 ctx.filament_count, filament_limit);
         return error;
     }
     if (!valid_width_grading<Real>(ctx, width_cell, effective_max_width)) {
-        return "{\"error\":\"MAXNW edge grading produces a nonfinite width; use at least three width cells or a larger width cell size\"}";
+        return "{\"error\":\"MAXNW edge grading produces a nonfinite width; use at least three "
+               "width cells or a larger width cell size\"}";
     }
 
     const int C = ctx.group_count;
@@ -711,7 +809,8 @@ const char* simulate_filament_currents_impl(
     constexpr double nanosecond = 0x1.12e0be826d695p-30; // 1e-9 (nH -> H)
     constexpr double eps = 0x1.b7cdfd9d7bdbbp-34;
     const double omega = nanosecond * (tau * frequency);
-    if (!__builtin_isfinite(omega)) return "{\"error\":\"Nonfinite angular frequency\"}";
+    if (!__builtin_isfinite(omega))
+        return "{\"error\":\"Nonfinite angular frequency\"}";
 
     // Check single-slot geometry/mesh inductance cache before recomputing mutuals.
     ScopedBuf<unsigned char> key_bytes;
@@ -719,10 +818,9 @@ const char* simulate_filament_currents_impl(
     unsigned long long key_hash = 0;
     const bool have_key = build_cache_key(ctx, width_cell, thickness_cell, effective_max_width,
                                           engine.metals, key_bytes, key_len, key_hash);
-    const bool cache_hit = have_key && g_cache.valid
-                        && g_cache.key_hash == key_hash
-                        && g_cache.key_len == key_len
-                        && __builtin_memcmp(g_cache.key_bytes, key_bytes.ptr, key_len) == 0;
+    const bool cache_hit = have_key && g_cache.valid && g_cache.key_hash == key_hash &&
+                           g_cache.key_len == key_len &&
+                           __builtin_memcmp(g_cache.key_bytes, key_bytes.ptr, key_len) == 0;
 
     // Local buffers used only on cache miss (transferred to g_cache if cacheable).
     ScopedBuf<Filament> local_filaments;
@@ -736,9 +834,12 @@ const char* simulate_filament_currents_impl(
     struct LocalLReleaser {
         double** ptrs = nullptr;
         int count = 0;
+
         ~LocalLReleaser() {
-            if (!ptrs) return;
-            for (int i = 0; i < count; ++i) free(ptrs[i]);
+            if (!ptrs)
+                return;
+            for (int i = 0; i < count; ++i)
+                free(ptrs[i]);
         }
     } local_l_guard;
 
@@ -759,7 +860,8 @@ const char* simulate_filament_currents_impl(
         L_blocks_ptr = g_cache.L_blocks;
     } else {
         ScopedBuf<int> seg_to_group(static_cast<__SIZE_TYPE__>(S));
-        if (!seg_to_group) return "{\"error\":\"Out of memory allocating segment map\"}";
+        if (!seg_to_group)
+            return "{\"error\":\"Out of memory allocating segment map\"}";
         {
             int seg_cursor = 0;
             for (int g = 0; g < C; ++g) {
@@ -767,10 +869,12 @@ const char* simulate_filament_currents_impl(
                 if (extra < 0 || seg_cursor + 1 + extra > S) {
                     return "{\"error\":\"Invalid conductor group structure\"}";
                 }
-                for (int k = 0; k <= extra; ++k) seg_to_group[seg_cursor + k] = g;
+                for (int k = 0; k <= extra; ++k)
+                    seg_to_group[seg_cursor + k] = g;
                 seg_cursor += 1 + extra;
             }
-            if (seg_cursor != S) return "{\"error\":\"Conductor group segment mismatch\"}";
+            if (seg_cursor != S)
+                return "{\"error\":\"Conductor group segment mismatch\"}";
         }
 
         local_filaments = ScopedBuf<Filament>(static_cast<__SIZE_TYPE__>(F));
@@ -791,9 +895,11 @@ const char* simulate_filament_currents_impl(
             }
             const int wc = ctx.width_counts[s];
             const int tc = ctx.thickness_counts[s];
-            if (wc <= 0 || tc <= 0) return "{\"error\":\"Invalid filament counts\"}";
+            if (wc <= 0 || tc <= 0)
+                return "{\"error\":\"Invalid filament counts\"}";
             const int n_seg = wc * tc;
-            if (idx + n_seg > F) return "{\"error\":\"Filament count overflow\"}";
+            if (idx + n_seg > F)
+                return "{\"error\":\"Filament count overflow\"}";
 
             const bool graded = Real(seg.width) / width_cell > effective_max_width;
             int edges = 0;
@@ -802,8 +908,8 @@ const char* simulate_filament_currents_impl(
             if (graded) {
                 edges = static_cast<int>(Real(0x1.999999999999ap-2L) * wc);
                 middle = effective_max_width - 2 * edges;
-                mid_geom_w = (seg.width - 2.0 * width_cell * static_cast<double>(edges))
-                           / static_cast<double>(middle);
+                mid_geom_w = (seg.width - 2.0 * width_cell * static_cast<double>(edges)) /
+                             static_cast<double>(middle);
             }
 
             const int grp = seg_to_group[s];
@@ -838,9 +944,8 @@ const char* simulate_filament_currents_impl(
                     const double width = a.values[6];
                     const double thick = a.values[7];
                     const double sum = width + thick;
-                    l_val = (len * 0x1.a36e2eb1c432dp-13)
-                          * ((log((len + len) / sum) + 0x1.004039abf3387p-1)
-                             + sum / (len * 3.0));
+                    l_val = (len * 0x1.a36e2eb1c432dp-13) *
+                            ((log((len + len) / sum) + 0x1.004039abf3387p-1) + sum / (len * 3.0));
                     r_val = ((len / width) * settings.metals[a.metal].resistance) * tc;
                 }
                 if (!__builtin_isfinite(l_val) || !__builtin_isfinite(r_val)) {
@@ -851,14 +956,17 @@ const char* simulate_filament_currents_impl(
                 ++idx;
             }
         }
-        if (idx != F) return "{\"error\":\"Filament enumeration count mismatch\"}";
+        if (idx != F)
+            return "{\"error\":\"Filament enumeration count mismatch\"}";
 
-        if (!partition_blocks(F, dirs.ptr, block_count, local_block_offsets, local_block_filaments)) {
+        if (!partition_blocks(F, dirs.ptr, block_count, local_block_offsets,
+                              local_block_filaments)) {
             return "{\"error\":\"Out of memory partitioning filament blocks\"}";
         }
 
         local_L_blocks = ScopedBuf<double*>(static_cast<__SIZE_TYPE__>(block_count), true);
-        if (!local_L_blocks) return "{\"error\":\"Out of memory allocating inductance block table\"}";
+        if (!local_L_blocks)
+            return "{\"error\":\"Out of memory allocating inductance block table\"}";
         local_l_guard.ptrs = local_L_blocks.ptr;
         local_l_guard.count = block_count;
 
@@ -866,13 +974,16 @@ const char* simulate_filament_currents_impl(
         for (int b = 0; b < block_count; ++b) {
             const int start = local_block_offsets[b];
             const int m = local_block_offsets[b + 1] - start;
-            if (m <= 0) continue;
-            double* Lb = static_cast<double*>(calloc(static_cast<__SIZE_TYPE__>(m) * static_cast<__SIZE_TYPE__>(m), sizeof(double)));
-            if (!Lb) return "{\"error\":\"Out of memory allocating block inductance matrix\"}";
+            if (m <= 0)
+                continue;
+            double* Lb = static_cast<double*>(calloc(
+                static_cast<__SIZE_TYPE__>(m) * static_cast<__SIZE_TYPE__>(m), sizeof(double)));
+            if (!Lb)
+                return "{\"error\":\"Out of memory allocating block inductance matrix\"}";
             local_L_blocks[b] = Lb;
-            if (!fill_block_inductance(m, local_block_filaments.ptr + start,
-                                       local_filaments.ptr, local_meta.ptr, dirs.ptr, L_self.ptr,
-                                       Lb, engine.warnings, warning_emitted)) {
+            if (!fill_block_inductance(m, local_block_filaments.ptr + start, local_filaments.ptr,
+                                       local_meta.ptr, dirs.ptr, L_self.ptr, Lb, engine.warnings,
+                                       warning_emitted)) {
                 return "{\"error\":\"Mutual inductance evaluation failed\"}";
             }
         }
@@ -915,7 +1026,8 @@ const char* simulate_filament_currents_impl(
     // Build frequency-dependent Z_b(omega) = R_dc + j*omega*L_b, invert to Y_b = (Z_b)^-1,
     // and reduce into Y_cond = S^T Y_fil S.
     ScopedBuf<double*> Y_blocks(static_cast<__SIZE_TYPE__>(block_count), true);
-    ScopedBuf<double> Y_cond(static_cast<__SIZE_TYPE__>(C) * static_cast<__SIZE_TYPE__>(C) * 2u, true);
+    ScopedBuf<double> Y_cond(static_cast<__SIZE_TYPE__>(C) * static_cast<__SIZE_TYPE__>(C) * 2u,
+                             true);
     if (!Y_blocks || !Y_cond) {
         return "{\"error\":\"Out of memory allocating solver matrices\"}";
     }
@@ -923,21 +1035,27 @@ const char* simulate_filament_currents_impl(
     struct YBlockReleaser {
         double** ptrs;
         int count;
+
         ~YBlockReleaser() {
-            if (!ptrs) return;
-            for (int i = 0; i < count; ++i) free(ptrs[i]);
+            if (!ptrs)
+                return;
+            for (int i = 0; i < count; ++i)
+                free(ptrs[i]);
         }
     } y_block_guard{Y_blocks.ptr, block_count};
 
     for (int b = 0; b < block_count; ++b) {
         const int start = block_offsets_ptr[b];
         const int m = block_offsets_ptr[b + 1] - start;
-        if (m <= 0) continue;
+        if (m <= 0)
+            continue;
         const int* bfils = block_filaments_ptr + start;
         const double* Lb = L_blocks_ptr[b];
 
-        double* Zb = static_cast<double*>(calloc(static_cast<__SIZE_TYPE__>(m) * static_cast<__SIZE_TYPE__>(m) * 2u, sizeof(double)));
-        if (!Zb) return "{\"error\":\"Out of memory allocating block impedance matrix\"}";
+        double* Zb = static_cast<double*>(calloc(
+            static_cast<__SIZE_TYPE__>(m) * static_cast<__SIZE_TYPE__>(m) * 2u, sizeof(double)));
+        if (!Zb)
+            return "{\"error\":\"Out of memory allocating block impedance matrix\"}";
         Y_blocks[b] = Zb;
 
         for (int c = 0; c < m; ++c) {
@@ -995,7 +1113,8 @@ const char* simulate_filament_currents_impl(
     // V_seg = Z_cond * I_seg.
     ScopedBuf<double> V_re(static_cast<__SIZE_TYPE__>(C), true);
     ScopedBuf<double> V_im(static_cast<__SIZE_TYPE__>(C), true);
-    if (!V_re || !V_im) return "{\"error\":\"Out of memory allocating segment voltages\"}";
+    if (!V_re || !V_im)
+        return "{\"error\":\"Out of memory allocating segment voltages\"}";
 
     for (int c = 0; c < C; ++c) {
         const double* col = Y_cond.ptr + static_cast<__SIZE_TYPE__>(c) * C * 2;
@@ -1013,21 +1132,25 @@ const char* simulate_filament_currents_impl(
     // Recover exact complex current in every individual filament: I_fil = Y_fil * S * V_seg.
     ScopedBuf<double> I_re(static_cast<__SIZE_TYPE__>(F), true);
     ScopedBuf<double> I_im(static_cast<__SIZE_TYPE__>(F), true);
-    if (!I_re || !I_im) return "{\"error\":\"Out of memory allocating filament currents\"}";
+    if (!I_re || !I_im)
+        return "{\"error\":\"Out of memory allocating filament currents\"}";
 
     int max_block = 0;
     for (int b = 0; b < block_count; ++b) {
         const int m = block_offsets_ptr[b + 1] - block_offsets_ptr[b];
-        if (m > max_block) max_block = m;
+        if (m > max_block)
+            max_block = m;
     }
     ScopedBuf<double> tmp_re(static_cast<__SIZE_TYPE__>(max_block));
     ScopedBuf<double> tmp_im(static_cast<__SIZE_TYPE__>(max_block));
-    if (!tmp_re || !tmp_im) return "{\"error\":\"Out of memory allocating block current scratch\"}";
+    if (!tmp_re || !tmp_im)
+        return "{\"error\":\"Out of memory allocating block current scratch\"}";
 
     for (int b = 0; b < block_count; ++b) {
         const int start = block_offsets_ptr[b];
         const int m = block_offsets_ptr[b + 1] - start;
-        if (m <= 0) continue;
+        if (m <= 0)
+            continue;
         const int* bfils = block_filaments_ptr + start;
         const double* Yb = Y_blocks[b];
 
@@ -1056,7 +1179,8 @@ const char* simulate_filament_currents_impl(
 
     // Compute per-filament current densities J = |I| / (w_eff * t) in A/um^2 and global stats.
     ScopedBuf<double> J_mag(static_cast<__SIZE_TYPE__>(F));
-    if (!J_mag) return "{\"error\":\"Out of memory allocating density array\"}";
+    if (!J_mag)
+        return "{\"error\":\"Out of memory allocating density array\"}";
 
     double min_density = 0.0;
     double max_density = 0.0;
@@ -1071,14 +1195,17 @@ const char* simulate_filament_currents_impl(
         const double i_mag = hypot_safe(I_re[f], I_im[f]);
         const double eff_area = filaments_ptr[f].values[6] * filaments_ptr[f].values[7];
         const double j = eff_area > 0.0 ? (i_mag / eff_area) : 0.0;
-        if (!__builtin_isfinite(j)) return "{\"error\":\"Filament current density is nonfinite\"}";
+        if (!__builtin_isfinite(j))
+            return "{\"error\":\"Filament current density is nonfinite\"}";
         J_mag[f] = j;
         if (!have_density) {
             min_density = max_density = j;
             have_density = true;
         } else {
-            if (j < min_density) min_density = j;
-            if (j > max_density) max_density = j;
+            if (j < min_density)
+                min_density = j;
+            if (j > max_density)
+                max_density = j;
         }
         if (eff_area > 0.0) {
             sum_j_area += j * eff_area;
@@ -1099,24 +1226,26 @@ const char* simulate_filament_currents_impl(
     out += sprintf(out, "{\"name\":");
     out = json_string(out, reinterpret_cast<const char*>(shape->filaments.prefix));
     out += sprintf(out,
-                   ",\"frequency_hz\":%.17g,\"shape_index\":%d,\"group_count\":%d,\"segment_count\":%d,\"filament_count\":%d,"
-                   "\"max_density\":%.15g,\"min_density\":%.15g,\"avg_density\":%.15g,\"crowding_ratio\":%.15g,"
-                   "\"mesh\":{\"length\":%.17g,\"width\":%.17g,\"thickness\":%.17g,\"max_width_cells\":%d},\"filaments\":[",
-                   frequency, shape_index, C, S, F,
-                   norm_zero(max_density), norm_zero(min_density), norm_zero(avg_density), norm_zero(crowding_ratio),
-                   length_cell, width_cell, thickness_cell, effective_max_width);
+                   ",\"frequency_hz\":%.17g,\"shape_index\":%d,\"group_count\":%d,\"segment_"
+                   "count\":%d,\"filament_count\":%d,"
+                   "\"max_density\":%.15g,\"min_density\":%.15g,\"avg_density\":%.15g,\"crowding_"
+                   "ratio\":%.15g,"
+                   "\"mesh\":{\"length\":%.17g,\"width\":%.17g,\"thickness\":%.17g,\"max_width_"
+                   "cells\":%d},\"filaments\":[",
+                   frequency, shape_index, C, S, F, norm_zero(max_density), norm_zero(min_density),
+                   norm_zero(avg_density), norm_zero(crowding_ratio), length_cell, width_cell,
+                   thickness_cell, effective_max_width);
 
     for (int f = 0; f < F; ++f) {
         const Filament& a = filaments_ptr[f];
         const FilMeta& m = meta_ptr[f];
-        out += sprintf(out,
-                       "%s[%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%d,%d,%d,%d,%d,%d,%.15g,%.15g,%.15g]",
-                       f ? "," : "",
-                       norm_zero(a.values[0]), norm_zero(a.values[1]),
-                       norm_zero(a.values[3]), norm_zero(a.values[4]),
-                       norm_zero(m.geom_w), norm_zero(a.values[7]), norm_zero(m.phys_z),
-                       a.metal, m.seg, m.iy, m.iz, m.ny, m.nz,
-                       norm_zero(I_re[f]), norm_zero(I_im[f]), norm_zero(J_mag[f]));
+        out += sprintf(
+            out,
+            "%s[%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%d,%d,%d,%d,%d,%d,%.15g,%.15g,%.15g]",
+            f ? "," : "", norm_zero(a.values[0]), norm_zero(a.values[1]), norm_zero(a.values[3]),
+            norm_zero(a.values[4]), norm_zero(m.geom_w), norm_zero(a.values[7]),
+            norm_zero(m.phys_z), a.metal, m.seg, m.iy, m.iz, m.ny, m.nz, norm_zero(I_re[f]),
+            norm_zero(I_im[f]), norm_zero(J_mag[f]));
     }
     sprintf(out, "]}");
     return g_filament_current_result;
