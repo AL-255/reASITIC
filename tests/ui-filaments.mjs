@@ -68,7 +68,7 @@ assert.match(infernoColor(0.5), /^#[0-9a-f]{6}$/);
 assert.ok(infernoGradientCSS().startsWith('linear-gradient(90deg, #1d1147 0.0%'));
 assert.ok(infernoGradientCSS().includes('#fcffa4 100.0%'));
 
-// 2. Width interval grading parity with build/solver-sources/src/filaments.cpp.
+// 2. Width interval grading parity with kernel/asitic/filaments.cpp.
 {
   // Uniform case: W=10, width_cell=1.5 -> ny = trunc(10/1.5 + 0.5) = 7 <= 500
   const u = computeWidthIntervals(10, 1.5, 500);

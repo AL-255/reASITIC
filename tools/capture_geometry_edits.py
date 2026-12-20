@@ -1,7 +1,7 @@
 """Capture complete edited physical geometry, including parallel branches."""
 import argparse,concurrent.futures,hashlib,json,os,re,resource,struct,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256,matrix
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256,matrix
 from capture_eddy import COMMANDS
 
 def physical_layout(data,metal_count=5):
@@ -26,7 +26,7 @@ def physical_layout(data,metal_count=5):
     return shapes
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');parser.add_argument('--library-path');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);add_reference_argument(parser);parser.add_argument('--library-path');args=parser.parse_args()
     binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     source=ROOT/'tests/fixtures/geometry-edit-cases.json';technology=ROOT/'web/technology/CMOS.tek';cases=json.loads(source.read_text())['cases']
     base=ROOT/'build/original-geometry-edits';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))

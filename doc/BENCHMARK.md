@@ -40,10 +40,10 @@ The two suites use different cases and acceptance criteria.
 script runs all 20 points without Green-table reuse. The default CMOS case uses a
 256 × 256 FFT grid, 50/1.5/0.5 µm filament cells, 50/20 µm contacts and no eddy
 currents. The optional original-executable profile requires GDB. Replace
-`/path/to/asitic-re` with the checkout containing the pinned executable.
+`/path/to/reference` with the [directory containing the original executable and libraries](../docs/BUILD.md#regenerating-fixtures).
 
 ```sh
-python3 tools/benchmark_pi2.py --profile-original --reference /path/to/asitic-re
+python3 tools/benchmark_pi2.py --profile-original --reference /path/to/reference
 ```
 
 The tool runs the pinned original binary first, then fresh production workers.
@@ -103,12 +103,13 @@ node tests/analysis-200.mjs
 node tests/analysis-200.mjs --shard 0 --shards 4 # repeat for shards 1, 2, 3
 ```
 
-To regenerate the reference using the original simulator and its legacy i386
-runtime, install GDB with Python support and run:
+To regenerate the corpus, install GDB with Python support. Pass the reference
+directory explicitly because the hash-pinned capture script predates the
+`ASITIC_REFERENCE` option.
 
 ```sh
 python3 tools/generate_analysis_200.py
-python3 tools/capture_analysis_200.py --reference /path/to/asitic-re
+python3 tools/capture_analysis_200.py --reference /path/to/reference
 # Add --library-path /path/to/legacy/DSOs if needed.
 ```
 
@@ -186,16 +187,16 @@ Recorded results from the verification suites follow.
   recover, simulation does not mutate source geometry, and 100 repeated solves
   retain a bounded heap. An independent gdstk reader validates 33 GDS exports.
 
-These are bounded tests, not universal parity claims. The historical numerical
-comparisons run in explicit reference mode. Production is independently gated by
-the software-math references and default-policy solver/worker checks. The explicitly unresolved error-power
-measurement is uploaded separately and does not claim a passing identity check. The source translator rejects unknown
-assembly. Native Clang AST ranges expose implicit long-double-to-double stores
-in creator, layered-potential, Green, quadrature, eddy and network units; the build retains an expression/offset report. This preserves
-original narrowing boundaries without changing vendor sources. Arithmetic and square root use Berkeley SoftFloat binary80;
-logarithms, trig and exponent fractions use binary128 guard evaluation with
-native x87 constants, followed by the original binary80 stores. This avoids
-Emscripten's binary64 `logl` fallback. The SoftFloat license ships with the site.
-Raw binary80 microcode equality beyond the consumed/tested stores remains
-unproven. Native comparison builds use the reference's
-`-fexcess-precision=standard` rule.
+These comparisons establish agreement only for the tested cases. Historical
+checks use explicit reference mode. Separate software-math references and
+solver and worker tests check the production defaults. CI records the unresolved
+error-power differences separately.
+
+The [shared solver sources](../kernel/asitic/) preserve the rounding points
+where extended intermediates narrow to binary64. The native harness uses
+[x87 instructions](../kernel/x87.hpp) and `-fexcess-precision=standard`.
+The [WebAssembly implementation](../kernel/x87_port.hpp) uses Berkeley SoftFloat
+binary80 arithmetic and square root. Logarithms, trigonometric functions and
+exponent fractions use binary128 guard precision with x87 constants before
+rounding to binary80. The SoftFloat license ships with the site. Exact x87
+microcode agreement beyond the tested stores remains unproven.

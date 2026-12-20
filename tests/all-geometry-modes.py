@@ -32,23 +32,10 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_PATH = ROOT / "tests/fixtures/original-all-geometry-modes.json"
 RUNNER_BIN = ROOT / "build/all-geometry-modes-runner"
 DRIVER_CPP = ROOT / "tests/all-geometry-modes-driver.cpp"
-DEFAULT_ORIG_BIN = Path.home() / "github/asitic-re/run/asitic.linux.2.2"
-DEFAULT_ORIG_LIBS = Path.home() / "github/asitic-re/run/libs"
 ORIGINAL_SHA256 = "72bcb93444604b89a65cb64e5825bfcff0ac740a816120d0f171855206bd572f"
 
 sys.path.insert(0, str(ROOT / "tools"))
-from port_geometry import SOURCES, source as port_source
-from port_potential import generate as generate_portable_potential
-
-ADAPTED = [
-    "estimate", "metal_area", "argument_value", "input_normalization",
-    "native_creators", "potential_solver", "eddy", "later_analysis",
-    "three_port_analysis", "port_records", "port_sweep", "extended_driver",
-    "extended_analysis", "frequency_geometry", "geometry_parser",
-    "geometry_dispatch", "composite_geometry", "self_resonance",
-    "capacitor_ports", "optimization_plan", "potential", "potential_tables",
-    "impedance", "solver", "green", "filaments", "parallel", "two_port_output",
-]
+from kernel_sources import KERNEL, SOLVER_SOURCES, NATIVE_RUNTIME
 
 # ---------------------------------------------------------------------------
 # Full Geometry x Mode Coverage Matrix (26 geometries across CMOS & BiCMOS)
@@ -294,19 +281,11 @@ CASES = [
 # ---------------------------------------------------------------------------
 def build_runner(force: bool = False) -> Path:
     (ROOT / "build").mkdir(exist_ok=True)
-    # Check if rebuild needed
-    watched = [DRIVER_CPP, *sorted((ROOT / "kernel").glob("*.cpp")), *sorted((ROOT / "kernel").glob("*.hpp")),
-               *sorted((ROOT / "kernel").glob("*.inc")), ROOT / "tools/port_geometry.py", ROOT / "tools/port_potential.py"]
+    watched = [DRIVER_CPP, ROOT / "tools/kernel_sources.py", Path(__file__)]
+    watched.extend(p for p in KERNEL.rglob("*") if p.suffix in (".cpp", ".hpp", ".inc", ".h"))
     newest = max(p.stat().st_mtime for p in watched)
     if not force and RUNNER_BIN.exists() and RUNNER_BIN.stat().st_mtime >= newest:
         return RUNNER_BIN
-
-    for name in ADAPTED:
-        out = ROOT / "build" / f"{name}.cpp"
-        content = port_source(name)
-        if not out.exists() or out.read_text() != content:
-            out.write_text(content)
-    portable_potential = generate_portable_potential(ROOT / "build")
 
     cmd = [
         "g++", "-std=c++17", "-O2", "-m32", "-mfpmath=387",
@@ -314,28 +293,12 @@ def build_runner(force: bool = False) -> Path:
         "-fno-pie", "-fno-pic", "-fno-exceptions", "-fno-rtti",
         "-fno-stack-protector", "-fno-builtin", "-nostdlib", "-no-pie",
         "-DREASITIC_PORTABLE_POTENTIAL", "-DREASITIC_PORTABLE_LAPACK", "-DREASITIC_PORTABLE_GREEN",
-        "-I" + str(ROOT / "build/solver-sources/include"),
-        "-I" + str(ROOT / "build/solver-sources/src"),
-        "-I" + str(ROOT / "kernel"),
-        *[str(ROOT / (f"build/{n}.cpp" if n in ADAPTED else f"build/solver-sources/src/{n}.cpp")) for n in SOURCES],
-        str(portable_potential),
-        str(ROOT / "kernel/portable_lapack.cpp"),
-        str(ROOT / "kernel/portable_green.cpp"),
-        str(ROOT / "kernel/bridge.cpp"),
-        str(ROOT / "kernel/simulation.cpp"),
-        str(ROOT / "kernel/filament_current.cpp"),
-        str(ROOT / "kernel/coupling.cpp"),
-        str(ROOT / "kernel/capacitance.cpp"),
-        str(ROOT / "kernel/two_port_records.cpp"),
-        str(ROOT / "kernel/port_schedule.cpp"),
-        str(ROOT / "kernel/self_resonance.cpp"),
-        str(ROOT / "kernel/automatic_cells.cpp"),
-        str(ROOT / "kernel/numerical_policy.cpp"),
-        str(ROOT / "kernel/three_history.cpp"),
-        str(ROOT / "kernel/math_probe.cpp"),
-        str(ROOT / "kernel/runtime_math.cpp"),
-        str(ROOT / "kernel/eddy_runtime.cpp"),
-        str(ROOT / "kernel/command_input.cpp"),
+        "-I" + str(KERNEL),
+        *SOLVER_SOURCES,
+        KERNEL / "portable_potential.cpp",
+        KERNEL / "portable_lapack.cpp",
+        KERNEL / "portable_green.cpp",
+        *NATIVE_RUNTIME,
         str(DRIVER_CPP),
         "/lib/i386-linux-gnu/libm.so.6",
         "/lib/i386-linux-gnu/libc.so.6",
@@ -1057,13 +1020,24 @@ def main():
     parser.add_argument("--capture", action="store_true", help="Capture golden ground-truth JSON from live original ASITIC")
     parser.add_argument("--live", action="store_true", help="Run original ASITIC live instead of loading golden fixture")
     parser.add_argument("--mode", choices=["portable", "reference", "both"], default="both")
-    parser.add_argument("--original-bin", type=Path, default=DEFAULT_ORIG_BIN)
-    parser.add_argument("--original-libs", type=Path, default=DEFAULT_ORIG_LIBS)
+    parser.add_argument("--original-bin", type=Path,
+                        help="Original ASITIC executable for live runs (or set ASITIC_REFERENCE)")
+    parser.add_argument("--original-libs", type=Path, default=os.environ.get("ASITIC_LIBRARY_PATH"),
+                        help="Legacy shared library directory (default: libs beside the executable)")
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
 
     if args.capture or args.live:
-        assert args.original_bin.exists(), f"Original ASITIC binary not found at {args.original_bin}"
+        if args.original_bin is None:
+            reference = os.environ.get("ASITIC_REFERENCE")
+            if not reference:
+                parser.error("Specify --original-bin or ASITIC_REFERENCE for --live or --capture")
+            args.original_bin = Path(reference) / "run/asitic.linux.2.2"
+        args.original_bin = args.original_bin.expanduser().resolve()
+        if not args.original_bin.is_file():
+            parser.error(f"Original ASITIC executable missing at {args.original_bin}")
+        if args.original_libs is None:
+            args.original_libs = args.original_bin.parent / "libs"
         sha = hashlib.sha256(args.original_bin.read_bytes()).hexdigest()
         assert sha == ORIGINAL_SHA256, f"Original ASITIC SHA256 mismatch: {sha}"
         print(f"Running original ASITIC across {len(CASES)} geometries (all modes)...", flush=True)

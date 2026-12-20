@@ -1,12 +1,12 @@
 """Repeat original PI3 and PI2 controls on both process stacks."""
 import argparse,concurrent.futures,hashlib,json,math,os,re,resource,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256
 from capture_eddy import COMMANDS
 from capture_network import matrix
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');p.add_argument('--library-path');args=p.parse_args();binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
+ p=argparse.ArgumentParser(description=__doc__);add_reference_argument(p);p.add_argument('--library-path');args=p.parse_args();binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
  source=ROOT/'tests/fixtures/pi3-cases.json';cases=json.loads(source.read_text())['cases'];base=ROOT/'build/original-pi3';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base));technologies={name:(ROOT/('web/technology/'+name+'.tek')).read_text() for name in ['CMOS','BiCMOS']}
  env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs'));env.pop('LD_PRELOAD',None)
  def limits():resource.setrlimit(resource.RLIMIT_CORE,(0,0))

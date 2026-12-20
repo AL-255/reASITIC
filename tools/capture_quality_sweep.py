@@ -5,12 +5,12 @@ processor profile, or expected peak is supplied to the numerical model.
 """
 import argparse, concurrent.futures, hashlib, json, math, os, re, resource, struct, subprocess, tempfile
 from pathlib import Path
-from capture_lmat import ROOT, ORIGINAL_SHA256, matrix as lmat_matrix
+from capture_lmat import add_reference_argument, ROOT, ORIGINAL_SHA256, matrix as lmat_matrix
 from capture_network import matrix
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--cases',type=Path,default=ROOT/'tests/fixtures/quality-sweep-cases.json');parser.add_argument('--output',type=Path,default=ROOT/'tests/fixtures/original-quality-sweep.json');parser.add_argument('--library-path');args=parser.parse_args()
-    binary=Path.home()/'github/asitic-re/run/asitic.linux.2.2'
+    parser=argparse.ArgumentParser(description=__doc__);add_reference_argument(parser);parser.add_argument('--cases',type=Path,default=ROOT/'tests/fixtures/quality-sweep-cases.json');parser.add_argument('--output',type=Path,default=ROOT/'tests/fixtures/original-quality-sweep.json');parser.add_argument('--library-path');args=parser.parse_args()
+    binary=args.reference/'run/asitic.linux.2.2'
     assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     source=args.cases;definition=json.loads(source.read_text())
     technologies={c['technology']:(ROOT/'web/technology'/(c['technology']+'.tek')).read_text() for c in definition['cases']}

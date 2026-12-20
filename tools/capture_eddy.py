@@ -1,7 +1,7 @@
 """Capture original EDDY ON LMAT results in repeated isolated whole processes."""
 import argparse,concurrent.futures,hashlib,json,math,os,re,resource,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256
 COMMANDS={0:'SQUARE',1:'SPIRAL',2:'WIRE',3:'TRANS',16:'SYMSQ',17:'SYMPOLY',18:'MMSQUARE',22:'RING'}
 def matrix(path):
     rows=[];nonfinite=False
@@ -19,7 +19,7 @@ def matrix(path):
     if not rows or any(len(row)!=len(rows) for row in rows):raise RuntimeError('Incomplete original matrix')
     return rows,nonfinite
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');parser.add_argument('--library-path');parser.add_argument('--output',type=Path,default=ROOT/'tests/fixtures/original-eddy.json');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);add_reference_argument(parser);parser.add_argument('--library-path');parser.add_argument('--output',type=Path,default=ROOT/'tests/fixtures/original-eddy.json');args=parser.parse_args()
     reference=args.reference.resolve();binary=reference/'run/asitic.linux.2.2'
     if hashlib.sha256(binary.read_bytes()).hexdigest()!=ORIGINAL_SHA256:raise RuntimeError('Original executable differs')
     source=ROOT/'tests/fixtures/eddy-cases.json';technology=ROOT/'web/technology/CMOS.tek';text=technology.read_text();cases=json.loads(source.read_text())['cases'];base=ROOT/'build/original-eddy';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))

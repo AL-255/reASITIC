@@ -1,11 +1,11 @@
 """Capture MAXNW counts and LMAT output from repeated unmodified sessions."""
 import argparse,concurrent.futures,hashlib,json,os,re,resource,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256,matrix
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256,matrix
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re')
+    add_reference_argument(parser)
     parser.add_argument('--library-path');args=parser.parse_args()
     binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     technology=ROOT/'web/technology/CMOS.tek';definitions=[]

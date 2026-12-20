@@ -16,12 +16,12 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
-from capture_lmat import ROOT, ORIGINAL_SHA256
+from capture_lmat import add_reference_argument, ROOT, ORIGINAL_SHA256
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re')
+    add_reference_argument(parser)
     parser.add_argument('--library-path')
     parser.add_argument('--repetitions',type=int,default=3)
     parser.add_argument('--profile-original',action='store_true',help='Read-only coarse GDB timings of original Green generation and FFT, before WASM runs')

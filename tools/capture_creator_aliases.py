@@ -1,7 +1,7 @@
 """Capture original creator aliases with isolated command-case and delimiter variants."""
 import argparse,concurrent.futures,hashlib,json,os,re,resource,struct,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256,physical_geometry
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256,physical_geometry
 
 
 def physical_bytes(shapes):
@@ -16,9 +16,9 @@ def physical_bytes(shapes):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');parser.add_argument('--library-path');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);add_reference_argument(parser);parser.add_argument('--library-path');args=parser.parse_args()
     binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
-    source=ROOT/'tests/fixtures/original-creators.json';canonical=ROOT/'tests/fixtures/original-creator-binary.json';catalog=ROOT/'build/solver-sources/src/command_catalog.inc';technology=ROOT/'web/technology/CMOS.tek'
+    source=ROOT/'tests/fixtures/original-creators.json';canonical=ROOT/'tests/fixtures/original-creator-binary.json';catalog=ROOT/'kernel/asitic/command_catalog.inc';technology=ROOT/'web/technology/CMOS.tek'
     originals={c['family']:c for c in json.loads(canonical.read_text())['cases']}
     families={c['script'].splitlines()[2].split()[0]:c for c in json.loads(source.read_text())['fixtures']}
     definitions=[]

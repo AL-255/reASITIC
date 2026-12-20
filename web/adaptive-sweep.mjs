@@ -35,7 +35,7 @@ function finiteOrNull(x) {
   return Number.isFinite(x) ? x : null;
 }
 
-// --- Native ASITIC two-port record formatters (matching build/port/two_port_output.cpp) ---
+// --- Native ASITIC two-port record formatters (matching kernel/asitic/two_port_output.cpp) ---
 function padRight(str, width) {
   return str.length >= width ? str : str + ' '.repeat(width - str.length);
 }
@@ -64,7 +64,7 @@ function toPolar(z) {
   return [Math.hypot(z[0], z[1]), Math.atan2(z[1], z[0]) * RAD_TO_DEG];
 }
 
-// --- Exact two-port physics formulas matching kernel/pi_shunts.cpp & build/port/*.cpp ---
+// --- Exact two-port physics formulas matching kernel/pi_shunts.cpp and kernel/asitic/ ---
 export function computeTwoPortScattering(y, exactS11 = true) {
   const a = y[1][1], b = y[0][0], y12 = y[0][1], y21 = y[1][0];
   const cross = cMul(y12, y21);

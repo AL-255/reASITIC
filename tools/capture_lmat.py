@@ -9,6 +9,21 @@ ROOT=Path(__file__).resolve().parents[1]
 ORIGINAL_SHA256='72bcb93444604b89a65cb64e5825bfcff0ac740a816120d0f171855206bd572f'
 KINDS={'wire':2,'square':0,'polygon':1,'ring':5,'multimetal':8,'symmetric_square':3,'symmetric_polygon':4}
 
+def add_reference_argument(parser):
+    """Select an installed historical runtime only when running a capture tool."""
+    def reference_directory(value):
+        root = Path(value).expanduser().resolve()
+        binary = root / 'run/asitic.linux.2.2'
+        if not binary.is_file():
+            raise argparse.ArgumentTypeError(f'Original ASITIC executable missing at {binary}')
+        return root
+
+    default = os.environ.get('ASITIC_REFERENCE') or None
+    parser.add_argument('--reference', type=reference_directory, default=default,
+                        required=default is None, metavar='DIR',
+                        help='Directory containing run/asitic.linux.2.2 (or set ASITIC_REFERENCE)')
+
+
 def physical_geometry(data):
     if struct.unpack_from('<I',data,20)[0]!=0x88:raise ValueError('Unexpected native shape marker')
     record=data[24:24+0xbc];offset=24+0xbc;segments=[]
@@ -38,7 +53,7 @@ def matrix(path):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re')
+    add_reference_argument(parser)
     parser.add_argument('--library-path');parser.add_argument('--output',type=Path,default=ROOT/'tests/fixtures/original-lmat.json')
     args=parser.parse_args();reference=args.reference.resolve();binary=reference/'run/asitic.linux.2.2'
     if hashlib.sha256(binary.read_bytes()).hexdigest()!=ORIGINAL_SHA256:raise RuntimeError('Original executable hash differs')

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {originalBin, originalLibs} from './reference-runtime.mjs';
 import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -338,8 +339,6 @@ let appSwitchedCount=0;
 
 // 6. Native reASITIC C++ (--portable-all runner) simulation & live original ASITIC parity for all 9 new PDKs.
 const runnerBin=join(ROOT,'build/all-geometry-modes-runner');
-const originalBin='/home/yukidama/github/asitic-re/run/asitic.linux.2.2';
-const originalLibs='/home/yukidama/github/asitic-re/run/libs';
 let nativeTested=0,asiticVerified=0,wasmTested=0;
 const paritySummary=[];
 
@@ -396,7 +395,7 @@ if(existsSync(runnerBin)){
       nativeTested++;
 
       const entry={id,L_nH:rL,R_ohm:rR,Q1:rQ1,Cs1_fF:rCs1,Cs2_fF:rCs2,f_res_GHz:rFres};
-      if(existsSync(originalBin)){
+      if(originalBin){
         const work=mkdtempSync(join(tmpdir(),'reasitic-openpdk-asitic-'));
         try{
           const tek64=text.replace(/^(\s*fft[xy]\s*=\s*)\d+/gmi,'$164');

@@ -11,8 +11,8 @@ historical arithmetic for verification and also disables enhanced physics.
 
 ## Geometry
 
-No original executable is needed by the deployed application. The C++ sources are
-the math kernel. JavaScript handles the interface and GDSII serialization.
+The native harness and the browser share the [C++ solver](../kernel/asitic/).
+JavaScript handles the interface and GDSII serialization.
 
 The browser workbench includes square/polygon/symmetric/multi-metal
 windings, planar and 3D mirror transformers, baluns, stacked capacitor plates,
@@ -89,8 +89,9 @@ case/delimiter variants for each of 44 catalog entries. All 41 accepted aliases
 match the canonical original physical binary64 fields; the three unreachable
 entries retain their original unknown-command rejection. The actual WASM and
 worker paths reproduce all 164 accepted variants and byte-identical GDS files.
-`tests/creator-aliases.mjs` also checks the adapter against the pinned native
-catalog and rejects non-ASCII case folding that the original does not perform.
+`tests/creator-aliases.mjs` checks the adapter against the
+[command catalog](../kernel/asitic/command_catalog.inc) and rejects non-ASCII
+case folding that the original does not perform.
 
 Creator parameter coverage includes all twelve families on CMOS and BiCMOS,
 plus rotated, asymmetric, fractional-turn and inner-dimension variants. Thirty-seven
@@ -694,9 +695,9 @@ include the selected model and retain SI units and undefined values.
 Direct PIX and stepped `2PORTX` are different original command paths. Direct
 PIX always calls the extended solver. Numerical `2PORTX` selects PIX only for
 actual kinds 0, 1, 16, 17 and 18; other conductor records use PI2 and emit the
-original compatibility warning. This predicate is extracted from the pinned
-C++ dispatcher. Selection follows the constructed shape, not the creator's
-label: `MMSQUARE` and `CAPACITOR` join their parts into kind 21 and consequently
+original compatibility warning. The [C++ dispatcher](../kernel/asitic/extended_driver.cpp)
+selects the model by the constructed shape's kind.
+`MMSQUARE` and `CAPACITOR` join their parts into kind 21 and consequently
 use PI2 in a `2PORTX` sweep. Every worker sample retains its selected command,
 shape kind and model in `dispatch`; CSV model labels follow the actual solver.
 The `2PORTGND` reference is acquired through native argument type 8, including
@@ -987,7 +988,5 @@ valid descriptor values are passed unchanged to the original builders. Native
 unwritten parser/history and mesh words use explicit zero initial state, rather
 than claiming process-independent parity for uninitialized bytes.
 
-Next recreation work includes broader original-executable creator/input coverage,
-additional validation of stable full-network metrics, and original-executable
-end-to-end parity for every supported path. All recovered source is already pinned here for
-that work.
+Further verification work includes broader coverage of creator inputs, validation of
+full-network metrics and end-to-end comparisons with the original executable.

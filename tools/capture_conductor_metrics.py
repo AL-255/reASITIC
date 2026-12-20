@@ -6,14 +6,14 @@ records, process memory, instructions or imported functions.
 """
 import argparse,concurrent.futures,hashlib,json,os,re,resource,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256
 from capture_geometry_edits import physical_layout
 
 FREQUENCIES=['0.001','1','2.25','100']
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re')
+    add_reference_argument(parser)
     parser.add_argument('--library-path');args=parser.parse_args();binary=args.reference/'run/asitic.linux.2.2'
     assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     source=ROOT/'tests/fixtures/creator-coverage-cases.json';cases=json.loads(source.read_text())['cases']

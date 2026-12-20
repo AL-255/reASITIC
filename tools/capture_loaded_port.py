@@ -1,7 +1,7 @@
 """Repeat unmodified 2PZIN commands; observe inputs/results without writes."""
 import argparse,hashlib,json,os,re,resource,subprocess,tempfile,concurrent.futures
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256
 from capture_eddy import COMMANDS
 GDB='''set pagination off
 set confirm off
@@ -27,7 +27,7 @@ end
 quit
 '''
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');parser.add_argument('--library-path');args=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);add_reference_argument(parser);parser.add_argument('--library-path');args=parser.parse_args()
  binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
  source=ROOT/'tests/fixtures/loaded-port-cases.json';technology=ROOT/'web/technology/CMOS.tek';text=technology.read_text();cases=json.loads(source.read_text())['cases'];base=ROOT/'build/original-loaded-port';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))
  env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=args.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(args.reference/'run/libs'));env.pop('LD_PRELOAD',None)

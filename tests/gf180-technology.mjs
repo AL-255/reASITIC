@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {originalBin, originalLibs} from './reference-runtime.mjs';
 import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -137,8 +138,6 @@ try{
 
 // 5. Native reASITIC C++ simulation & live original ASITIC parity across all 14 GF180 stacks.
 const runnerBin=join(ROOT,'build/all-geometry-modes-runner');
-const originalBin='/home/yukidama/github/asitic-re/run/asitic.linux.2.2';
-const originalLibs='/home/yukidama/github/asitic-re/run/libs';
 let nativeTested=0,asiticVerified=0,wasmTested=0;
 const results30k=new Map();
 
@@ -190,7 +189,7 @@ if(existsSync(runnerBin)){
       if(spec.tmThick===3.0)results30k.set(spec.metals,{rCs1,rFres,rQ1});
       nativeTested++;
 
-      if(existsSync(originalBin)){
+      if(originalBin){
         const work=mkdtempSync(join(tmpdir(),'reasitic-gf180-asitic-'));
         try{
           const tek64=text.replace(/^(\s*fft[xy]\s*=\s*)\d+/gmi,'$164');

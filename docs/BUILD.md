@@ -4,9 +4,10 @@
 
 ## Run locally
 
-Run commands from the repository root. The [CI workflow](../.github/workflows/pages.yml)
-uses Ubuntu 24.04, Python 3.12, Node.js 24 and Emscripten 6.0.6. Make sure
-Clang and the activated Emscripten SDK are on your path.
+One checkout contains the solver sources, math libraries and regression fixtures.
+Run commands from the repository root with the Emscripten SDK activated.
+The [CI workflow](../.github/workflows/pages.yml) uses Ubuntu 24.04, Python 3.12,
+Node.js 24 and Emscripten 6.0.6.
 
 ```sh
 python3 tools/build.py
@@ -24,12 +25,23 @@ node tests/ui-config.mjs
 node tests/physics-mode.mjs
 ```
 
+## Kernel sources
+
+Both builds compile the C++ files in [kernel/asitic](../kernel/asitic/) directly.
+Edit the geometry, mesh and network routines there. The
+[extended precision header](../kernel/extended_real.hpp) selects native x87 arithmetic
+or the WebAssembly SoftFloat implementation. The production binary64 potential
+solver lives in [kernel/portable_potential.cpp](../kernel/portable_potential.cpp).
+The [shared source list](../tools/kernel_sources.py) sets the compilation order
+for the recovered ASITIC routines in both builds.
+
 ## Native builds and verification dependencies
 
 The native comparison harness needs a 32-bit x86 runtime. CI enables i386 on Ubuntu
 and installs `g++-multilib`, `libc6:i386` and `libcairo2`. Install the Python packages
-below in a virtual environment. Live comparisons and fixture capture require a separate
-original ASITIC installation. Replace `/path/to/asitic-re` with its checkout path.
+below in a virtual environment. The normal test suites use recorded fixtures.
+Only [live comparisons and fixture capture](#regenerating-fixtures) need the
+original ASITIC executable.
 
 ```sh
 # Emscripten 6.0.6, Python 3, Node 24
@@ -89,8 +101,8 @@ The browser sweep needs Chrome and Playwright. CI installs Playwright with
 `python3 -m playwright install --with-deps chromium` if Chrome is unavailable.
 
 ```sh
-node tests/all-geometry-modes.mjs              # 172 cases: 27 CMOS/BiCMOS geometries × all modes (--live runs original ASITIC live)
-node tests/gf180-technology.mjs                # all 14 GF180MCU PDK stacks (parsing, SVG/packaging, native & live ASITIC parity)
+node tests/all-geometry-modes.mjs              # 172 cases across 27 CMOS/BiCMOS geometries
+node tests/gf180-technology.mjs                # all 14 GF180MCU stacks, with optional live comparison
 node tests/filament-budget.mjs                 # configurable 2048 default / 4096 max filament budget & dynamic cache parity
 node tests/ui-3d-viewer.mjs                    # 3D layer-stack extrusion, vias, camera presets, Z-scale, WebGL/2D fallback
 node tests/ui-config.mjs                       # 65-parameter Config Page schema, presets, search, JSON export/import, localStorage
@@ -221,30 +233,39 @@ hashes and rebuild/relink scripts are in `vendor/glibc-math` and
 
 ## Regenerating fixtures
 
-Regenerate the independent original executable fixtures with:
+For a live comparison, point `--reference` at a directory containing
+`run/asitic.linux.2.2` and its legacy libraries in `run/libs/`. Use
+`--library-path` or `ASITIC_LIBRARY_PATH` for a separate library directory.
+The capture tools check the original executable against its recorded hash.
+
+Set `ASITIC_REFERENCE` to the same directory for optional comparisons in the
+GF180MCU, open PDK and filament budget tests. To compare geometry cases directly,
+run `node tests/all-geometry-modes.mjs --live` with that variable set, or pass
+`--original-bin` and `--original-libs`.
+
+Run only the capture commands for the fixtures you intend to update.
 
 ```sh
-python3 tools/capture_lmat.py --reference /path/to/asitic-re
-python3 tools/capture_self_resonance.py --reference /path/to/asitic-re # requires GDB
-python3 tools/capture_maxnw.py --reference /path/to/asitic-re
-python3 tools/capture_maxnw_ports.py --reference /path/to/asitic-re
-python3 tools/capture_automatic_cells.py --reference /path/to/asitic-re # requires GDB
-python3 tools/capture_creators.py --reference /path/to/asitic-re
-python3 tools/capture_creator_aliases.py --reference /path/to/asitic-re
-python3 tools/capture_metal_rules.py --reference /path/to/asitic-re # requires GDB
-python3 tools/capture_geometry_edits.py --reference /path/to/asitic-re
-python3 tools/capture_capacitance.py --reference /path/to/asitic-re
-python3 tools/capture_eddy.py --reference /path/to/asitic-re
-python3 tools/capture_network.py --reference /path/to/asitic-re
-python3 tools/capture_pi3.py --reference /path/to/asitic-re
-python3 tools/capture_loaded_port.py --reference /path/to/asitic-re # requires GDB
-python3 tools/capture_transformer.py --reference /path/to/asitic-re
-python3 tools/capture_three_port.py --reference /path/to/asitic-re # also requires GDB
-python3 tools/audit_three_port_backing.py --reference /path/to/asitic-re
+python3 tools/capture_lmat.py --reference /path/to/reference
+python3 tools/capture_self_resonance.py --reference /path/to/reference # requires GDB
+python3 tools/capture_maxnw.py --reference /path/to/reference
+python3 tools/capture_maxnw_ports.py --reference /path/to/reference
+python3 tools/capture_automatic_cells.py --reference /path/to/reference # requires GDB
+python3 tools/capture_creators.py --reference /path/to/reference
+python3 tools/capture_creator_aliases.py --reference /path/to/reference
+python3 tools/capture_metal_rules.py --reference /path/to/reference # requires GDB
+python3 tools/capture_geometry_edits.py --reference /path/to/reference
+python3 tools/capture_capacitance.py --reference /path/to/reference
+python3 tools/capture_eddy.py --reference /path/to/reference
+python3 tools/capture_network.py --reference /path/to/reference
+python3 tools/capture_pi3.py --reference /path/to/reference
+python3 tools/capture_loaded_port.py --reference /path/to/reference # requires GDB
+python3 tools/capture_transformer.py --reference /path/to/reference
+python3 tools/capture_three_port.py --reference /path/to/reference # also requires GDB
+python3 tools/audit_three_port_backing.py --reference /path/to/reference
 ```
 
-These test-only commands require the original executable's legacy runtime DSOs;
-`--library-path` selects them. The executable hash is pinned. Raw paired logs, BSAVE files, CAP cache files and
+Raw paired logs, BSAVE files, CAP cache files and
 matrices are retained under `build/original-lmat`, `build/original-creators` and
 `build/original-capacitance`; eddy logs and matrices are under
 `build/original-eddy` with the original executable and libm hashes pinned.

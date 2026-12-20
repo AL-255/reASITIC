@@ -2,7 +2,7 @@
 // RF current concentration heatmap rendering.
 //
 // Filament longitudinal subdivision and lateral width grading match
-// build/solver-sources/src/geometry.cpp, filament_setup.cpp, and filaments.cpp.
+// kernel/asitic/geometry.cpp, filament_setup.cpp, and filaments.cpp.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -92,7 +92,7 @@ function edgeLength3D(p0, p1) {
 }
 
 // Compute lateral slice parameter intervals [v0, v1] along inner->outer width,
-// matching build/solver-sources/src/filament_setup.cpp and filaments.cpp edge grading.
+// matching kernel/asitic/filament_setup.cpp and filaments.cpp edge grading.
 export function computeWidthIntervals(segmentWidth, widthCell, maxWidthCells = 500) {
   if (!(Number.isFinite(segmentWidth) && segmentWidth > 0) ||
       !(Number.isFinite(widthCell) && widthCell > 0) ||

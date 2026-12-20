@@ -7,7 +7,7 @@ import {creatorAliases,creatorIds,parseCreatorCommand} from '../web/creators.mjs
 import {parseTechnology,configureKernel,createGeometry} from '../web/technology.mjs';
 import {writeGDS} from '../web/gds.mjs';
 const read=name=>readFileSync(name,'utf8'),sha=x=>createHash('sha256').update(x).digest('hex');
-const fixture=JSON.parse(read('tests/fixtures/original-creator-aliases.json')),canonicalText=read('tests/fixtures/original-creator-binary.json'),canonical=JSON.parse(canonicalText),techText=read('web/technology/CMOS.tek'),technology=parseTechnology(techText),catalog=read('build/solver-sources/src/command_catalog.inc');
+const fixture=JSON.parse(read('tests/fixtures/original-creator-aliases.json')),canonicalText=read('tests/fixtures/original-creator-binary.json'),canonical=JSON.parse(canonicalText),techText=read('web/technology/CMOS.tek'),technology=parseTechnology(techText),catalog=read('kernel/asitic/command_catalog.inc');
 assert.equal(sha(techText),fixture.technology_sha256);assert.equal(sha(read('tests/fixtures/original-creators.json')),fixture.case_definition_sha256);assert.equal(sha(canonicalText),fixture.canonical_geometry_sha256);assert.equal(sha(catalog),fixture.catalog_sha256);
 const rows=catalog.split('\n').map(line=>line.match(/^\{(\d+),\{([^}]+)\}/)).filter(Boolean).map(m=>({id:Number(m[1]),aliases:JSON.parse('['+m[2]+']')})).filter(row=>Object.values(creatorIds).includes(row.id));
 const expectedAliases=Object.fromEntries(rows.flatMap(row=>row.aliases.filter(alias=>alias&&alias===alias.toUpperCase()).map(alias=>[alias,row.id])));

@@ -1,10 +1,9 @@
-"""Build the browser kernel from the pinned C++ recovery and SoftFloat."""
+"""Build the browser kernel from standalone C++ and SoftFloat."""
 import argparse,concurrent.futures,hashlib,json,os,shutil,subprocess
 from pathlib import Path
-from port_geometry import generate,SOURCES
+from kernel_sources import KERNEL, SOLVER_SOURCES
 from port_libm import build as build_libm
 from port_libbf import build as build_libbf
-from port_potential import generate as generate_portable_potential
 from package_site import package
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -83,20 +82,16 @@ def main():
     add_opt_args(parser)
     args=parser.parse_args()
     opts=resolve_opts(args)
-    manifests={}
-    for vendor, source_dir in [('asitic', ROOT/'build/solver-sources'), ('softfloat', ROOT/'vendor/softfloat')]:
-        manifest=json.loads((source_dir/'provenance.json').read_text())
-        for name,digest in manifest['files'].items():
-            if hashlib.sha256((source_dir/name).read_bytes()).hexdigest()!=digest:raise RuntimeError('Reference snapshot changed: '+vendor+'/'+name)
-        manifests[vendor]=manifest
-    emxx_resolved=shutil.which(args.emxx) or args.emxx
-    clang_candidate=Path(emxx_resolved).resolve().parent.parent/'bin/clang++'
-    clang=clang_candidate if clang_candidate.is_file() else None
-    port=generate(clang=clang);portable_potential=generate_portable_potential(port);dist=ROOT/'dist'
+    softfloat = ROOT / 'vendor/softfloat'
+    manifest = json.loads((softfloat / 'provenance.json').read_text())
+    for name, digest in manifest['files'].items():
+        if hashlib.sha256((softfloat / name).read_bytes()).hexdigest() != digest:
+            raise RuntimeError('Reference snapshot changed: softfloat/' + name)
+    dist = ROOT / 'dist'
     if dist.exists():shutil.rmtree(dist)
     shutil.copytree(ROOT/'web',dist)
     (dist/'build-options.mjs').write_text(render_build_options_mjs(opts))
-    inc=['-I'+str(port),'-I'+str(ROOT/'kernel'),'-I'+str(ROOT/'vendor/softfloat/include'),'-I'+str(ROOT/'vendor/softfloat/8086'),'-I'+str(ROOT/'vendor/libbf')]
+    inc=['-I'+str(ROOT/'kernel'),'-I'+str(ROOT/'vendor/softfloat/include'),'-I'+str(ROOT/'vendor/softfloat/8086'),'-I'+str(ROOT/'vendor/libbf')]
     c_flags=['-O3','-flto','-fno-fast-math','-ffp-contract=off','-DSOFTFLOAT_FAST_INT64','-DINLINE_LEVEL=5','-DSOFTFLOAT_ROUND_ODD']
     opt_defines=[f'-DREASITIC_OPT_{name}={opts[name]}' for name,_,is_cpp in OPT_SPECS if is_cpp]
     simd_flags=['-msimd128'] if opts['SIMD'] else []
@@ -105,11 +100,11 @@ def main():
     platform_text=(ROOT/'kernel/platform.h').read_text()
     opt_config_path=ROOT/'kernel/opt_config.hpp'
     opt_config_text=opt_config_path.read_text() if opt_config_path.exists() else ''
-    c_fingerprint=hashlib.sha256((version+repr(c_flags)+platform_text+json.dumps(manifests['softfloat'],sort_keys=True)).encode()).hexdigest()
-    cxx_fingerprint=hashlib.sha256((version+repr(c_flags)+repr(cxx_flags)+platform_text+opt_config_text+json.dumps(manifests['softfloat'],sort_keys=True)).encode()).hexdigest()
+    c_fingerprint=hashlib.sha256((version+repr(c_flags)+platform_text+json.dumps(manifest,sort_keys=True)).encode()).hexdigest()
+    cxx_fingerprint=hashlib.sha256((version+repr(c_flags)+repr(cxx_flags)+platform_text+opt_config_text+json.dumps(manifest,sort_keys=True)).encode()).hexdigest()
     objdir=ROOT/'build/obj'/c_fingerprint[:16];objdir.mkdir(parents=True,exist_ok=True)
     cxx_objdir=ROOT/'build/obj-cxx'/cxx_fingerprint[:16];cxx_objdir.mkdir(parents=True,exist_ok=True)
-    header_mtime=_headers_mtime([ROOT/'kernel',port/'asitic',ROOT/'vendor/softfloat',ROOT/'vendor/libbf'])
+    header_mtime=_headers_mtime([KERNEL,ROOT/'vendor/softfloat',ROOT/'vendor/libbf'])
 
     jobs=[]
     objects=[]
@@ -118,9 +113,9 @@ def main():
         if not obj.exists() or p.stat().st_mtime>obj.stat().st_mtime:
             jobs.append([args.emxx,'-x','c',*c_flags,*inc,'-c',str(p),'-o',str(obj)])
 
-    cxx_units=[(portable_potential,'port_portable_potential')]
+    cxx_units=[(KERNEL/'portable_potential.cpp','kernel_portable_potential')]
     cxx_units+=[(ROOT/'kernel'/name,'kernel_'+Path(name).stem) for name in KERNEL_SOURCES]
-    cxx_units+=[(port/(n+'.cpp'),'port_'+n) for n in SOURCES]
+    cxx_units+=[(src,'asitic_'+src.stem) for src in SOLVER_SOURCES]
     for src,stem in cxx_units:
         obj=cxx_objdir/(stem+'.o');objects.append(str(obj))
         needed_mtime=max(src.stat().st_mtime,header_mtime)

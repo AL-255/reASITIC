@@ -1,11 +1,11 @@
 """Observe original 2PORTX/2PORTGND model selection, Y and S/Y output files."""
 import argparse,concurrent.futures,hashlib,json,os,re,resource,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256
 from capture_geometry_edits import physical_layout
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');parser.add_argument('--library-path');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);add_reference_argument(parser);parser.add_argument('--library-path');args=parser.parse_args()
     binary=args.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     source=ROOT/'tests/fixtures/port-dispatch-cases.json';cases=json.loads(source.read_text())['cases']
     technologies={name:(ROOT/'web/technology'/(name+'.tek')).read_text() for name in ['CMOS','BiCMOS']}

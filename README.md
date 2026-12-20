@@ -40,9 +40,9 @@ choices, mesh limits and historical arithmetic checks.
 - [Technology stacks](docs/TECHNOLOGY.md) — layer dimensions, materials and process sources
 - [Solver reference](docs/SOLVER.md) — geometry commands, optimization and network equations
 
-The [C++ kernel](kernel/) connects the [browser interface](web/) to the recovered
-solver sources supplied locally in `build/solver-sources/`. The [test suites](tests/) cover geometry, solver results,
-exports and browser behavior.
+The native and WebAssembly builds share the [C++ solver](kernel/asitic/).
+This repository includes the [kernel](kernel/), [browser interface](web/) and
+[regression fixtures](tests/fixtures/). A single checkout is enough to build and test.
 
 ## Acknowledgments
 

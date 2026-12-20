@@ -1,11 +1,11 @@
 """Capture square Green data and fresh rectangular-grid failures in original ASITIC."""
 import argparse,base64,gzip,hashlib,json,os,re,resource,struct,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256
 from capture_capacitance import matrix
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');p.add_argument('--library-path');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);add_reference_argument(p);p.add_argument('--library-path');a=p.parse_args()
     binary=a.reference/'run/asitic.linux.2.2';assert hashlib.sha256(binary.read_bytes()).hexdigest()==ORIGINAL_SHA256
     technology=ROOT/'web/technology/CMOS.tek';text=technology.read_text();work=Path(tempfile.mkdtemp(prefix='rectangular-',dir=ROOT/'build'))
     env=dict(os.environ,TERM='dumb',INPUTRC='/dev/null',LD_LIBRARY_PATH=a.library_path or os.environ.get('ASITIC_LIBRARY_PATH') or str(a.reference/'run/libs'));env.pop('LD_PRELOAD',None)

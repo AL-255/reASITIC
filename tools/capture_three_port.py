@@ -5,7 +5,7 @@ It does not write input bytes, registers or numerical results.
 """
 import argparse,concurrent.futures,hashlib,json,math,os,re,resource,struct,subprocess,tempfile
 from pathlib import Path
-from capture_lmat import ROOT,ORIGINAL_SHA256
+from capture_lmat import add_reference_argument, ROOT,ORIGINAL_SHA256
 from capture_eddy import COMMANDS
 from capture_network import matrix
 
@@ -30,7 +30,7 @@ def record(path):
     return text[match.start():]
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--reference',type=Path,default=Path.home()/'github/asitic-re');parser.add_argument('--library-path');parser.add_argument('--backing-samples',type=int,default=4);parser.add_argument('--backing-ground',default='NAME=G:LEN=100:WID=40:METAL=M2:XORG=100:YORG=100');parser.add_argument('--cases',type=Path,default=ROOT/'tests/fixtures/three-port-cases.json');parser.add_argument('--technology',type=Path,default=ROOT/'web/technology/CMOS.tek');parser.add_argument('--output-dir',type=Path,default=ROOT/'tests/fixtures');args=parser.parse_args();args.output_dir.mkdir(parents=True,exist_ok=True)
+    parser=argparse.ArgumentParser(description=__doc__);add_reference_argument(parser);parser.add_argument('--library-path');parser.add_argument('--backing-samples',type=int,default=4);parser.add_argument('--backing-ground',default='NAME=G:LEN=100:WID=40:METAL=M2:XORG=100:YORG=100');parser.add_argument('--cases',type=Path,default=ROOT/'tests/fixtures/three-port-cases.json');parser.add_argument('--technology',type=Path,default=ROOT/'web/technology/CMOS.tek');parser.add_argument('--output-dir',type=Path,default=ROOT/'tests/fixtures');args=parser.parse_args();args.output_dir.mkdir(parents=True,exist_ok=True)
     reference=args.reference.resolve();binary=reference/'run/asitic.linux.2.2'
     if hashlib.sha256(binary.read_bytes()).hexdigest()!=ORIGINAL_SHA256:raise RuntimeError('Original executable differs')
     source=args.cases;technology=args.technology;text=technology.read_text();metal_count=len(re.findall(r'(?mi)^\s*<metal>',text));substrate_count=len(re.findall(r'(?mi)^\s*<layer>',text));cases=json.loads(source.read_text())['cases'];base=ROOT/'build/original-three-port';base.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='capture-',dir=base))

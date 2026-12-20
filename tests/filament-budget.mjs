@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {originalBin, originalLibs} from './reference-runtime.mjs';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -90,9 +91,7 @@ assert.ok(Math.abs(solve1064.pi.quality_first-2.1047)<0.01);
 
 // 5. Verify parity with live original ASITIC when available locally.
 let asiticMatches=0;
-const originalBin='/home/yukidama/github/asitic-re/run/asitic.linux.2.2';
-const originalLibs='/home/yukidama/github/asitic-re/run/libs';
-if(existsSync(originalBin)){
+if(originalBin){
   const cmos256=readFileSync(join(ROOT,'web/technology/CMOS.tek'),'utf8')
     .replace(/^(\s*fft[xy]\s*=\s*)\d+/gmi,'$1256');
   for(const [label,wcell,actual] of [['user-532',1.5,default532],['high-1064',0.7,solve1064]]){

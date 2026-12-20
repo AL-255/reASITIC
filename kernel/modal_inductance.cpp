@@ -1029,7 +1029,7 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
     if (counted_filaments != F)
         return false;
 
-    // Exact frequency scaling matching build/solver-sources/src/impedance.cpp.
+    // Match the frequency scaling in asitic/impedance.cpp.
     constexpr double tau = 0x1.921fb54442d18p+2;
     constexpr double nanosecond = 0x1.12e0be826d695p-30;
     const double omega = nanosecond * (tau * frequency);
@@ -1056,8 +1056,7 @@ bool try_solve_inductance_fast(const asitic::InductanceContext& ctx,
     }
 #endif
 
-    // Map each filament to its conductor group using the exact index rule of
-    // build/solver-sources/src/impedance.cpp::reduce_filament_impedance.
+    // Use the same group indices as reduce_filament_impedance in asitic/impedance.cpp.
     ScopedBuf<int> fil_group(static_cast<__SIZE_TYPE__>(F));
     if (!fil_group)
         return false;
