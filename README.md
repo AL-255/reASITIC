@@ -49,10 +49,10 @@ This repository includes the [kernel](kernel/), [browser interface](web/) and
 
 ## Original software and research
 
-Ali M. Niknejad and Robert G. Meyer developed [ASITIC · Analysis and Simulation
-of Spiral Inductors and Transformers for ICs](https://rfic.eecs.berkeley.edu/software.html)
-at UC Berkeley in 1995. Niknejad reports that development has stopped. We describe
-the original software as abandonware. reASITIC is an independent project.
+reASITIC is an independent implementation of [ASITIC · Analysis and Simulation
+of Spiral Inductors and Transformers for ICs](https://rfic.eecs.berkeley.edu/software.html),
+with program traces captured using GDB to assist numerical accuracy debugging.
+Ali M. Niknejad and Robert G. Meyer developed the original software at UC Berkeley in 1995.
 
 Two papers by Niknejad and Meyer describe the design methods and substrate losses.
 
