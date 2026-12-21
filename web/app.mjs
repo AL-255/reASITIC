@@ -128,6 +128,21 @@ $('theme-toggle').onclick=()=>{
   persistActiveConfig();
 };
 
+// Keep the notice available from About without interrupting reloads in the same tab.
+const notice = $('simulation-notice');
+if (typeof notice?.showModal === 'function') {
+  const about = $('about-workbench');
+  const key = 'reasitic-notice-v1';
+  about.onclick = () => notice.showModal();
+  notice.addEventListener('close', () => {
+    try { sessionStorage.setItem(key, 'seen'); } catch { /* Storage can be blocked. */ }
+    about.focus({preventScroll: true});
+  });
+  let seen = false;
+  try { seen = sessionStorage.getItem(key) === 'seen'; } catch { /* Show it on each load. */ }
+  if (!seen) notice.showModal();
+}
+
 // Dock Tabs
 const tabIds=['network','lmat','multiport','opt','diag'];
 function selectTab(name){

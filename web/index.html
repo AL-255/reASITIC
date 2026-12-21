@@ -45,6 +45,7 @@
             <button type="button" class="btn" id="quick-touchstone" title="Export Touchstone (.s2p / .s3p)" disabled>Touchstone ↓</button>
             <button type="button" class="btn" id="quick-json" title="Export workbench snapshot JSON" disabled>JSON ↓</button>
             <a id="reload-app" class="btn btn-warn" href="./" hidden>Reload workbench ↻</a>
+            <button type="button" class="btn" id="about-workbench" aria-haspopup="dialog" aria-controls="simulation-notice">About</button>
             <a class="source-link" href="https://github.com/AL-255/reASITIC" target="_blank" rel="noopener">GitHub Repo</a>
             <button type="button" class="iconbtn" id="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
           </div>
@@ -1389,6 +1390,38 @@
       </span>
     </div>
   </footer>
+
+  <dialog id="simulation-notice" class="simulation-notice" aria-labelledby="notice-title" aria-describedby="notice-warning">
+    <form method="dialog">
+      <div class="notice-heading">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 32V27H6L3 24V6L6 3H28L31 6V24L28 27H22V22H24L26 20V10L24 8H10L8 10V20L10 22H17V17H13V13H21V17"/>
+        </svg>
+        <h2 id="notice-title">Before you simulate</h2>
+        <button type="submit" class="notice-close" aria-label="Close notice" autofocus>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14"/></svg>
+        </button>
+      </div>
+      <p id="notice-warning">
+        <strong>reASITIC does not guarantee simulation accuracy.</strong>
+        Check critical results against measurements or an independently validated model before fabrication.
+      </p>
+      <p>
+        reASITIC is an independent implementation of
+        <a href="https://rfic.eecs.berkeley.edu/software.html" target="_blank" rel="noopener noreferrer">ASITIC (1995)</a>
+        by Ali M. Niknejad and Robert G. Meyer at UC Berkeley. Development has stopped, and the original software is now considered abandonware.
+      </p>
+      <h3>Research by Niknejad and Meyer</h3>
+      <ul class="notice-papers">
+        <li><span>1998</span><a href="https://doi.org/10.1109/4.720393" target="_blank" rel="noopener noreferrer">Analysis, Design, and Optimization of Spiral Inductors and Transformers for Si RF ICs</a></li>
+        <li><span>2001</span><a href="https://doi.org/10.1109/22.900004" target="_blank" rel="noopener noreferrer">Analysis of Eddy-Current Losses Over Conductive Substrates With Applications to Monolithic Inductors and Transformers</a></li>
+      </ul>
+      <div class="notice-actions">
+        <span>Reopen this notice from <strong>About</strong>.</span>
+        <button class="btn btn-accent" id="notice-continue" type="submit">Continue to workbench</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="app.mjs"></script>
 </body>

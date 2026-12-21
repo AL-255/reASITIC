@@ -7,6 +7,9 @@ Design and simulate on-chip RF inductors and transformers in your browser. reASI
 runs the recovered ASITIC C++ solver locally through WebAssembly. Your layouts and
 simulation inputs stay in the browser.
 
+**reASITIC does not guarantee the accuracy of simulation results.** Check critical
+results against measurements or an independently validated model before fabrication.
+
 **[Open the workbench](https://al-255.github.io/reASITIC/)** to try a design without installing a toolchain.
 
 ## Try a spiral inductor
@@ -43,6 +46,20 @@ choices, mesh limits and historical arithmetic checks.
 The native and WebAssembly builds share the [C++ solver](kernel/asitic/).
 This repository includes the [kernel](kernel/), [browser interface](web/) and
 [regression fixtures](tests/fixtures/). A single checkout is enough to build and test.
+
+## Original software and research
+
+Ali M. Niknejad and Robert G. Meyer developed [ASITIC · Analysis and Simulation
+of Spiral Inductors and Transformers for ICs](https://rfic.eecs.berkeley.edu/software.html)
+at UC Berkeley in 1995. Niknejad reports that development has stopped. We describe
+the original software as abandonware. reASITIC is an independent project.
+
+Two papers by Niknejad and Meyer describe the design methods and substrate losses.
+
+- [Analysis, Design, and Optimization of Spiral Inductors and Transformers for Si RF ICs](https://doi.org/10.1109/4.720393).
+  *IEEE Journal of Solid-State Circuits*, 33(10), 1470–1481, 1998.
+- [Analysis of Eddy-Current Losses Over Conductive Substrates With Applications to Monolithic Inductors and Transformers](https://doi.org/10.1109/22.900004).
+  *IEEE Transactions on Microwave Theory and Techniques*, 49(1), 166–176, 2001.
 
 ## Acknowledgments
 

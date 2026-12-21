@@ -17,6 +17,31 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def check_simulation_notice(page, evidence):
+    """Check the startup warning and citations before exercising the workbench."""
+    notice = page.get_by_role('dialog', name='Before you simulate')
+    notice.wait_for(state='visible')
+    assert notice.evaluate("dialog => dialog.matches(':modal')")
+    text = notice.inner_text()
+    for phrase in ('does not guarantee simulation accuracy', 'abandonware',
+                   'Ali M. Niknejad', 'Robert G. Meyer'):
+        assert phrase in text, phrase
+    assert notice.locator('a').evaluate_all('links => links.map(link => link.href)') == [
+        'https://rfic.eecs.berkeley.edu/software.html',
+        'https://doi.org/10.1109/4.720393',
+        'https://doi.org/10.1109/22.900004',
+    ]
+    notice.screenshot(path=evidence / 'simulation-notice.png')
+    notice.get_by_role('button', name='Continue to workbench').click()
+    notice.wait_for(state='hidden')
+    about = page.get_by_role('button', name='About', exact=True)
+    about.click()
+    notice.wait_for(state='visible')
+    page.keyboard.press('Escape')
+    notice.wait_for(state='hidden')
+    assert about.evaluate('button => document.activeElement === button')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', help='Published site; otherwise serve the local dist directory')
@@ -44,6 +69,7 @@ def main():
             page.context.on('response', lambda response: loaded_wasm.append(response.url) if response.url.split('?')[0].endswith('/asitic.wasm') else None)
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(url, wait_until='networkidle')
+            check_simulation_notice(page, evidence)
             page.wait_for_function("!document.getElementById('network-quality-sweep').disabled")
             field = lambda id: page.locator('#' + id)
             report['release'] = page.request.get(urljoin(url, 'build.json') + '?verify=' + str(time.time_ns())).json()['release']
