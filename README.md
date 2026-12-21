@@ -7,8 +7,9 @@ Design and simulate on-chip RF inductors and transformers in your browser. reASI
 runs the recovered ASITIC C++ solver locally through WebAssembly. Your layouts and
 simulation inputs stay in the browser.
 
-**reASITIC does not guarantee the accuracy of simulation results.** Check critical
-results against measurements or an independently validated model before fabrication.
+**reASITIC is vibe coded and does not guarantee simulation accuracy**
+
+Check critical results against measurements or an independently validated model before fabrication.
 
 **[Open the workbench](https://al-255.github.io/reASITIC/)** to try a design without installing a toolchain.
 

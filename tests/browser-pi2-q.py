@@ -23,7 +23,7 @@ def check_simulation_notice(page, evidence):
     notice.wait_for(state='visible')
     assert notice.evaluate("dialog => dialog.matches(':modal')")
     text = notice.inner_text()
-    for phrase in ('does not guarantee simulation accuracy',
+    for phrase in ('reASITIC is vibe coded and does not guarantee simulation accuracy',
                    'reASITIC is an independent implementation of ASITIC (1995), '
                    'with program traces captured using GDB to assist numerical accuracy debugging.',
                    'Ali M. Niknejad', 'Robert G. Meyer'):
